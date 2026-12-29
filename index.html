@@ -46,6 +46,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #title p{margin:12px 0 18px;font-size:18px}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 #title .row{margin:0;text-shadow:none}
+.before{display:inline-block;margin:0 0 20px;padding:12px 18px;border-radius:14px;background:#12303ae0;border:2px solid #2f6976;text-shadow:none}.before h2{margin:0 0 4px;font-size:18px;color:var(--butter)}.before a{color:#fff;font-weight:800;font-size:17px;text-underline-offset:3px}.before a:hover{color:var(--butter)}.before a:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:4px}
+@media(max-height:560px){#title{padding-top:12px;padding-bottom:14px}#title h1{font-size:34px}#title p{margin:5px 0 7px;font-size:14px!important}#title>div{max-width:560px}#title .before{margin:0 0 10px;padding:7px 14px}}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
 .card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px;text-align:left;color:var(--ink);box-shadow:none;font-weight:500;display:flex;flex-direction:column;gap:5px}
 button.card:hover{background:#275c69;border-color:var(--butter)}
@@ -113,6 +115,7 @@ textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <div id="title" class="screen"><div><h1>Penlight Knights</h1><p style="margin:0;font-weight:900;color:#ffc4d6">Full House</p>
   <p>The chat’s emotes have escaped from the stream and gone wild. It’s up to Myth to go out there and calm everyone down.</p><p style="font-size:14px;opacity:.85">This is a free, unofficial fan game. It isn’t made or endorsed by hololive production.</p>
+  <div class="before"><h2>Before Starting</h2><a id="howTo" href="https://github.com/MrDrJonesEgg/migobotegame" target="_blank" rel="noopener">Read the how to play here</a></div>
   <div class="row"><button id="play">Play</button><button id="cont" class="quiet" hidden>Continue run</button><button id="titleSet" class="quiet">Settings</button></div></div></div>
 <div id="modal" class="screen" role="dialog" aria-modal="true" hidden><div class="box" id="box" tabindex="-1"></div></div>
 <div id="hints" hidden></div>

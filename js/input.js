@@ -80,12 +80,12 @@ function settle2() {
   focusOn(FIRST.map(id => all.find(e => e.id === id)).find(Boolean) || all.find(e => !LAST.includes(e.id) && e.getAttribute('role') !== 'tab') || all.find(e => e.getAttribute('aria-selected') === 'true') || all[0]);
 }
 const menuRoot = () => $('modal').hidden ? $('title') : $('box');
-const stops = () => [...menuRoot().querySelectorAll(via === 'pad' ? 'button:not(:disabled),input' : 'button:not(:disabled),input,textarea')].filter(e => e.offsetParent !== null && e.id !== 'buyUp');
+const stops = () => [...menuRoot().querySelectorAll(via === 'pad' ? 'button:not(:disabled),input,a[href]' : 'button:not(:disabled),input,textarea,a[href]')].filter(e => e.offsetParent !== null && e.id !== 'buyUp');
 function focusOn(el) { if (!el) return; el.focus({ preventScroll: true }); (el.closest('.card') || el).scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (el.classList.contains('leaf')) showLeaf(el.id.slice(3)); if (el.classList.contains('skill')) showSkill(el.id.slice(2)); const r = el.getBoundingClientRect(); lastAt = { x: r.x + r.width / 2, y: r.y + r.height / 2, id: el.id } }
 function step(dir) {
   const all = stops(); if (!all.length) { if (dir === 'up' || dir === 'down') menuRoot().scrollTop += dir === 'up' ? -90 : 90; return } const now = document.activeElement;
   if (!all.includes(now) && mode === 'level') { /* tilt towards the one you want: left, middle or right */ const c = all.filter(e => e.id.startsWith('pk')); if (dir && c.length) focusOn(dir === 'left' ? c[0] : dir === 'right' ? c[c.length - 1] : c[(c.length - 1) >> 1]); return }
-  if (!all.includes(now)) { const same = lastAt && all.find(e => e.id && e.id === lastAt.id); if (same) focusOn(same); else settle2(); return } if (!dir) return;
+  if (!all.includes(now)) { const same = lastAt && all.find(e => e.id && e.id === lastAt.id); if (same) focusOn(same); else if (mode === 'title' && $('modal').hidden) focusOn($('play')); else settle2(); return } if (!dir) return;
   if (now.type === 'range' && (dir === 'left' || dir === 'right')) { now.value = +now.value + (dir === 'left' ? -10 : 10); now.dispatchEvent(new Event('input', { bubbles: true })); return }
   const a = now.getBoundingClientRect(), flat = dir === 'left' || dir === 'right', sign = dir === 'right' || dir === 'down' ? 1 : -1; let best = null, score = 1e9;
   for (const e of all) { if (e === now) continue; const b = e.getBoundingClientRect(), gap = flat ? (sign > 0 ? b.left - a.right : a.left - b.right) : (sign > 0 ? b.top - a.bottom : a.top - b.bottom); if (gap < -6) continue; const off = flat ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right), mid = flat ? Math.abs(b.top + b.height / 2 - a.top - a.height / 2) : Math.abs(b.left + b.width / 2 - a.left - a.width / 2); if (flat && off > 0) continue; const v = Math.max(0, gap) + off * 3 + mid * .35; if (v < score) { score = v; best = e } }
