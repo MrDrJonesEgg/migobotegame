@@ -111,14 +111,15 @@ for (const k in SCORES) if (k !== 'migo') BOSS[k] = perform;
 /* the second form only happens at the bigger shows */
 const ENCORE_STEEP = 3; let encore = null;
 const killPlain = kill; kill = function (f, src) {
-  if (f.kind === 'scald' && !f.dead && p.mode === 'main' && p.steep >= ENCORE_STEEP) {
+  if (f.kind === 'scald' && !f.dead && p.mode === 'main' && p.steep >= ENCORE_STEEP && mode !== 'dying') {
+    if (encore) return;
     shots = shots.filter(s => s.mine); zones = []; beams = []; for (const q of foes) if (q !== f && !q.dead) { q.dead = true; puff(q.x, q.y, '#fff6e4', 6) } stage.black = 0; stage.lime = null; encore = { t: 3.6, m: 3.6, f }; f.hp = 1; as('mad').tune(523, 659, 784, 988, 1175, 1319); mode = 'encore'; $('hud').hidden = true; return
   }
   const two = f.kind === 'scald2' && !f.dead; if (two) { META.foes.scald = (META.foes.scald || 0) + 1; f.kind = 'scald'; try { p.encore = 1; killPlain(f, src) } finally { f.kind = 'scald2' } META.foes.scald2 = (META.foes.scald2 || 0) + 1; META.foes.scald--; return }
   killPlain(f, src);
 };
 function encoreTick(dt) {
-  if (!encore) return; if ((encore.t -= dt) > 0) return; const f = encore.f, n = foe('scald2', f.x, f.y, 'b'); encore = null; Object.assign(n, { st: 'rest', t: 1.3 }); foes = foes.filter(q => q !== f && !q.dead); foes.push(n); boss = n; p.focus = null; mode = 'play'; $('hud').hidden = false; bump(18); ring(n.x, n.y, 420, '#fff6e4'); for (const c of HUE) puff(n.x, n.y, c, 10, 420, 8); heal(S.hp * .3, 1); p.tea = Math.min(S.tea, p.tea + 1); say('Suisei is at full power!', 2.4); chat('encore', n); last = performance.now()
+  if (!encore) return; if ((encore.t -= dt) > 0) return; const f = encore.f, n = foe('scald2', f.x, f.y, 'b'); encore = null; /* hits that were still on their way must not find her any more, or they would start all of this again */ f.dead = true; f.stitch = null; Object.assign(n, { st: 'rest', t: 1.3 }); foes = foes.filter(q => q !== f && !q.dead); foes.push(n); boss = n; p.focus = null; mode = 'play'; $('hud').hidden = false; bump(18); ring(n.x, n.y, 420, '#fff6e4'); for (const c of HUE) puff(n.x, n.y, c, 10, 420, 8); heal(S.hp * .3, 1); p.tea = Math.min(S.tea, p.tea + 1); say('Suisei is at full power!', 2.4); chat('encore', n); last = performance.now()
 }
 function encoreArt() {
   if (!encore) return; const u = 1 - encore.t / encore.m, a = Math.min(1, u * 6, (1 - u) * 8), q = PICS.powerup; g.save(); g.globalAlpha = a; g.fillStyle = '#05060f'; g.fillRect(0, 0, W, H); if (q?.im) { const h = Math.min(H * .74, W * .9 * q.h / q.w), w = h * q.w / q.h, x = W / 2 - w / 2, y = H * .46 - h / 2, k = 1 + u * .06; for (let i = 0; i < 7; i++) { g.globalAlpha = a * .5; g.fillStyle = HUE[(i + (T * 8 | 0)) % 7]; g.fillRect(x - 14 + i * 2, y - 14 + i * 2, w + 28 - i * 4, h + 28 - i * 4) } g.globalAlpha = a; g.translate(W / 2, H * .46); g.scale(k, k); const i = Math.min(q.n - 1, Math.floor(u * q.n * 1.05)); g.drawImage(q.im, q.ox + i * q.w, q.oy, q.w, q.h, -w / 2, -h / 2, w, h); g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0) }

@@ -89,12 +89,12 @@ function fakeWin(f) {
   toasts = []; $('toast').style.opacity = 0; encore = { miko: 1, f, m: LOOK_AT.end, t: again ? LOOK_AT.end - LOOK_AT.dark + .5 : LOOK_AT.end }; mode = 'encore'; $('hud').hidden = true; if (!again) as('clear').tune(523, 659, 784, 1047, 1319, 1568)
 }
 const killElite = kill; kill = function (f, src) {
-  if (f.kind === 'migo' && !f.dead && p.mode === 'main' && p.steep >= ELITE_SHOW) { if (!encore) fakeWin(f); return }
+  if (f.kind === 'migo' && !f.dead && p.mode === 'main' && p.steep >= ELITE_SHOW && mode !== 'dying') { if (!encore) fakeWin(f); return }
   if (f.kind !== 'migo2' || f.dead) return killElite(f, src); const real = !inPractice(), n = META.foes.migo || 0; if (real) p.elite = 2; f.kind = 'migo'; try { killElite(f, src) } finally { f.kind = 'migo2' } if (n) META.foes.migo = n; META.foes.migo2 = (META.foes.migo2 || 0) + 1; if (real) { (META.beat ??= {}).migo2 = p.steep + 1; checkCups(); save(); say('You beat Miko in Elite Mode! She’s going to be thinking about this for years.', 4) }
 };
 const encoreTick1 = encoreTick; encoreTick = function (dt) {
   if (!encore?.miko) return encoreTick1(dt); const E0 = encore, was = E0.m - E0.t; E0.t -= dt; const now = E0.m - E0.t, at0 = s => was < s && now >= s; if (at0(LOOK_AT.dark)) as('eblink').snd(420, .9, 'sine', .1, 40); if (at0(LOOK_AT.words)) as('eheal').tune(330, 311, 294); if (at0(LOOK_AT.end - .5)) as('mad').tune(523, 659, 784, 988, 1175, 1319, 1568);
-  if (E0.t > 0) return; const n = foe('migo2', E0.f.x, E0.f.y, 'b'); encore = null; foes = [n]; boss = n; p.focus = null; mode = 'play'; $('hud').hidden = false; p.hp = S.hp; p.tea = S.tea; p.steam = 100; p.inv = 1.4; p.bell = false; say(inPractice() ? 'Miko is in Elite Mode!' : 'You’ve already won this run, so this one is only for bragging rights!', 3); chat('miko2', n); last = performance.now()
+  if (E0.t > 0) return; const n = foe('migo2', E0.f.x, E0.f.y, 'b'); E0.f.dead = true; E0.f.stitch = null; encore = null; foes = [n]; boss = n; p.focus = null; mode = 'play'; $('hud').hidden = false; p.hp = S.hp; p.tea = S.tea; p.steam = 100; p.inv = 1.4; p.bell = false; say(inPractice() ? 'Miko is in Elite Mode!' : 'You’ve already won this run, so this one is only for bragging rights!', 3); chat('miko2', n); last = performance.now()
 };
 const encoreArt1 = encoreArt; encoreArt = function () {
   if (!encore?.miko) { encoreArt1(); cardName(); return } const e = encore.m - encore.t, L = LOOK_AT, big = (s, y, a, k = 1) => { g.globalAlpha = a; g.textAlign = 'center'; g.font = `900 ${Math.min(64, W * .06) * k}px Grandstander,sans-serif`; g.lineWidth = 11; g.lineJoin = 'round'; g.strokeStyle = '#12182f'; g.strokeText(s, W / 2, y); g.fillStyle = '#fff6e4'; g.fillText(s, W / 2, y) }; g.save();

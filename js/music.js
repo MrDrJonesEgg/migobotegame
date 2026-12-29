@@ -33,7 +33,9 @@ const SONG_OF = {
   0: 'red-heart', 1: 'forge-my-soul', 2: 'play-dice', 3: 'fleur', 4: 'next-color-planet', 5: 'high-tide', 6: 'error', 7: 'say-my-name', 8: 'tako-takeover', 9: 'let-me-stay-here', 10: 'daydream', 11: 'ahoy', 12: 'special-survival-wanderer', 13: 'dai-dai-dai', 14: 'excuse-bunny', 15: 'po', 16: 'lioness-pride', 17: 'monsters-and-men', 18: 'docchi-docchi',
   mirror: 'reflect', vesper: 'wataame-pop', first: 'shiny-smily-story', scald2: 'stellar-stellar', migo2: 'my-name-is-elite'
 };
-const SONG_GAIN = .5; let track = null, oldTracks = [], songBad = {}, songSaid = null, songT = 0, songAt = 0;
+const SONG_GAIN = .5; let track = null, oldTracks = [], songBad = {}, songSaid = null, songT = 0;
+/* a song that couldn't be loaded gets another try after a minute, in case it was only the connection */
+const isBad = key => songBad[key] > performance.now() - 60000;
 
 /* ---------- songs that a player loads from their own computer ----------
    They're kept in this browser only and are never sent anywhere. */
@@ -68,15 +70,22 @@ const settingsNoSongs = settings; settings = function (back) {
 /* ---------- playing a file ---------- */
 /* a page opened straight from a folder may not send files through the mixer, so there the volume is set on the player itself */
 const mixes = () => ac && /^http/.test(location.protocol);
+/* three players are enough for one song and two that are fading out. They're kept, because phones only let a page play through a player that was first started by a tap */
+const PLAYERS = [], players = () => { while (PLAYERS.length < 3) { const el = new Audio(); el.preload = 'auto'; PLAYERS.push({ el, busy: 0, node: null }) } return PLAYERS };
+function freeSong(k) { if (!k || k.gone) return; k.gone = 1; k.el.onerror = null; k.el.pause(); k.el.removeAttribute('src'); k.el.load(); k.c.busy = 0 }
+const SILENCE = 'data:audio/wav;base64,UklGRiUAAABXQVZFZm10IBAAAAABAAEARKwAAESsAAABAAgAZGF0YQEAAACA';
+function openPlayers() { for (const c of players()) if (!c.busy && !c.open && (c.tries = (c.tries || 0) + 1) < 5) { c.open = 1; c.el.src = SILENCE; c.el.play()?.then(() => { if (!c.busy) c.el.pause() }).catch(() => { c.open = 0 }) } }
+for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, () => { openPlayers(); /* phones stop the sound after a call or when you switch apps */ if (ac && ac.state !== 'running') ac.resume?.()?.catch?.(() => { }) }, { passive: true });
 function startSong(key, at = 0, fade = 1.2) {
-  const el = new Audio(); el.preload = 'auto'; el.loop = true; el.src = songFiles[key] || `music/${key}.ogg`; const k = { key, el, vol: 0, to: 1, rate: 1 / Math.max(.05, fade), at, est: null };
-  el.onerror = () => { songBad[key] = 1; if (track === k) track = null };
-  if (mixes()) try { k.node = ac.createGain(); k.node.gain.value = 0; ac.createMediaElementSource(el).connect(k.node).connect(ac.destination) } catch { k.node = null }
-  if (!k.node) el.volume = 0;
-  const go = () => { if (at) try { el.currentTime = at } catch { } }; if (el.readyState > 0) go(); else el.addEventListener('loadedmetadata', go, { once: true });
+  let c = players().find(c => !c.busy); if (!c) { freeSong(oldTracks.shift()); c = PLAYERS.find(c => !c.busy) } c.busy = 1;
+  const el = c.el, k = { key, el, c, vol: 0, to: 1, rate: 1 / Math.max(.05, fade), at, est: null }; el.pause(); el.loop = true; el.src = songFiles[key] || `music/${key}.ogg`;
+  el.onerror = () => { songBad[key] = performance.now(); if (track === k) { track = null; freeSong(k) } };
+  if (mixes() && !c.node) try { c.node = ac.createGain(); ac.createMediaElementSource(el).connect(c.node).connect(ac.destination) } catch { c.node = null }
+  k.node = c.node; if (k.node) k.node.gain.value = 0; else el.volume = 0;
+  const go = () => { if (at && !k.gone) try { el.currentTime = at } catch { } }; if (el.readyState > 0) go(); else el.addEventListener('loadedmetadata', go, { once: true });
   dropSong(Math.min(fade, 1.2)); track = k; k.wait = 0; playSong(k); return k;
 }
-const playSong = k => { k.el.play()?.catch(e => { if (e.name === 'NotSupportedError') { songBad[k.key] = 1; if (track === k) track = null } }) };
+const playSong = k => { k.el.play()?.catch(e => { if (e.name === 'NotSupportedError' && !k.gone) { songBad[k.key] = performance.now(); if (track === k) { track = null; freeSong(k) } } }) };
 function dropSong(fade = 1.5) { if (!track) return; track.to = 0; track.rate = 1 / Math.max(.05, fade); oldTracks.push(track); track = null }
 function mixSong(k, dt, duck) { const d = k.rate * dt; k.vol = k.vol < k.to ? Math.min(k.to, k.vol + d) : Math.max(k.to, k.vol - d); k.duck = (k.duck ?? 1) + (duck - (k.duck ?? 1)) * Math.min(1, dt * 6); const v = clamp(k.vol * k.vol * k.duck * SET.music * SONG_GAIN, 0, 1); if (k.node) k.node.gain.value = v; else k.el.volume = v }
 
@@ -92,9 +101,9 @@ function songOf(s) {
   if (p.side && SONG_OF[p.side]) return SONG_OF[`${p.side}-${p.tool}`] || SONG_OF[p.side]; return SONG_OF[levOf(A)];
 }
 const musicBox = music; music = function (dt) {
-  for (const k of oldTracks) { mixSong(k, dt, 1); if (k.vol <= 0) { k.el.pause(); k.el.removeAttribute('src'); k.el.load(); k.node?.disconnect(); k.gone = 1 } } oldTracks = oldTracks.filter(k => !k.gone);
+  for (const k of oldTracks) { mixSong(k, dt, 1); if (k.vol <= 0) freeSong(k) } oldTracks = oldTracks.filter(k => !k.gone);
   if (!ac || SET.music <= 0) { if (track) dropSong(.3); return }
-  const want = songNow(); if (want === null || songBad[want]) { if (track) dropSong(1.5); return musicBox(dt) }
+  const want = songNow(); if (want === null || isBad(want)) { if (track) dropSong(1.5); return musicBox(dt) }
   if (want === 'quiet') { if (track) dropSong(mode === 'encore' ? .9 : 3.5); return }
   if (track?.key !== want) { startSong(want, 0, track || oldTracks.length ? 1.6 : .8); if (songSaid !== want) { songSaid = want; songT = 5 } }
   if (!track) return; const inDance = stage.type === 'dance' && stage.R?.sync === 1 && !stage.done;
@@ -117,11 +126,11 @@ Object.assign(RULES.dance, {
   /* a step lasts one, two or four beats: the one closest to how quick the room should be, as long as you have time to get there */
   beats(R) { const need = this.walk(R, R.now) + .12, want = R.m * .86; return [1, 2, 4].find(n => n * R.p >= want && n * R.p >= need) || 4 },
   tick(R, dt) {
-    if (R.sync === 0) { const key = ac && SET.music > 0 ? songNow() : null, s = !songBad[key] && SONGS[key]; if (!s) R.sync = -1; else { R.sync = 1; R.p = 60 / s[3]; R.due = s[2]; startSong(key, Math.max(0, s[2] - R.p * 4 - .1), .25); R.m = R.p * 4; const n = Math.max(1, [1, 2, 4].find(n => n * R.p >= .8) || 4); R.all = clamp(Math.round(20 / (n * R.p)), 15, 26) } }
+    if (R.sync === 0) { const key = ac && SET.music > 0 ? songNow() : null, s = !isBad(key) && SONGS[key]; if (!s) R.sync = -1; else { R.sync = 1; R.p = 60 / s[3]; R.due = s[2]; startSong(key, Math.max(0, s[2] - R.p * 4 - .1), .25); R.m = R.p * 4; const n = Math.max(1, [1, 2, 4].find(n => n * R.p >= .8) || 4); R.all = clamp(Math.round(20 / (n * R.p)), 15, 26) } }
     if (R.sync !== 1) return danceOld.tick.call(this, R, dt); const now = heard(); R.boom = Math.max(0, (R.boom || 0) - dt);
     if (now === null) { R.t = R.m; if ((R.wait += dt) > 3) { R.sync = -1; R.t = R.m = 1.5 } return } R.wait = 0;
     R.t = R.due - now; if (R.t > R.m + 1.5 || R.t < -1.5) { /* the song was changed or started over */ R.sync = -1; R.t = R.m = 1.5; return } if (R.t > 0) return;
-    const late = R.t; danceOld.tick.call(this, R, 0); if (stage.done || mode !== 'play' || R.t <= 0) return; R.due += this.beats(R) * R.p; R.m = R.t = Math.max(.05, R.due - now)
+    danceOld.tick.call(this, R, 0); if (stage.done || mode !== 'play' || R.t <= 0) return; R.due += this.beats(R) * R.p; R.m = R.t = Math.max(.05, R.due - now)
   }
 });
 
