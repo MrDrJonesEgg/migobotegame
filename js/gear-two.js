@@ -1,0 +1,34 @@
+/* Penlight Knights: forty-nine more pieces of gear. As before, each one always looks and works the same. */
+const NEW_GEAR = [
+  ['gslap', 'spoon', 0, 'Gura’s Slap', { haste: 8, crit: 5 }], ['sdagger', 'spoon', 0, 'Shrimp Dagger', { crit: 7, spd: 4 }], ['cbonk', 'spoon', 0, 'Haachama’s Bonk', { dmgp: 8, hpp: 5 }], ['kpunch', 'spoon', 0, 'Korone’s Punch', { dmgp: 18, haste: -7 }], ['obonk', 'spoon', 0, 'Ollie’s Bonk', { steam: 1.5, dmgp: 5 }], ['tbonk', 'spoon', 0, 'Bonked Tako', { haste: 15, reachp: -7 }], ['gdrum', 'spoon', 0, 'Grem Drum', { steam: 1, regen: 1 }], ['islap', 'spoon', 0, 'Iroha’s Slap', { reachp: 10, crit: 4 }],
+  ['saber', 'spoon', 1, 'Ina’s Light Saber', { reachp: 14, dmgp: 10 }], ['fistl', 'spoon', 1, 'Listener’s Fist', { dmgp: 28, hpp: -10 }],
+  ['fknife', 'spoon', 1, 'Fauna’s Kitchen Knife', 'Your critical hits heal 1% of your health.'], ['kbat', 'spoon', 1, 'Kiara’s Baseball Bat', 'Your third swing knocks away every shot in front of you, up to about once a second.'], ['lflurry', 'spoon', 1, 'Luna’s Flurry', 'Every fifth swing happens twice.'], ['axeg', 'spoon', 1, 'Mori’s Guitar', 'You swing 4% faster for every hit in a row, up to 32%. It resets if you don’t hit anything for 2 seconds.'], ['bfist', 'spoon', 1, 'Bijou’s Fist', 'You deal 30% more damage to bosses and to foes with crowns.'],
+  ['launcher', 'spoon', 2, 'Botan’s Launcher', 'Your third swing fires a big shell that blows up when it lands.'],
+  ['chdino', 'saucer', 0, 'Choco’s Dino Hoodie', { hpp: 12 }], ['cocopj', 'saucer', 0, 'Coco’s Pajamas', { brew: 25, hpp: 5 }], ['cowboy', 'saucer', 0, 'Cowboy Hat', { guard: 5, crit: 4 }], ['frogk', 'saucer', 0, 'Kiara’s Frog Hoodie', { spd: 8, guard: 4 }], ['froggy', 'saucer', 0, 'Froggy Beanie', { dash: 14, spd: 4 }], ['oldhelm', 'saucer', 0, 'Old Helmet', { guard: 11, spd: -5 }], ['isnug', 'saucer', 0, 'Iroha’s Snuggie', { hpp: 9, guard: 3 }], ['lsnug', 'saucer', 0, 'Lui’s Snuggie', { hpp: 18, spd: -6 }], ['sunnies', 'saucer', 0, 'Sana’s Sunglasses', { crit: 6, guard: 3 }], ['santah', 'saucer', 0, 'Santa Hat', { pearl: 20, hpp: 4 }], ['strawh', 'saucer', 0, 'Straw Hat', { regen: 1.5, hpp: 4 }], ['gshades', 'saucer', 0, 'Gura’s Shades', { dmgp: 6, guard: 4 }],
+  ['ksnug', 'saucer', 1, 'Koyori’s Snuggie', { hpp: 14, brew: 20 }], ['lapsn', 'saucer', 1, 'Laplus’s Snuggie', 'You heal 1.5% of your health every second while you stand still.'], ['knighta', 'saucer', 1, 'Knight Armor', 'You take 25% less damage from shots.'], ['redhood', 'saucer', 1, 'Riona’s Red Hood', 'You have 15% more guard and move 20% faster while you have less than half of your health.'], ['gbox', 'saucer', 1, 'Grem Box', 'You gain a barrier worth 12% of your max health after every room.'],
+  ['shadesf', 'saucer', 2, 'Fubuki’s Sunglasses', 'You start every room with a shield that blocks one hit.'],
+  ['papac', 'charm', 0, 'Takopapa Candy', { brew: 12, sip: .5 }], ['jam', 'charm', 0, 'Jamming Bubba', { haste: 6, spd: 4 }], ['bloopc', 'charm', 0, 'Cheering Bloop', { steam: 1.2 }], ['tinyg', 'charm', 0, 'Tiny Gigi', { crit: 4, dmgp: 4 }], ['oteat', 'charm', 0, 'Otomo’s Tea', { tea: 1, brew: 8 }], ['sproutt', 'charm', 0, 'Sprouting Tako', { hpp: 6, regen: 1 }], ['bus', 'charm', 0, 'Nene’s Bus', { spd: 9 }], ['soda', 'charm', 0, 'Liz’s Soda', { steam: .8, spd: 5 }], ['roundm', 'charm', 0, 'Round Mumei', { guard: 5, hpp: 4 }],
+  ['buffet', 'charm', 1, 'KFP Buffet', { pearl: 15, brew: 18 }], ['delivery', 'charm', 1, 'Food Delivery', 'A burger is waiting for you at the start of every room.'], ['crybaby', 'charm', 1, 'Crying Pebble', 'You deal 25% more damage for 5 seconds after you get hit.'], ['twinsl', 'charm', 1, 'Laughing Twins', 'Everyone who follows you hits 30% harder, and so do your extra shots.'],
+  ['wwide', 'charm', 2, 'Haachama’s Passport', 'You deal 4% more damage for every room you’ve finished on the level you’re on.'], ['prayer', 'charm', 2, 'Gigi’s Prayer', 'One out of every eight hits doesn’t hurt you at all.']
+];
+for (const [id, slot, r, n, e] of NEW_GEAR) { const o = { id, slot, r, n, d: typeof e === 'string' ? e : tellGear(e), c: '#dfe8f2' }; if (typeof e !== 'string') o.fx = e; if (id === 'launcher') o.c = '#ffcf5c'; o.a = () => { if (slot === 'spoon') g.rotate(.25); const q = PICS['g_' + id]; pic('g_' + id, 40 * Math.min(1, 1.1 * (q?.h || 1) / (q?.w || 1)), 20) }; GEAR.push(o); GEAR_BY[id] = o }
+function tellGear(e) { const { hpp, ...rest } = e, a = hpp ? `Your max health is ${Math.abs(hpp)}% ${hpp > 0 ? 'higher' : 'lower'}.` : ''; return [tellFx(rest), a].filter(Boolean).join(' ') }
+/* fewer things are rare than before, and rare things turn up less often */
+for (const k of ['corkc', 'crack', 'vent', 'platter', 'moth']) if (GEAR_BY[k]?.r === 2) GEAR_BY[k].r = 1;
+function rollGear(min = 0, not = []) {
+  const d = Math.min(depth(), 24), x = Math.random() - S.luck * .02, r = Math.max(min, x < .015 + d * .005 ? 2 : x < .27 + d * .012 ? 1 : 0), fits = o => o.r === r && o.no !== p.tool && !not.includes(o.id) && !uniq(o.id);
+  let pool = GEAR.filter(o => fits(o) && !p.seen.includes(o.id)); if (!pool.length) pool = GEAR.filter(fits); if (!pool.length) pool = GEAR.filter(o => o.no !== p.tool && !not.includes(o.id)); const o = pick(pool); p.seen.push(o.id); return o.id
+}
+const gearPower = () => (uniq('crybaby') && p.weep > T ? .25 : 0) + (uniq('wwide') ? .04 * (stage.st || 0) : 0);
+const gearHit = f => uniq('bfist') && (f.elite || isBoss(f)) ? .3 : 0;
+function gearOnHit(f, d, crit, o) { if (crit && uniq('fknife')) heal(S.hp * .01); if (uniq('axeg') && !o.echo) { p.riff = Math.min(8, (p.riff || 0) + 1); p.riffT = T + 2 } }
+function gearOnSwing(a, heavy) {
+  if (heavy && uniq('kbat')) { if (clearShots('swing', s => Math.hypot(s.x - p.x, s.y - p.y) < 150 && Math.cos(Math.atan2(s.y - p.y, s.x - p.x) - a) > .1, s => { s.t = 0; puff(s.x, s.y, '#ffdc7e', 3) })) as('block').snd(700, .1, 'square', .06, 1200) }
+  if (heavy && uniq('launcher')) shotAt(p.x, p.y, a, 460, { m: 2.6, r: 15, t: 1, dart: '#ffcf5c', shell: 1 });
+  if (uniq('lflurry') && (p.flur = (p.flur || 0) + 1) % 5 === 0) after(.1, () => { if (live()) { if (tool().shot) shotAt(p.x, p.y, a, 640, { m: 1, r: 9, t: .7, dart: '#ffb3d9' }); else { p.sw = p.swMax = .15; arc(a, false, tool().mul, false, false) } } })
+}
+function gearOnHurt() { if (uniq('crybaby')) p.weep = T + 5 }
+function gearOnStart() { if (uniq('shadesf')) p.lid = true; if (uniq('delivery') && !ROOM[stage.type]?.calm) drops.push({ x: p.x + 60, y: p.y + 10, heal: 1, t: 0 }) }
+function gearOnClear() { if (uniq('gbox')) p.cream = Math.max(p.cream, 0) + S.hp * .12 }
+function gearTick(dt) { if (uniq('lapsn') && p.still > .3 && p.hp < S.hp) heal(S.hp * .015 * dt) }
+const gearHaste = () => (p.hasteT > 0 ? 40 : 0) + (uniq('axeg') && p.riffT > T ? (p.riff || 0) * 4 : (p.riff = 0)), gearFriend = () => uniq('twinsl') ? .3 : 0;
