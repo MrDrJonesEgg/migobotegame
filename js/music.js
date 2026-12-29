@@ -52,15 +52,15 @@ async function unzipSongs(file) {
   } return out
 }
 async function addSongs(files) {
-  const got = []; for (const f of files) { const n = songName(f.name); if (n) got.push([n[0], new Blob([await f.arrayBuffer()], { type: n[1] })]); else if (/\.zip$/i.test(f.name)) got.push(...await unzipSongs(f)) }
-  if (!got.length) return 'There weren’t any songs for this game in that file.'; useSongs(got); if (track) dropSong(.3);
-  try { await songBox('readwrite', b => { for (const [k, v] of got) b.put(v, k) }) } catch { return 'The songs are loaded, but this browser couldn’t save them. You’ll need to load them again next time.' } return ''
+  const got = [], bad = []; /* a file that can't be read doesn't stop the others */ for (const f of files) try { const n = songName(f.name), q = n ? [[n[0], new Blob([await f.arrayBuffer()], { type: n[1] })]] : /\.zip$/i.test(f.name) ? await unzipSongs(f) : []; if (q.length) got.push(...q); else bad.push(f.name) } catch { bad.push(f.name) }
+  if (!got.length) return files.length > 1 ? 'There weren’t any songs for this game in those files.' : 'There weren’t any songs for this game in that file.'; useSongs(got); if (track) dropSong(.3);
+  try { await songBox('readwrite', b => { for (const [k, v] of got) b.put(v, k) }) } catch { return 'The songs are loaded, but this browser couldn’t save them. You’ll need to load them again next time.' } return bad.length ? `These files didn’t have any songs for this game: ${bad.join(', ')}. The other songs were loaded.` : ''
 }
 try { songBox('readonly', b => { const c = b.openCursor(); c.onsuccess = () => { const q = c.result; if (q) { if (SONGS[q.key]) useSongs([[q.key, q.value]]); q.continue() } } }).catch(() => { }) } catch { }
 const settingsNoSongs = settings; settings = function (back) {
   settingsNoSongs(back); const set = $('box').querySelector('.sets'); if (!set) return; const all = Object.keys(SONGS).length;
   set.insertAdjacentHTML('beforeend', '<span>Songs<small id="songSay"></small></span><div class="pickone"><button id="songAdd" class="quiet">Load songs</button><button id="songDrop" class="quiet">Remove</button></div><input type="file" id="songPick" accept=".zip,.ogg,.mp3,.m4a" multiple hidden>');
-  const tell = m => { if (!$('songSay')) return; const n = Object.keys(songFiles).length; $('songSay').textContent = m || (n ? `${n} of ${all} songs are saved in this browser.` : 'If you have the zip file with the songs, you can load it here. This browser will remember them.'); $('songDrop').hidden = !n }; tell();
+  const tell = m => { if (!$('songSay')) return; const n = Object.keys(songFiles).length; $('songSay').textContent = m || (n ? `${n} of ${all} songs are saved in this browser.${n < all ? ' You can load more files to add the rest.' : ''}` : 'If you have the zip files with the songs, you can load them here. You can choose several files at once, or add them one at a time.'); $('songDrop').hidden = !n }; tell();
   $('songAdd').onclick = () => { wakeAudio(); $('songPick').click() }; $('songPick').onchange = async () => { const f = [...$('songPick').files]; $('songPick').value = ''; if (!f.length) return; tell('Loading the songs…'); let m; try { m = await addSongs(f) } catch { m = 'That file couldn’t be read.' } tell(m) };
   $('songDrop').onclick = async () => { if (track) dropSong(.3); for (const k in songFiles) URL.revokeObjectURL(songFiles[k]); songFiles = {}; songBad = {}; try { await songBox('readwrite', b => b.clear()) } catch { } tell('The songs were removed from this browser.') }
 };
