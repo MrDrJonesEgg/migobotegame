@@ -12,4 +12,4 @@ Everyone's progress is saved in their own browser, so updating the page doesn't 
 
 ## Songs
 
-The game looks for songs in a folder called `music`, next to `index.html`. If that folder isn't there, it plays its own simple tune instead.
+This page doesn't include any songs, so it plays its own simple tune. If you have the zip file with the songs, open Settings in the game and choose "Load songs". They're saved in your own browser and aren't sent anywhere.

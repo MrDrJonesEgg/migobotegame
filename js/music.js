@@ -35,11 +35,41 @@ const SONG_OF = {
 };
 const SONG_GAIN = .5; let track = null, oldTracks = [], songBad = {}, songSaid = null, songT = 0, songAt = 0;
 
+/* ---------- songs that a player loads from their own computer ----------
+   They're kept in this browser only and are never sent anywhere. */
+let songFiles = {};
+const songBox = (way, f) => new Promise((ok, no) => { const q = indexedDB.open('penlight-songs', 1); q.onupgradeneeded = () => q.result.createObjectStore('songs'); q.onerror = () => no(q.error); q.onsuccess = () => { const db = q.result, t = db.transaction('songs', way), r = f(t.objectStore('songs')); t.oncomplete = () => { db.close(); ok(r?.result) }; t.onerror = t.onabort = () => { db.close(); no(t.error) } } });
+function useSongs(list) { for (const [k, b] of list) { if (songFiles[k]) URL.revokeObjectURL(songFiles[k]); songFiles[k] = URL.createObjectURL(b); delete songBad[k] } }
+const SONG_TYPE = { ogg: 'audio/ogg', mp3: 'audio/mpeg', m4a: 'audio/mp4' }, songName = n => { const m = /([^/\\]+)\.(ogg|mp3|m4a)$/i.exec(n); return m && SONGS[m[1]] ? [m[1], SONG_TYPE[m[2].toLowerCase()]] : null };
+/* reads the list at the end of a zip file, then takes out the songs */
+async function unzipSongs(file) {
+  const tail = Math.max(0, file.size - 66000), end = new DataView(await file.slice(tail).arrayBuffer()); let e = end.byteLength - 22; while (e >= 0 && end.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) return [];
+  const n = end.getUint16(e + 10, true), size = end.getUint32(e + 12, true), at = end.getUint32(e + 16, true), d = new DataView(await file.slice(at, at + size).arrayBuffer()), out = [];
+  for (let i = 0, o = 0; i < n && o + 46 <= d.byteLength && d.getUint32(o, true) === 0x02014b50; i++) {
+    const how = d.getUint16(o + 10, true), len = d.getUint32(o + 20, true), nl = d.getUint16(o + 28, true), name = songName(new TextDecoder().decode(new Uint8Array(d.buffer, o + 46, nl))), from = d.getUint32(o + 42, true); o += 46 + nl + d.getUint16(o + 30, true) + d.getUint16(o + 32, true); if (!name || how !== 0 && how !== 8) continue;
+    const h = new DataView(await file.slice(from, from + 30).arrayBuffer()), start = from + 30 + h.getUint16(26, true) + h.getUint16(28, true), raw = file.slice(start, start + len);
+    out.push([name[0], new Blob([how ? await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : await raw.arrayBuffer()], { type: name[1] })])
+  } return out
+}
+async function addSongs(files) {
+  const got = []; for (const f of files) { const n = songName(f.name); if (n) got.push([n[0], new Blob([await f.arrayBuffer()], { type: n[1] })]); else if (/\.zip$/i.test(f.name)) got.push(...await unzipSongs(f)) }
+  if (!got.length) return 'There weren’t any songs for this game in that file.'; useSongs(got); if (track) dropSong(.3);
+  try { await songBox('readwrite', b => { for (const [k, v] of got) b.put(v, k) }) } catch { return 'The songs are loaded, but this browser couldn’t save them. You’ll need to load them again next time.' } return ''
+}
+try { songBox('readonly', b => { const c = b.openCursor(); c.onsuccess = () => { const q = c.result; if (q) { if (SONGS[q.key]) useSongs([[q.key, q.value]]); q.continue() } } }).catch(() => { }) } catch { }
+const settingsNoSongs = settings; settings = function (back) {
+  settingsNoSongs(back); const set = $('box').querySelector('.sets'); if (!set) return; const all = Object.keys(SONGS).length;
+  set.insertAdjacentHTML('beforeend', '<span>Songs<small id="songSay"></small></span><div class="pickone"><button id="songAdd" class="quiet">Load songs</button><button id="songDrop" class="quiet">Remove</button></div><input type="file" id="songPick" accept=".zip,.ogg,.mp3,.m4a" multiple hidden>');
+  const tell = m => { if (!$('songSay')) return; const n = Object.keys(songFiles).length; $('songSay').textContent = m || (n ? `${n} of ${all} songs are saved in this browser.` : 'If you have the zip file with the songs, you can load it here. This browser will remember them.'); $('songDrop').hidden = !n }; tell();
+  $('songAdd').onclick = () => { wakeAudio(); $('songPick').click() }; $('songPick').onchange = async () => { const f = [...$('songPick').files]; $('songPick').value = ''; if (!f.length) return; tell('Loading the songs…'); let m; try { m = await addSongs(f) } catch { m = 'That file couldn’t be read.' } tell(m) };
+  $('songDrop').onclick = async () => { if (track) dropSong(.3); for (const k in songFiles) URL.revokeObjectURL(songFiles[k]); songFiles = {}; songBad = {}; try { await songBox('readwrite', b => b.clear()) } catch { } tell('The songs were removed from this browser.') }
+};
+
 /* ---------- playing a file ---------- */
 /* a page opened straight from a folder may not send files through the mixer, so there the volume is set on the player itself */
 const mixes = () => ac && /^http/.test(location.protocol);
 function startSong(key, at = 0, fade = 1.2) {
-  const el = new Audio(); el.preload = 'auto'; el.loop = true; el.src = `music/${key}.ogg`; const k = { key, el, vol: 0, to: 1, rate: 1 / Math.max(.05, fade), at, est: null };
+  const el = new Audio(); el.preload = 'auto'; el.loop = true; el.src = songFiles[key] || `music/${key}.ogg`; const k = { key, el, vol: 0, to: 1, rate: 1 / Math.max(.05, fade), at, est: null };
   el.onerror = () => { songBad[key] = 1; if (track === k) track = null };
   if (mixes()) try { k.node = ac.createGain(); k.node.gain.value = 0; ac.createMediaElementSource(el).connect(k.node).connect(ac.destination) } catch { k.node = null }
   if (!k.node) el.volume = 0;
