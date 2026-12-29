@@ -2,4 +2,9 @@
 
 Download the music zips and open them from the "load songs" button in settings on the title screen. This needs to be done per device. The game can be played without this music if you choose to do so.
 
-The game is found here https://mrdrjonesegg.github.io/migobotegame/
+#Music: 
+
+https://github.com/MrDrJonesEgg/migobotegame/raw/refs/heads/main/penlight-knights-music-1-of-2.zip
+https://github.com/MrDrJonesEgg/migobotegame/raw/refs/heads/main/penlight-knights-music-2-of-2.zip
+
+#The game is found here https://mrdrjonesegg.github.io/migobotegame/
