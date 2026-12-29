@@ -136,13 +136,13 @@ function bond(n) { const id = p.tool, was = bondLv(id); bondOf(id).xp += n; if (
 
 /* ---------- what the skills do ---------- */
 const crowd = () => S.bees + S.leaves + S.pals.length;
-const nodePower = () => (p.nSp > 0 ? 1 + nodeSum('afterSp') / 100 : 1) * (p.nTea > 0 ? 1 + nodeSum('teaDmg') / 100 : 1) * (NS.full && p.hp > S.hp * .8 ? 1 + NS.full / 100 : 1) * (NS.still && p.still > .3 ? 1 + NS.still / 100 : 1) * (NS.moving && p.walk ? 1 + NS.moving / 100 : 1) * (NS.padDmg && p.cream > 0 ? 1 + NS.padDmg / 100 : 1) * (NS.palD ? 1 + Math.min(.25, crowd() * NS.palD / 100) : 1) * (NS.kPad ? 1 + Math.min(.7, p.cream / S.hp) : 1) * (STYLE[p.tool]?.power?.() || 1);
+const nodePower = () => (p.nSp > 0 ? 1 + nodeSum('afterSp') / 100 : 1) * (p.nTea > 0 ? 1 + nodeSum('teaDmg') / 100 : 1) * (NS.full && p.hp > S.hp * .8 ? 1 + NS.full / 100 : 1) * (NS.still && p.still > .3 ? 1 + NS.still / 100 : 1) * (NS.moving && p.walk ? 1 + NS.moving / 100 : 1) * (NS.padDmg && p.cream > 0 ? 1 + NS.padDmg / 100 : 1) * (NS.palD ? 1 + Math.min(.25, crowd() * NS.palD / 100) : 1) * (NS.kPad ? 1 + Math.min(.7, p.cream / S.hp) : 1) * (p.holy > 0 ? 1.12 : 1) * (STYLE[p.tool]?.power?.() || 1);
 const nodeHaste = () => (p.nCrit > 0 ? nodeSum('critHaste') : 0) + (p.nSlide > 0 ? nodeSum('slideHaste') : 0) + (p.frz || 0) * 2 + (p.strN || 0) * nodeSum('streakN') + (STYLE[p.tool]?.haste?.() || 0);
 function nodeHurt(f, src, o) {
   let k = f.mk > T ? 1 + f.mkv / 100 : 1; const big = isBoss(f) || f.elite;
   if (NS.vsc && f.sc > 0) k *= 1 + NS.vsc / 100; if (NS.vsi && (f.slow > 0 || f.stun > 0 || f.ice > 0)) k *= 1 + NS.vsi / 100; if (NS.fresh && f.hp >= f.max && f.kind !== 'dummy') k *= 1 + NS.fresh / 100; if (NS.fin && f.hp < f.max / 3) k *= 1 + NS.fin / 100; if (NS.bossd && big) k *= 1 + NS.bossd / 100;
   if (NS.far && dist(f, p) > 210) k *= 1 + NS.far / 100; if (NS.scDmg && src === 'scald') k *= 1 + NS.scDmg / 100; if (o.knife && NS.knifeD) k *= 1 + NS.knifeD / 100;
-  if (NS.duelN || NS.kDuel) { const n = f.duel || 0; k *= 1 + Math.min(10, n) * nodeSum('duelN') / 100; if (NS.kDuel && f.duelE === (p.duelE || 0)) k *= 1 + (f.duelK || 0) * .04 } return k * (STYLE[p.tool]?.versus?.(f, src, o) || 1);
+  if (NS.duelN || NS.kDuel) { const n = f.duel || 0; k *= 1 + Math.min(10, n) * nodeSum('duelN') / 100; if (NS.kDuel && f.duelE === (p.duelE || 0)) k *= 1 + (f.duelK || 0) * .04 } return k * (f.stone > T ? 1.3 : 1) * (STYLE[p.tool]?.versus?.(f, src, o) || 1);
 }
 const mark = (f, n) => { f.mkv = f.mk > T ? Math.max(f.mkv, n) : n; f.mk = T + 4 };
 function nodeHit(f, d, src, crit, o) {

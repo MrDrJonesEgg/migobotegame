@@ -59,7 +59,7 @@ const around = (x, y, R) => foes.filter(f => !f.dead && Math.hypot(f.x - x, f.y 
 const crocksIn = (x, y, R) => { for (const o of pots) if (Math.hypot(o.x - x, o.y - y) < R) smash(o) };
 const dart = (x, y, a, v, o) => myShot({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 8, t: .8, src: 'steam', ...o });
 function burst(free, scale = 1) {
-  if (!live() || p.lunge || p.leap || (p.spin > 0 && !free)) return; const H = tool(), full = p.steam >= 99.5;
+  if (!live() || p.lunge || p.leap || (p.spin > 0 && !free) || !free && (Q.wait || 0) > T) return; const H = tool(), full = p.steam >= 99.5;
   if (!free) { if (p.steam < S.cost) { if (!toasts.length && toastT <= 0) say(`You need more ${H.res.toLowerCase()}. You get it by hitting foes.`, 1.2); return } if (uniq('watch') && ++p.sp % 4 === 0) num(p.x, p.y, 'Free', '#ffdc7e', 1); else if (Math.random() * 100 < nodeSum('freeSp')) num(p.x, p.y, 'Free', '#ffdc7e', 1); else p.steam -= S.cost; if (full) scale *= (1 + pk('surge') * .6) * (X.cuppa ? 1.6 : 1); aimNow(aimMouse) }
   p.nHeal = 0; if (!free) { onSpecial(); if (NS.afterSp) p.nSp = 4; if (NS.spSlide && p.dashN < S.dashes) { if (NS.spSlide >= 100) p.dashN++; else p.dashR -= S.dashCd / 2 } if (pk('glow')) p.glow = S.b.kettle2 ? 8 : 4 }
   SPECIAL[H.id](free, scale, { seen: new Set(), gold: full && pk('surge') && !free });
@@ -100,7 +100,7 @@ function specialMove(dt) {
     crocksIn(p.x, p.y, 40); if (pk('tack') && L.gap > 44) { L.gap = 0; pins(p.x, p.y) } if (NS.kSlide) slideTouch(dt); settle(p, p.r);
     if (L.t <= 0) { p.lunge = null; grace(.18); p.mx = L.dx; p.my = L.dy; if (NS.gardeN) p.sureN = NS.gardeN; if (NS.needG) p.nNeed = 2; if (NS.kSlide) slideStop(); if (S.b.stitch && L.use.seen.size > 1) { const g2 = { t: T + 4, all: [...L.use.seen] }; for (const f of g2.all) { f.stitch = g2; num(f.x, f.y - 26, 'Linked', '#ffc4d6') } } if (pk('again') && !L.back) { const dx = L.x0 - p.x, dy = L.y0 - p.y, d = Math.hypot(dx, dy); if (d > 40) after(.1, () => { if (live()) p.lunge = { t: d / v, dx: dx / d, dy: dy / d, scale: L.scale * .6, use: { seen: new Set() }, back: 1, x0: p.x, y0: p.y, gap: 0 } }) } } return true;
   }
-  if (p.leap) { const L = p.leap; L.t -= dt; const u = clamp(1 - L.t / L.d, 0, 1); p.x = L.x0 + (L.x1 - L.x0) * u; p.y = L.y0 + (L.y1 - L.y0) * u; p.z = Math.sin(u * Math.PI) * 74; if (L.t <= 0) { p.leap = null; p.z = 0; grace(.25); settle(p, p.r); slam(p.x, p.y, L.scale, L.use) } return true }
+  if (p.leap) { const L = p.leap; L.t -= dt; const u = clamp(1 - L.t / L.d, 0, 1); p.x = L.x0 + (L.x1 - L.x0) * u; p.y = L.y0 + (L.y1 - L.y0) * u; p.z = Math.sin(u * Math.PI) * 74; if (L.t <= 0) { p.leap = null; p.z = 0; grace(.25); settle(p, p.r); if (L.land) L.land(L); else slam(p.x, p.y, L.scale, L.use) } return true }
   return false;
 }
 function specialTick(dt) {

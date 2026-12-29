@@ -4,7 +4,7 @@
      bottom  a smaller square with the fountain, the guest lounge, where every boss you beat gets a spot of her own, and then the fairground
    Buildings are drawn upwards from (x, y), which is the middle of their front step. `ty` is how far below that you stand to use them.
    Decorations are in PLOTS. Each one has fixed places in `at`, so the plaza stays tidy however many you buy. */
-const HUB_W = 2240, HUB_H = 2470, HOUSE = { x: 1120, y: 900 }, ROUND = { x: 1120, y: 810 }, FOUNT = { x: 1120, y: 1150 }, DUMMY_AT = [2050, 1080];
+const HUB_W = 2240, HUB_H = 2470, HOUSE = { x: 1120, y: 900 }, ROUND = { x: 1120, y: 810 }, FOUNT = { x: 1120, y: 1150 }, DUMMY_AT = [2068, 1080];
 hubAt = { x: HOUSE.x, y: HOUSE.y };
 const LOUNGE_ROWS = [['duke', 'juicer', 'jar', 'icebox', 'scald', 'swan'], ['brew', 'can', 'clock', 'vane', 'peko', 'polka'], ['botan', 'shiori', 'ayame', 'tallow', 'bell', 'migo']];
 for (const k in FRIEND_AT) delete FRIEND_AT[k]; LOUNGE_ROWS.forEach((r, j) => r.forEach((k, i) => { FRIEND_AT[k] = [[300, 560, 820, 1420, 1680, 1940][i], 1530 + j * 225] }));
@@ -93,13 +93,13 @@ PLOTS.length = 0; PLOTS.push(
   { id: 'hedge', g: 'gardens', n: 'Heart-shaped hedge', cost: 65, where: 'It goes in the park.', at: [[770, 1030]], r: 30, ps: [.72, 30] },
   { id: 'topiary', g: 'gardens', n: 'Giant potted Fauna', cost: 75, where: 'It stands on the way to the guest lounge.', at: [[915, 1200]], r: 34, ps: [.75, 6] },
   { id: 'gstat', g: 'gardens', n: 'Silver Gura statue', cost: 95, where: 'It stands on the way to the guest lounge.', at: [[1318, 1222]], r: 34, ps: [.6, 40] },
-  { id: 'cherry', g: 'gardens', n: 'Cherry trees', cost: 140, where: 'They grow along the top of the guest lounge.', at: [200, 430, 660, 1580, 1810, 2040].map(x => [x, 1358]), r: 16, ps: [.5, 38] },
+  { id: 'cherry', g: 'gardens', n: 'Cherry trees', cost: 140, where: 'They grow along the top of the guest lounge.', at: [150, 335, 520, 705, 890, 2165].map(x => [x, 1358]), r: 16, ps: [.5, 38] },
   { id: 'tree', g: 'gardens', n: 'Money tree', cost: 150, where: 'It grows in the middle of the guest lounge.', at: [[1120, 1750]], art: 'mtree', r: 30, big: 1, ps: [.29, 40] },
   { id: 'arch', g: 'fun', n: 'Heart arch', cost: 60, where: 'It’s the entrance to the guest lounge.', at: [[1120, 1360]], s: 1.7, ps: [.62, 14] },
   { id: 'fans', g: 'fun', n: 'Welcoming fans', cost: 65, where: 'They cheer beside the path to the main gate.', at: [[1120, 462]], ps: [.42, -26] },
   { id: 'swings', g: 'fun', n: 'Swing set', cost: 80, where: 'It goes in the park.', at: [[150, 1010]], art: 'swingset', r: 26, wide: 40, ps: [.62, 4] },
   { id: 'camp', g: 'fun', n: 'Campfire', cost: 90, where: 'It goes in the park.', at: [[270, 1150]], r: 30, glow: [0, -20, 170], ps: [.6, 10] },
-  { id: 'taikod', g: 'fun', n: 'Gura’s taiko drum', cost: 95, where: 'It goes in the training yard.', at: [[1530, 1172]], r: 34, ps: [.72, 30] },
+  { id: 'taikod', g: 'fun', n: 'Gura’s taiko drum', cost: 95, where: 'It goes in the training yard.', at: [[2068, 1232]], r: 34, ps: [.72, 30] },
   { id: 'foodt', g: 'fun', n: 'Food stall', cost: 100, where: 'It goes in the fairground.', at: [[240, 2276]], s: 1.35, r: 36, wide: 46, ps: [.6, 16] },
   { id: 'merch', g: 'fun', n: 'Merch stall', cost: 100, where: 'It goes in the fairground.', at: [[470, 2276]], s: 1.35, r: 36, wide: 46, ps: [.6, 16] },
   { id: 'piano', g: 'fun', n: 'Mumei’s piano', cost: 110, where: 'It goes in the park.', at: [[510, 1160]], r: 40, ps: [.62, 34] },
@@ -122,7 +122,7 @@ const deco = () => META.deco ??= { floor: 'f_stone', sky: 's_dusk', off: {} }, o
 
 /* ---------- the ground ---------- */
 const PAVED = [[70, 300, 2100, 150], [1030, 300, 180, 420], [60, 712, 2120, 196], [1030, 960, 180, 440], [130, 1380, 1980, 720], [1030, 2080, 180, 260], [90, 2312, 2060, 110]];
-const LOUNGE = [130, 1380, 1980, 720], YARD = [1370, 945, 810, 262], TRACK = [98, 1408, 2044, 772];
+const LOUNGE = [130, 1380, 1980, 720], YARD = [1370, 945, 810, 346], TRACK = [98, 1408, 2044, 772];
 const FLOORS = {
   f_stone: ['#a898bd', '#6b5a8a', (q, W, H) => { for (let y = 0, r = 0; y < H; y += 34, r++) for (let x = -(r % 2) * 32; x < W; x += 64) { const h = hash(x, y); q.fillStyle = h > .66 ? '#b3a4c7' : h > .33 ? '#a898bd' : '#9d8cb3'; q.fillRect(x + 1.5, y + 1.5, 61, 31) } }],
   f_wood: ['#a9784c', '#5f3f28', (q, W, H) => { for (let y = 0, r = 0; y < H; y += 24, r++) { q.fillStyle = ['#b5835a', '#a9784c', '#9d6d43'][hash(r, 3) * 3 | 0]; q.fillRect(0, y + 1, W, 22); q.fillStyle = '#6b4a30'; for (let x = hash(r, 5) * 190; x < W; x += 190) q.fillRect(x, y, 3, 24) } }],
@@ -147,7 +147,7 @@ function plazaFloor() {
   { const c = rr([LOUNGE[0] + 24, LOUNGE[1] + 24, LOUNGE[2] - 48, LOUNGE[3] - 48], 20); q.fillStyle = '#54375f'; q.fill(c); q.save(); q.clip(c); q.globalAlpha = .12; q.fillStyle = '#ffb8d8'; for (let y = 1390, r = 0; y < 2100; y += 46, r++) for (let x = 130 + r % 2 * 46; x < 2110; x += 92) star5(q, x, y, 9); q.restore(); q.strokeStyle = '#d9a94a'; q.lineWidth = 5; q.stroke(c); const a = rr([1000, 1380, 240, 720], 0); q.save(); q.clip(a); q.fillStyle = F[0]; q.fillRect(1000, 1380, 240, 720); F[2](q, mapW, mapH); q.restore(); q.strokeStyle = '#d9a94a'; q.beginPath(); q.moveTo(1000, 1406); q.lineTo(1000, 2076); q.moveTo(1240, 1406); q.lineTo(1240, 2076); q.stroke() }
   for (const k in FRIEND_AT) { const [x, y] = FRIEND_AT[k], has = META.foes[k]; q.globalAlpha = has ? 1 : .4; q.fillStyle = '#00000044'; q.fill(rr([x - 112, y - 34, 224, 132], 30)); q.fillStyle = has ? SPOT_C[k] : '#5d5570'; q.fill(rr([x - 110, y - 40, 220, 130], 28)); q.strokeStyle = '#ffffff88'; q.lineWidth = 3; q.stroke(rr([x - 102, y - 32, 204, 114], 22)); q.globalAlpha = 1; q.fillStyle = '#1d1733'; q.fill(rr([x - 78, y + 74, 156, 26], 9)); sayOn(has ? shortName(k) : '???', x, y + 92, 15, has ? '#ffdc7e' : '#a99fbd', q) }
   /* the training yard is a court with a target around the dummy, and a marked spot for each character */
-  { q.fillStyle = '#00000033'; q.fill(rr([YARD[0] - 8, YARD[1] - 6, YARD[2] + 16, YARD[3] + 16], 24)); q.fillStyle = '#5f7fae'; q.fill(rr(YARD, 20)); q.strokeStyle = '#ffffffaa'; q.lineWidth = 4; q.stroke(rr([YARD[0] + 12, YARD[1] + 12, YARD[2] - 24, YARD[3] - 24], 14)); for (const [r, c] of [[96, '#fff'], [90, '#d8455c'], [62, '#fff'], [34, '#d8455c']]) { q.fillStyle = c; q.beginPath(); q.ellipse(DUMMY_AT[0], DUMMY_AT[1] + 14, r, r * .74, 0, 0, TAU); q.fill() } for (const id in HERO_AT) { const [x, y] = HERO_AT[id]; q.fillStyle = '#ffffff'; q.beginPath(); q.ellipse(x, y + 18, 45, 24, 0, 0, TAU); q.fill(); q.fillStyle = HERO_COLOR[id]; q.beginPath(); q.ellipse(x, y + 18, 40, 20, 0, 0, TAU); q.fill() } }
+  { q.fillStyle = '#00000033'; q.fill(rr([YARD[0] - 8, YARD[1] - 6, YARD[2] + 16, YARD[3] + 16], 24)); q.fillStyle = '#5f7fae'; q.fill(rr(YARD, 20)); q.strokeStyle = '#ffffffaa'; q.lineWidth = 4; q.stroke(rr([YARD[0] + 12, YARD[1] + 12, YARD[2] - 24, YARD[3] - 24], 14)); for (const [r, c] of [[96, '#fff'], [90, '#d8455c'], [62, '#fff'], [34, '#d8455c']]) { q.fillStyle = c; q.beginPath(); q.ellipse(DUMMY_AT[0], DUMMY_AT[1] + 14, r, r * .74, 0, 0, TAU); q.fill() } for (const id in HERO_AT) if (!hero(id).secret || META.tools[id]) { const [x, y] = HERO_AT[id]; q.fillStyle = '#ffffff'; q.beginPath(); q.ellipse(x, y + 18, 45, 24, 0, 0, TAU); q.fill(); q.fillStyle = HERO_COLOR[id]; q.beginPath(); q.ellipse(x, y + 18, 40, 20, 0, 0, TAU); q.fill() } }
   /* the names of the districts are painted on the ground */
   const big = (s, x, y, n = 44) => { q.save(); q.globalAlpha = .5; q.letterSpacing = '6px'; sayOn(s, x, y, n, deco().floor === 'f_neon' ? '#5ce1ff' : '#43335f', q); q.restore() }; big('SHOPS', 455, 876); big('TRAINING', 1770, 876); big('FAIRGROUND', 1120, 2388, 40);
   /* spaces for things you haven’t put out yet */
@@ -217,7 +217,7 @@ drawThing = function (h) {
   else if (h.boss) { g.save(); g.translate(78, 44); SPOT[h.boss]?.(); g.restore(); shadow(0, 40, 50); g.scale(.72, .72); if (left) g.scale(-1, 1); SPRITE[h.boss]({ kind: h.boss, st: 'rest', ph: T * .8, t: 0, r: 50 }) }
   else { PLACE[h.place](T); if (h.folk) { g.save(); g.translate(h.fx, 22); shadow(0, 26, 28); g.scale(left ? -1.12 : 1.12, 1.12); g.translate(0, Math.sin(T * 2 + h.x) * 1.2); FOLK_ART[h.folk](T); g.restore() } }
   g.restore(); if (waitingFor(h)) ping(h.x + (h.fx ?? 26), h.y - (h.fx ? 42 : 58));
-  const n = h.tag || (h.hero ? hero(h.hero).who : h.folk ? FOLK[h.folk].n : ''); if (n && spotDist(h) < 260) label(n, h.x + (h.fx || 0), h.y + (h.folk ? 68 : h.hero ? 46 : h.place === 'trap' ? 48 : h.place === 'post' ? 54 : 62))
+  const n = h.tag || (h.hero ? hero(h.hero).who : h.folk ? FOLK[h.folk].n : ''); if (n && spotDist(h) < (h.hero && rosterIds().length > 10 ? 72 : 260)) label(n, h.x + (h.fx || 0), h.y + (h.folk ? 68 : h.hero ? 46 : h.place === 'trap' ? 48 : h.place === 'post' ? 54 : 62))
 };
 
 /* ---------- things that move: the train, the SUFO and the fireworks ---------- */

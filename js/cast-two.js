@@ -2,6 +2,8 @@
    Everything about how they fight is in here: weapons, specials, perks, duets, starter items and drawings. Their skill trees are in trees-two.js.
    STYLE (trees.js) holds the parts of a character that the rest of the game asks about while you play. */
 
+/* short timers that belong to a character. They're measured with the game's clock, which starts over when the page reloads, so they must never be saved with the run */
+const Q = {};
 /* ---------- who they are ---------- */
 const levelUnlock = (base, name) => ({ base, how: `Get ${name} to level ${UNLOCK_LV}.`, ok: m => (m.hero[base]?.xp || 0) >= BOND[UNLOCK_LV - 1], at: m => [BOND.filter(n => (m.hero[base]?.xp || 0) >= n).length, UNLOCK_LV] });
 TOOLS.push(
@@ -59,6 +61,7 @@ function trickOrTreat() { if (!p.star || p.tool !== 'witch' || ++p.bakes % 2) re
 /* ---------- Dino Gura: Rampage ---------- */
 const stomp = (k, use = { seen: new Set() }, R = 125 * S.size * STYLE.dino.big()) => { ring(p.x, p.y, R, '#a9e6a0'); puff(p.x, p.y + 12, '#c9b88a', 12, 300, 8); bump(k > .6 ? 10 : 4); as('slam').snd(75, .35, 'sawtooth', .11, 34); for (const f of around(p.x, p.y, R)) specialHit(f, S.boil * 1.15 * k, use, { stun: k > .6 ? pk('roar') * .5 : 0, kb: 420, quiet: k < .6 }); crocksIn(p.x, p.y, R); dinoFx(p.x, p.y, R) };
 STYLE.dino = {
+  room: () => { p.ate = 0 },
   big: () => (p.ram > 0 ? 1 + (.34 + .1 * ((p.ramK || 1) - 1)) * Math.min(1, p.ram * 3, (p.ramA || 0) * 5) : 1) * (NS.kEat ? 1 + Math.min(.25, (p.ate || 0) * .01) : 1),
   power: () => (p.ram > 0 ? 1 + (.22 * Math.max(1, S.boil / 2.2) + nodeSum('ramD') / 100) * (1 + ((p.ramK || 1) - 1) * .5) : 1) * (NS.kEat ? 1 + Math.min(.5, (p.ate || 0) * .02) : 1),
   calc: s => { if (p.fossil) s.hp += p.fossil; if (p.ram > 0) s.reach *= 1.25 + ((p.ramK || 1) - 1) * .12 }, guard: () => p.ram > 0 ? .8 - nodeSum('ramG') / 100 : 1, speed: () => p.ram > 0 ? nodeSum('ramS') / 100 : 0,
@@ -160,23 +163,23 @@ function flaskFx(x, y, R, el) { const c = FLASKS[el], sh = Array.from({ length: 
 const batBite = () => { const h = pk('thirst') * .4 + nodeSum('batHeal'); if (h) heal(S.hp * h / 100) };
 function bats(n, k = 1, x = p.x, y = p.y) { const use = { seen: new Set() }, a0 = rnd(0, TAU); for (let i = 0; i < Math.min(n, 16); i++) dart(x, y - 6, a0 + i / n * TAU, 330, { m: S.boil * .52 * k * (1 + nodeSum('batD') / 100), r: 10, t: 1.7, seek: 8, look: 'bat', dart: '#5a3a64', bat: 1, use, scald: 0, wet: S.b.nightf ? 1 : 0, thru: S.b.nightf ? 1 : 0 }); if (n) as('friend').snd(820, .1, 'square', .03, 1300) }
 const batCount = () => 3 + pk('colony') + nodeSum('batN');
-const closeShade = () => { const n = batCount() + Math.min(12, p.shadeN || 0); p.shade = 0; p.shadeRest = T + 2; bats(n); if (p.shadeN) { p.rip = pk('riposte'); if (S.b.waltz) p.sureN = 3 } p.shadeN = 0 };
+const closeShade = () => { const n = batCount() + Math.min(12, p.shadeN || 0); p.shade = 0; Q.shadeRest = T + 2; bats(n); if (p.shadeN) { p.rip = pk('riposte'); if (S.b.waltz) p.sureN = 3 } p.shadeN = 0 };
 STYLE.vamp = {
   block(d, ang, by, how) {
-    if (!(p.shade > 0)) { if (!NS.kShade || (p.autoB || 0) > T || p.inv > 0 || p.dash > 0) return false; p.autoB = T + 6; p.inv = Math.max(p.inv, .5); ring(p.x, p.y, 52, '#ffb8c4'); num(p.x, p.y - 26, 'Blocked', '#ffb8c4', 1); as('block').snd(760, .14, 'triangle', .1, 380); bats(6); return true }
-    if ((p.shadeC || 0) > T) return true; p.shadeC = T + .12; p.shadeN = (p.shadeN || 0) + 1; if (p.shadeN % 3 === 1) num(p.x, p.y - 34, 'Blocked', '#ffb8c4'); as('block').snd(700, .1, 'triangle', .08, 420); if (NS.perfect && p.shadeA < .35) { p.steam = Math.min(100, p.steam + NS.perfect) } if (NS.shadeHeal) heal(NS.shadeHeal); if (by && !by.dead && how !== 'shot' && dist(by, p) < 130 + (by.r || 0)) { hurt(by, S.boil * .6, { src: 'steam', kb: 520, echo: 1 }); stun(by, .5) } return true
+    if (!(p.shade > 0)) { if (!NS.kShade || (Q.autoB || 0) > T || p.inv > 0 || p.dash > 0) return false; Q.autoB = T + 6; p.inv = Math.max(p.inv, .5); ring(p.x, p.y, 52, '#ffb8c4'); num(p.x, p.y - 26, 'Blocked', '#ffb8c4', 1); as('block').snd(760, .14, 'triangle', .1, 380); bats(6); return true }
+    if ((Q.shadeC || 0) > T) return true; Q.shadeC = T + .12; p.shadeN = (p.shadeN || 0) + 1; if (p.shadeN % 3 === 1) num(p.x, p.y - 34, 'Blocked', '#ffb8c4'); as('block').snd(700, .1, 'triangle', .08, 420); if (NS.perfect && p.shadeA < .35) { p.steam = Math.min(100, p.steam + NS.perfect) } if (NS.shadeHeal) heal(NS.shadeHeal); if (by && !by.dead && how !== 'shot' && dist(by, p) < 130 + (by.r || 0)) { hurt(by, S.boil * .6, { src: 'steam', kb: 520, echo: 1 }); stun(by, .5) } return true
   },
   speed: () => p.shade > 0 ? -.25 : 0, haste: () => 0, power: () => p.rip ? 1 + .3 * p.rip : 1,
   versus: (f, src) => NS.tip && src === 'spoon' && dist(f, p) - f.r > S.reach * .5 ? 1 + NS.tip / 100 : 1,
-  hit(f, d, src, crit, o) { if (src === 'spoon' && !o.echo) { if (NS.leech && !((p.leT || 0) > T)) { p.leT = T + .3; heal(NS.leech) } if (crit && NS.critBat && Math.random() * 100 < NS.critBat) bats(1, .8, f.x, f.y) } },
+  hit(f, d, src, crit, o) { if (src === 'spoon' && !o.echo) { if (NS.leech && !((Q.leT || 0) > T)) { Q.leT = T + .3; heal(NS.leech) } if (crit && NS.critBat && Math.random() * 100 < NS.critBat) bats(1, .8, f.x, f.y) } },
   kill(f) { if (NS.killBat && Math.random() * 100 < NS.killBat) bats(2, .8, f.x, f.y) },
-  swing(a, heavy, mul) { p.rip = 0; if (heavy) { p.openT = T + .28; if (NS.kTip) { const L = 380; vfxAdd({ t: .22, floor(u) { g.save(); g.translate(p.x, p.y); g.rotate(a); g.globalAlpha = (1 - u) * soft(); poly('#ffb8c4', `M20 -26 Q${L * .6} -20 ${L} 0 Q${L * .6} 20 20 26Z`); poly('#ffffff', `M20 -10 L${L * .9} 0 L20 10Z`); g.restore(); g.globalAlpha = 1 } }); for (const f of foes) { if (f.dead) continue; const dx = f.x - p.x, dy = f.y - p.y, u = clamp(dx * Math.cos(a) + dy * Math.sin(a), 0, L); if (Math.hypot(dx - Math.cos(a) * u, dy - Math.sin(a) * u) < f.r + 26) hurt(f, mul * .9, { src: 'spoon', echo: 1, sure: 1, kb: 120 }) } } } },
-  slide() { if (NS.kBat && !((p.batS || 0) > T)) { p.batS = T + .9; bats(6, .9); heal(S.hp * .01); if (NS.slideBat) return } else if (NS.slideBat) bats(NS.slideBat, .7) },
+  swing(a, heavy, mul) { p.rip = 0; if (heavy) { Q.openT = T + .28; if (NS.kTip) { const L = 380; vfxAdd({ t: .22, floor(u) { g.save(); g.translate(p.x, p.y); g.rotate(a); g.globalAlpha = (1 - u) * soft(); poly('#ffb8c4', `M20 -26 Q${L * .6} -20 ${L} 0 Q${L * .6} 20 20 26Z`); poly('#ffffff', `M20 -10 L${L * .9} 0 L20 10Z`); g.restore(); g.globalAlpha = 1 } }); for (const f of foes) { if (f.dead) continue; const dx = f.x - p.x, dy = f.y - p.y, u = clamp(dx * Math.cos(a) + dy * Math.sin(a), 0, L); if (Math.hypot(dx - Math.cos(a) * u, dy - Math.sin(a) * u) < f.r + 26) hurt(f, mul * .9, { src: 'spoon', echo: 1, sure: 1, kb: 120 }) } } } },
+  slide() { if (NS.kBat && !((Q.batS || 0) > T)) { Q.batS = T + .9; bats(6, .9); heal(S.hp * .01); if (NS.slideBat) return } else if (NS.slideBat) bats(NS.slideBat, .7) },
   tick(dt) { if (p.coffin) { p.coffin = 0; cushion(S.hp * .15) } if (p.shade > 0) { p.shadeA = (p.shadeA || 0) + dt; p.shade -= dt; if (p.shade <= 0) closeShade() } },
-  draw(top) { if (!top) return; if (p.shade > 0) { const k = Math.min(1, (p.shadeA || 0) * 9), R = 47 * k; g.save(); g.globalAlpha = soft() * .28; ell(p.x, p.y + 6, 58, 50, '#ff8fa8'); g.globalAlpha = 1; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.ellipse(p.x, p.y + 6, 58, 50, 0, 0, TAU * clamp(p.shade / (1.2 + nodeSum('shadeT')), 0, 1)); g.stroke(); g.translate(p.x, p.y - 28); line(INK, 5, 0, 30, 0, -20); parasolOpen(R); g.restore() } else if (p.openT > T) { const a = p.swA; g.save(); g.translate(p.x + Math.cos(a) * 46, p.y + Math.sin(a) * 40); g.rotate(a + Math.PI / 2); g.globalAlpha = .9; parasolOpen(40); g.restore(); g.globalAlpha = 1 } },
-  chip: () => p.shade > 0 ? `Blocked ${p.shadeN || 0}` : (p.shadeRest || 0) > T ? `Parasol ready in ${Math.ceil(p.shadeRest - T)}s` : ''
+  draw(top) { if (!top) return; if (p.shade > 0) { const k = Math.min(1, (p.shadeA || 0) * 9), R = 47 * k; g.save(); g.globalAlpha = soft() * .28; ell(p.x, p.y + 6, 58, 50, '#ff8fa8'); g.globalAlpha = 1; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.ellipse(p.x, p.y + 6, 58, 50, 0, 0, TAU * clamp(p.shade / (1.2 + nodeSum('shadeT')), 0, 1)); g.stroke(); g.translate(p.x, p.y - 28); line(INK, 5, 0, 30, 0, -20); parasolOpen(R); g.restore() } else if (Q.openT > T) { const a = p.swA; g.save(); g.translate(p.x + Math.cos(a) * 46, p.y + Math.sin(a) * 40); g.rotate(a + Math.PI / 2); g.globalAlpha = .9; parasolOpen(40); g.restore(); g.globalAlpha = 1 } },
+  chip: () => p.shade > 0 ? `Blocked ${p.shadeN || 0}` : (Q.shadeRest || 0) > T ? `Parasol ready in ${Math.ceil(Q.shadeRest - T)}s` : ''
 };
-SPECIAL.vamp = (free, scale) => { if (free) { bats(3, scale); return } if ((p.shadeRest || 0) > T || p.shade > 0) { bats(batCount() + 2, scale); return } p.shade = 1.2 + nodeSum('shadeT'); p.shadeA = 0; p.shadeN = 0; as('whirl').snd(520, .2, 'triangle', .09, 760); ring(p.x, p.y, 60, '#ffd0da') };
+SPECIAL.vamp = (free, scale) => { if (free) { bats(3, scale); return } if ((Q.shadeRest || 0) > T || p.shade > 0) { bats(batCount() + 2, scale); return } p.shade = 1.2 + nodeSum('shadeT'); p.shadeA = 0; p.shadeN = 0; as('whirl').snd(520, .2, 'triangle', .09, 760); ring(p.x, p.y, 60, '#ffd0da') };
 
 /* ---------- perks and duets ---------- */
 PERKS.push(
