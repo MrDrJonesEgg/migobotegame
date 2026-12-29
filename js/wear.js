@@ -163,8 +163,8 @@ function dressed(t, walk, blink, cup, c) {
 /* ---------- your hitbox is your face ----------
    p.hx and p.hy are where your face is drawn, measured from the middle of your body, so costumes and rides move the hitbox along with it. Enemy shots and beams only count if they touch that spot.
    Foes still aim at the middle of your body, so everything they fire is moved up by the same amount once, when it appears. That way an aimed shot goes for your face and every pattern keeps its gaps. */
-const FACE_R = 9;
-function faceAt() { const L = lookNow(), E = L.suit ? [L.suit[2], L.suit[3]] : EYE[p.tool], up = L.on.feet ? L.on.feet.lift * .62 : 0; p.hx = E[0] * (L.suit ? .85 : .6) * L.size[0] * p.face; p.hy = 19 + (E[1] - up - 19) * L.size[1] - (p.z || 0) }
+const FACE_R = 9, bodySize = () => p.ram > 0 || NS.kEat ? STYLE.dino.big() : 1;
+function faceAt() { const L = lookNow(), E = L.suit ? [L.suit[2], L.suit[3]] : EYE[p.tool], up = L.on.feet ? L.on.feet.lift * .62 : 0; p.hx = E[0] * (L.suit ? .85 : .6) * L.size[0] * p.face; p.hy = 19 + (E[1] - up - 19) * L.size[1]; const big = bodySize(); p.hx *= big; p.hy = 19 + (p.hy - 19) * big - (p.z || 0) }
 const toFace = o => Math.hypot(o.x - p.x - p.hx, o.y - p.y - p.hy), aimFace = o => Math.atan2(p.y + p.hy - o.y, p.x - o.x);
 function liftShots() {
   for (const s of shots) if (!s.mine && s.lift === undefined) { s.lift = p.hy; s.y += p.hy }

@@ -98,14 +98,14 @@ function sideways() {
   if ($('board2')) return { n: 'Next shelf', f: d => { const s = PANTRY.find(o => o.id === picked).s, l = PANTRY.filter(o => o.s === (s + d + SHELVES.length) % SHELVES.length); focusOn($('up-' + (l.find(o => pan(o.id) < o.cost.length && canBuy(o)) || l[0]).id)) } };
   if ($('box').querySelector('[role=tab]')) return { n: 'Change tab', f: turnTab };
   if ($('less')) return { n: 'Show size', f: d => $(d > 0 ? 'more' : 'less').click() };
-  if (shown.startsWith('hero-') && $('all')) { const l = TOOLS.filter(t => META.tools[t.id]).map(t => t.id), i = l.indexOf(shown.slice(5)); return l.length > 1 ? { n: 'Next character', f: d => { lastAt = null; heroPanel(l[(i + d + l.length) % l.length]) } } : null }
+  if (shown.startsWith('hero-') && $('all')) { const l = rosterIds(), i = l.indexOf(shown.slice(5)); return l.length > 1 ? { n: 'Next character', f: d => { lastAt = null; heroPanel(l[(i + d + l.length) % l.length]) } } : null }
   return null;
 }
 /* what the top button does: the one thing on this screen you’d otherwise have to go looking for */
 function quick() {
   if ($('modal').hidden) return null; const go = (id, n) => $(id) && !$(id).disabled ? { n, f: () => $(id).click() } : null;
   if (mode === 'level') return go('reroll', `Reroll (${p.rerolls})`); if ($('toHub')) return go('again', 'Go again'); if (shown.startsWith('hero-') && $('all')) return go('be', `Play as ${hero(shown.slice(5)).who}`);
-  const at = document.activeElement?.id || ''; if (at.startsWith('see-') && at.slice(4) !== META.tool) return { n: `Play as ${hero(at.slice(4)).who}`, f: () => { playAs(at.slice(4)); panel('heroes') } }; return null;
+  const at = document.activeElement?.id || ''; if (at.startsWith('see-') && at.slice(4) !== META.tool && META.tools[at.slice(4)]) return { n: `Play as ${hero(at.slice(4)).who}`, f: () => { playAs(at.slice(4)); panel('heroes') } }; return null;
 }
 /* the line of button hints under a menu */
 let hintsNow = '';

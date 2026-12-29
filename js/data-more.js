@@ -45,7 +45,7 @@ const savedBy = m => Object.values(m.hero).filter(h => h.wins > 0).length;
 const TOOLS = [
   { id: 'spoon', n: 'Teaspoon', d: 'The teaspoon is easy to use, with good range and speed.', cd: 1, mul: 1, heavy: 1.75, arc: 1, reach: 1, how: 'You start with Gura.', ok: () => true },
   { id: 'fork', n: 'Pastry Fork', d: 'The fork is long and narrow, and it lands critical hits more often. Every third jab lunges forward.', cd: .95, mul: 1.32, heavy: 2, arc: .5, reach: 1.4, crit: 10, how: 'Beat Bae.', ok: m => m.foes.jar > 0 },
-  { id: 'pin', n: 'Rolling Pin', d: 'The rolling pin is slow and heavy, but it hits a wide area. Every third swing hits everything around you.', cd: 1.5, mul: 1.6, heavy: 1.75, arc: 1.4, reach: 1.1, kb: 1.6, how: 'Beat Fauna.', ok: m => m.foes.can > 0 },
+  { id: 'pin', n: 'Rolling Pin', d: 'The rolling pin is slow and heavy, but it hits a wide area. Every third swing hits everything around you.', cd: 1.5, mul: 1.6, heavy: 1.75, arc: 1.4, reach: 1.1, kb: 1.6, full3: 1, how: 'Beat Fauna.', ok: m => m.foes.can > 0 },
   { id: 'knives', n: 'Butter Knives', d: 'The knives are very fast, but each hit does less damage.', cd: .56, mul: .8, heavy: 1.6, arc: .95, reach: .88, how: 'Win a run with two different characters.', ok: m => savedBy(m) >= 2, at: m => [savedBy(m), 2] },
   { id: 'straw', n: 'Pea Straw', d: 'The straw shoots dried peas from a distance. Every third shot fires three of them.', cd: 1.05, mul: .76, heavy: 1, arc: 0, reach: 1, shot: 1, how: 'Win a run with three different characters.', ok: m => savedBy(m) >= 3, at: m => [savedBy(m), 3] }
 ];

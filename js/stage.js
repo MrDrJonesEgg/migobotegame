@@ -98,7 +98,7 @@ function boomArt(s) {
   for (let i = L.length - 1; i > 0; i--) at(L[i][0], L[i][1], () => { g.rotate(L[i][2]); g.globalAlpha = a0 * (.34 - i * .07); pic('boom', H * (1 - i * .07), H * (.5 - i * .035)) });
   g.save(); g.translate(s.x, s.y); g.rotate(spin); g.lineCap = 'round'; for (const [r, w, k] of [[.6, 5, .55], [.48, 3, .8]]) for (const q of [0, Math.PI]) { g.globalAlpha = a0 * k; g.strokeStyle = r > .5 ? '#ffdc7e' : '#fff'; g.lineWidth = w; g.beginPath(); g.arc(0, 0, H * r, q - 1.1, q); g.stroke() } g.globalAlpha = Math.min(1, a0 * 1.5); pic('boom', H, H / 2); g.restore(); g.globalAlpha = a0
 }
-function shotArt(s) { if (s.boom) return boomArt(s);  const k = s.src === 'toss' || s.src === 'pop' ? (s.n ??= bitFor(s.dart)[0]) : 's_' + p.tool, H = Math.max(17, s.r * 2.7); g.save(); g.translate(s.x, s.y); g.rotate(k === 's_fork' ? Math.atan2(s.vy, s.vx) - .8 : k === 's_spoon' ? Math.atan2(s.vy, s.vx) + Math.PI : s.t * 11); pic(k, H, H / 2); g.restore() }
+function shotArt(s) { if (s.boom) return boomArt(s); if (s.look) return SHOT_LOOK[s.look](s);  const k = s.src === 'toss' || s.src === 'pop' ? (s.n ??= bitFor(s.dart)[0]) : 's_' + (tool().base || p.tool), H = Math.max(17, s.r * 2.7); g.save(); g.translate(s.x, s.y); g.rotate(k === 's_fork' ? Math.atan2(s.vy, s.vx) - .8 : k === 's_spoon' ? Math.atan2(s.vy, s.vx) + Math.PI : s.t * 11); pic(k, H, H / 2); g.restore() }
 function waveArt() { stroke('#8fd6ee', 7, 'M-8 -26 Q18 0 -8 26'); for (const y of [-19, 0, 19]) at(5 - Math.abs(y) * .45, y, () => { g.rotate(1.57 + Math.sin(T * 14 + y) * .2); pic('shark', 25, 12) }) }
 
 /* ---------- beaten foes go flying ---------- */
@@ -162,7 +162,7 @@ function titleArt() {
   const kinds = [...new Set(CROWDS.flat())], fh = Math.min(64, H * .09), gap = fh * .86; for (let r = 0; r < 2; r++) for (let i = -1; i < W / gap + 1; i++) { const x = i * gap + r * gap / 2, y = H + fh * .34 + (r - 1) * fh * .3; if (hash(i, r + 4) < .55) at(x + gap * .4, y - fh * .7, () => { g.rotate(Math.sin(T * 3 + i * .6) * .4); pic(GLOW[hash(i, r) * 6 | 0], fh * .85, 6) }); pic(kinds[hash(i, r + 2) * kinds.length | 0], fh, y - Math.abs(Math.sin(T * 3.4 + i)) * 8, { x, t: T + i }) }
 }
 function titleCast(cx, y, u) {
-  const me = META.tool, rest = TOOLS.map(t => t.id).filter(id => id !== me), one = (id, x, dy, k, i) => { const up = Math.abs(Math.sin(T * 3 + i * .8)) * 5; g.save(); g.translate(cx + x * u, y + dy * u); g.scale(k * u, k * u); shadow(0, 18, 27); g.translate(0, -up); HERO_ART[id](T, false, false, META.cup); g.translate(...HAND[id]); g.rotate(-1.2 + Math.sin(T * 2 + i) * .05); g.scale(.85, .85); TOOL_ART[id]('#e4eef2'); g.restore() };
+  const me = META.tool, rest = castWith(me), one = (id, x, dy, k, i) => { const up = Math.abs(Math.sin(T * 3 + i * .8)) * 5; g.save(); g.translate(cx + x * u, y + dy * u); g.scale(k * u, k * u); shadow(0, 18, 27); g.translate(0, -up); HERO_ART[id](T, false, false, META.cup); g.translate(...HAND[id]); g.rotate(-1.2 + Math.sin(T * 2 + i) * .05); g.scale(.85, .85); TOOL_ART[id]('#e4eef2'); g.restore() };
   rest.forEach((id, i) => one(id, [-215, -95, 95, 215][i], [-34, -52, -52, -34][i], 1.8, i + 1)); one(me, 0, -4, 2.3, 0);
 }
 

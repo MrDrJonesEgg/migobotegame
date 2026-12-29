@@ -115,7 +115,7 @@ const TREES = {
 };
 /* ids: a1-a3 and b1-b3 are shared; x, y and z are the paths, so y32 is the second path, third row, second choice, and xk is a final skill */
 for (const id in TREES) { const t = TREES[id], all = t.all = []; t.base.forEach((s, i) => all.push({ id: 'ab'[i / 3 | 0] + (i % 3 + 1), s, max: 2, row: i / 3 | 0 })); t.paths.forEach((q, j) => { const L = 'xyz'[j]; q.s.forEach((s, i) => all.push({ id: L + (i / 2 + 1 | 0) + (i % 2 + 1), s, max: 2, row: 2 + (i / 2 | 0), path: j })); all.push({ id: L + 'k', s: q.k, max: 1, row: 6, path: j, cap: 1 }) }) }
-const TOP = 15, BOND = [70, 180, 340, 550, 810, 1120, 1480, 1900, 2400, 3000, 3550, 4100, 4700, 5350, 6000], CAP_STEEP = 3;
+const UNLOCK_LV = 8, TOP = 15, BOND = [70, 180, 340, 550, 810, 1120, 1480, 1900, 2400, 3000, 3550, 4100, 4700, 5350, 6000], CAP_STEEP = 3;
 const bondOf = id => (META.hero[id] ??= { xp: 0, nodes: {}, wins: 0 }), bondLv = id => BOND.filter(n => bondOf(id).xp >= n).length, spent = id => Object.values(bondOf(id).nodes).reduce((a, b) => a + b, 0);
 const nodeOf = (id, n) => TREES[id].all.find(q => q.id === n);
 /* what has to be true before a skill opens, and in plain words what is missing */
@@ -127,20 +127,22 @@ function shutBy(id, q, o = bondOf(id).nodes) {
 const canTake = (id, n) => { const q = nodeOf(id, n); return !!q && (bondOf(id).nodes[n] || 0) < q.max && spent(id) < bondLv(id) && !shutBy(id, q) };
 const canDrop = (id, n) => { const o = { ...bondOf(id).nodes }; if (!o[n]) return false; if (!--o[n]) delete o[n]; return Object.keys(o).every(k => !shutBy(id, nodeOf(id, k), o)) };
 function cleanNodes(id, from, lv) { const o = {}, want = from || {}; let n = 0; for (const q of TREES[id].all) { const r = Math.min(q.max, Math.max(0, want[q.id] | 0)); if (r && n + r <= lv && !shutBy(id, q, o)) { o[q.id] = r; n += r } } return o }
+/* what makes a character play differently from the others is kept here, one entry per character. Every part is optional: swing, slide, block, save, speed, calc, power, haste, versus, hit, kill, guard, tick, special, draw and chip */
+const STYLE = {};
 let NS = {};
 function readNodes() { NS = {}; const o = bondOf(p.tool).nodes; for (const q of TREES[p.tool].all) if (o[q.id]) for (const k in q.s[2]) NS[k] = (NS[k] || 0) + q.s[2][k] * o[q.id] }
 const nodeSum = k => NS[k] || 0;
-function bond(n) { const id = p.tool, was = bondLv(id); bondOf(id).xp += n; if (bondLv(id) > was) say(`${hero(id).who} leveled up! You can spend the point back in the plaza.`, 2.6) }
+function bond(n) { const id = p.tool, was = bondLv(id); bondOf(id).xp += n; if (bondLv(id) > was) say(`${hero(id).who} leveled up! You can spend the point back in the plaza.`, 2.6); if (was < UNLOCK_LV && bondLv(id) >= UNLOCK_LV) checkCups() }
 
 /* ---------- what the skills do ---------- */
 const crowd = () => S.bees + S.leaves + S.pals.length;
-const nodePower = () => (p.nSp > 0 ? 1 + nodeSum('afterSp') / 100 : 1) * (p.nTea > 0 ? 1 + nodeSum('teaDmg') / 100 : 1) * (NS.full && p.hp > S.hp * .8 ? 1 + NS.full / 100 : 1) * (NS.still && p.still > .3 ? 1 + NS.still / 100 : 1) * (NS.moving && p.walk ? 1 + NS.moving / 100 : 1) * (NS.padDmg && p.cream > 0 ? 1 + NS.padDmg / 100 : 1) * (NS.palD ? 1 + Math.min(.25, crowd() * NS.palD / 100) : 1) * (NS.kPad ? 1 + Math.min(.7, p.cream / S.hp) : 1);
-const nodeHaste = () => (p.nCrit > 0 ? nodeSum('critHaste') : 0) + (p.nSlide > 0 ? nodeSum('slideHaste') : 0) + (p.frz || 0) * 2 + (p.strN || 0) * nodeSum('streakN');
+const nodePower = () => (p.nSp > 0 ? 1 + nodeSum('afterSp') / 100 : 1) * (p.nTea > 0 ? 1 + nodeSum('teaDmg') / 100 : 1) * (NS.full && p.hp > S.hp * .8 ? 1 + NS.full / 100 : 1) * (NS.still && p.still > .3 ? 1 + NS.still / 100 : 1) * (NS.moving && p.walk ? 1 + NS.moving / 100 : 1) * (NS.padDmg && p.cream > 0 ? 1 + NS.padDmg / 100 : 1) * (NS.palD ? 1 + Math.min(.25, crowd() * NS.palD / 100) : 1) * (NS.kPad ? 1 + Math.min(.7, p.cream / S.hp) : 1) * (STYLE[p.tool]?.power?.() || 1);
+const nodeHaste = () => (p.nCrit > 0 ? nodeSum('critHaste') : 0) + (p.nSlide > 0 ? nodeSum('slideHaste') : 0) + (p.frz || 0) * 2 + (p.strN || 0) * nodeSum('streakN') + (STYLE[p.tool]?.haste?.() || 0);
 function nodeHurt(f, src, o) {
   let k = f.mk > T ? 1 + f.mkv / 100 : 1; const big = isBoss(f) || f.elite;
   if (NS.vsc && f.sc > 0) k *= 1 + NS.vsc / 100; if (NS.vsi && (f.slow > 0 || f.stun > 0 || f.ice > 0)) k *= 1 + NS.vsi / 100; if (NS.fresh && f.hp >= f.max && f.kind !== 'dummy') k *= 1 + NS.fresh / 100; if (NS.fin && f.hp < f.max / 3) k *= 1 + NS.fin / 100; if (NS.bossd && big) k *= 1 + NS.bossd / 100;
   if (NS.far && dist(f, p) > 210) k *= 1 + NS.far / 100; if (NS.scDmg && src === 'scald') k *= 1 + NS.scDmg / 100; if (o.knife && NS.knifeD) k *= 1 + NS.knifeD / 100;
-  if (NS.duelN || NS.kDuel) { const n = f.duel || 0; k *= 1 + Math.min(10, n) * nodeSum('duelN') / 100; if (NS.kDuel && f.duelE === (p.duelE || 0)) k *= 1 + (f.duelK || 0) * .04 } return k;
+  if (NS.duelN || NS.kDuel) { const n = f.duel || 0; k *= 1 + Math.min(10, n) * nodeSum('duelN') / 100; if (NS.kDuel && f.duelE === (p.duelE || 0)) k *= 1 + (f.duelK || 0) * .04 } return k * (STYLE[p.tool]?.versus?.(f, src, o) || 1);
 }
 const mark = (f, n) => { f.mkv = f.mk > T ? Math.max(f.mkv, n) : n; f.mk = T + 4 };
 function nodeHit(f, d, src, crit, o) {
@@ -148,8 +150,10 @@ function nodeHit(f, d, src, crit, o) {
   if (crit && mine) { if (NS.critSt) p.steam = Math.min(100, p.steam + NS.critSt); if (NS.critMark) mark(f, NS.critMark); if (NS.critHaste) p.nCrit = 2; if (NS.critEcho && !o.echo && !f.dead && Math.random() * 100 < NS.critEcho) hurt(f, 0, { src: 'spoon', flat: d / S.critx, echo: 1, kb: 0 }) }
   if (src === 'spoon' && NS.swScald && !o.echo) addScald(f, NS.swScald / 100); if (o.knife && NS.knifeSt) p.steam = Math.min(100, p.steam + NS.knifeSt);
   if (src === 'friend') { if (NS.palSt) p.steam = Math.min(100, p.steam + NS.palSt); if (NS.palSlow) f.slow = Math.max(f.slow, NS.palSlow) }
+  STYLE[p.tool]?.hit?.(f, d, src, crit, o);
 }
 function nodeKill(f, src) {
+  STYLE[p.tool]?.kill?.(f, src);
   if (NS.killSt) p.steam = Math.min(100, p.steam + NS.killSt); if (NS.padKill) cushion(S.hp * NS.padKill / 100); if (NS.needKill && p.lunge && src === 'steam') p.steam = Math.min(100, p.steam + NS.needKill); if (NS.spinKill && p.spin > 0) p.spin = Math.min(4, p.spin + NS.spinKill);
   if (NS.scSpread && f.sc > 0) { const m = f.sc / power() * NS.scSpread / 100; for (const q of around(f.x, f.y, 150)) if (q !== f) addScald(q, m) }
 }
@@ -157,7 +161,7 @@ function nodeKill(f, src) {
 function nodeSpecial(f) { if (NS.spScald) addScald(f, NS.spScald / 100); if (NS.mark) mark(f, NS.mark); if (NS.spSlow) f.slow = Math.max(f.slow, NS.spSlow); if (NS.spHeal && (p.nHeal = (p.nHeal || 0) + 1) <= 12) heal(NS.spHeal) }
 function nodeGuard(by) {
   let k = 1; const big = by && by.kind && (isBoss(by) || by.elite); if (NS.lowG && p.hp < S.hp / 2) k *= 1 - NS.lowG / 100; if (NS.scWeak && by?.sc > 0) k *= 1 - NS.scWeak / 100; if (NS.needG && p.nNeed > 0) k *= 1 - NS.needG / 100; if (NS.bossG && big) k *= 1 - NS.bossG / 100; if (NS.padG && p.cream > 0) k *= 1 - NS.padG / 100;
-  if (NS.spinG && p.spin > 0) k *= 1 - NS.spinG / 100; if (NS.spoutG && sprouts.some(o => dist(o, p) < 150)) k *= 1 - NS.spoutG / 100; if (NS.palG) k *= 1 - Math.min(.25, crowd() * NS.palG / 100); return k;
+  if (NS.spinG && p.spin > 0) k *= 1 - NS.spinG / 100; if (NS.spoutG && sprouts.some(o => dist(o, p) < 150)) k *= 1 - NS.spoutG / 100; if (NS.palG) k *= 1 - Math.min(.25, crowd() * NS.palG / 100); return k * (STYLE[p.tool]?.guard?.(by) || 1);
 }
 function nodeHurtBy(by) {
   if (NS.thornN && by && !by.dead) hurt(by, NS.thornN / 100, { src: 'thorn', kb: 260 }); if (NS.kDuel) p.duelE = (p.duelE || 0) + 1; if (NS.kFrenzy) p.frz = (p.frz || 0) / 2 | 0;
@@ -165,7 +169,7 @@ function nodeHurtBy(by) {
 }
 function nodeTick(dt) {
   for (const k of ['nSp', 'nTea', 'nCrit', 'nSlide', 'nNeed', 'nBack']) if (p[k] > 0) p[k] -= dt; if (p.frz && (p.frzT -= dt) <= 0) { p.frz = Math.max(0, p.frz - 5); p.frzT = .15 } if (p.strN && (p.strT -= dt) <= 0) p.strN = 0;
-  if (NS.kFog && live() && (p.fogN = (p.fogN || 0) - dt) <= 0) { p.fogN = .4; const R = 135 * S.size; for (const f of around(p.x, p.y, R)) if (f.st !== 'idle' || dist(f, p) < 110) { hurt(f, .3, { src: 'steam', quiet: 1, echo: 1 }); addScald(f, .28) } }
+  if (live()) STYLE[p.tool]?.tick?.(dt); if (NS.kFog && live() && (p.fogN = (p.fogN || 0) - dt) <= 0) { p.fogN = .4; const R = 135 * S.size; for (const f of around(p.x, p.y, R)) if (f.st !== 'idle' || dist(f, p) < 110) { hurt(f, .3, { src: 'steam', quiet: 1, echo: 1 }); addScald(f, .28) } }
   if (mode !== 'play' || !foes.length) return; if (NS.mendN && (p.mendN = (p.mendN || 3) - dt) <= 0) { p.mendN = 3; heal(S.hp * NS.mendN / 100) } if (NS.kTea && p.tea < S.tea && (p.potT = (p.potT ?? 20) - dt) <= 0) { p.potT = 20; p.tea++; num(p.x, p.y, '+1 boba', '#ffcf9d', 1) }
 }
 /* cushions have one size limit, and it is asked for here */

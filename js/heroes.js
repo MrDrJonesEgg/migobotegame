@@ -104,6 +104,7 @@ function specialMove(dt) {
   return false;
 }
 function specialTick(dt) {
+  mineTick(dt);
   if (p.spin > 0) {
     p.spin -= dt; const R = 84 * S.size; if ((p.spinTick -= dt) <= 0) { p.spinTick = .15; as('spin').snd(420 + rnd(0, 80), .06, 'triangle', .035, 700); for (const f of around(p.x, p.y, R)) { specialHit(f, S.boil * .82 * p.spinK, p.spinUse, { kb: pk('eddy') ? 0 : 60, quiet: 1 }); if (X.spinner && Math.random() < .3) shotAt(p.x, p.y, rnd(0, TAU), 600, { m: .5, r: 7, dart: pick(['#ff8263', '#ffdc7e', '#8fd6ee']) }); if (f.dead && S.b.motion) p.spin = Math.min(4, p.spin + .3) } crocksIn(p.x, p.y, R) }
     const nb = (pk('blade') ? pk('blade') + 1 : 0) + nodeSum('spinBl'); if (nb && (p.spinB -= dt) <= 0) { p.spinB = .24; const a0 = rnd(0, TAU); for (let i = 0; i < nb; i++) throwKnife(a0 + i / nb * TAU, S.boil * .2 * p.spinK, { use: { seen: new Set() }, seek: Math.max(S.b.storm ? 6 : 0, nodeSum('knifeSeek')), sure: S.b.storm }) }
