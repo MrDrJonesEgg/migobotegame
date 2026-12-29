@@ -61,23 +61,23 @@ BOSS.bell = perform;
 
 /* Between phases nothing can hurt Migo. You have to last until her light runs out. */
 const VOYAGE = [
-  { t: 14, s: 'Miko is calling the wind. You can’t hurt her until it stops!' }, { t: 16, s: 'The sky is flooding. Get to the clouds!' },
-  { t: 16, s: 'Miko is shining too brightly to touch. Keep moving!' }, { t: 20, s: 'This is the last flood. You just have to live through it!' }
+  { t: 18, s: 'Miko is calling the wind. You can’t hurt her until it stops!' }, { t: 20, s: 'The sky is flooding. Get to the clouds!' },
+  { t: 20, s: 'Miko is shining too brightly to touch. Keep moving!' }, { t: 26, s: 'This is the last flood. You just have to live through it!' }
 ];
 let flood = null;
 BOSS.migo = (f, d, a, go, dt, to) => {
-  if (f.leg === undefined) { f.leg = 0; f.floor = f.max * .8 }
+  if (f.leg === undefined) { f.leg = 0; f.floor = f.max * .8; /* the camera moves back, so that you can see everything she throws */ if (stage.type === 'boss') stage.fit = { x: 0, y: 0, w: mapW, h: mapH + 60 } }
   if (f.safe && !f.voy) { const v = VOYAGE[f.leg]; f.voy = v.t; f.voyN = 0; f.voyT = 1.6; f.voyU = .8; f.tell = f.line = null; f.dashT = f.hopT = 0; f.pull = 0; f.z = 0; shots = shots.filter(s => s.mine); beams = []; f.sc = f.ch = f.ice = f.stun = 0; f.dx0 = f.x; f.dy0 = f.y; f.rise = 1; say(v.s, 3); bump(14); as('rise').tune(523, 659, 784, 1047); for (const q of foes) if (q !== f && !q.dead) { q.dead = true; puff(q.x, q.y, '#ffe6ef', 8) } }
-  if (!f.voy) { perform(f, d, a, go, dt, to); return }
+  if (!f.voy) { perform(f, d, a, go, dt, to); shrineSky(f, dt, a, f.leg); return }
   f.sc = 0; f.voy -= dt; f.x += (mapW / 2 - f.x) * Math.min(1, dt * 2.4); f.y += (mapH * .42 - f.y) * Math.min(1, dt * 2.4); if (d < f.r + p.r - 4 && f.voy < VOYAGE[f.leg].t - 1.5) bonk(f, a);
   if (f.voy <= 0) { f.voy = 0; f.safe = 0; f.leg++; f.floor = f.leg < 4 ? f.max * (.8 - f.leg * .2) : 0; flood = null; beams = []; shots = shots.filter(s => s.mine); f.hp -= 1; f.st = 'rest'; f.t = 2.6; ring(f.x, f.y, 200, '#ffd257'); puff(f.x, f.y, '#ffb3cf', 40, 360, 8); as('mad').tune(784, 659, 523); say('Her light has gone out! Now’s your chance!', 1.8); f.phase = f.leg; f.mad = true; const line = SCORES.migo.phases[f.leg][2]; after(2.2, () => { if (!f.dead) say(line, 2) }); f.lull = 2.6; return }
   /* patterns borrow the ordinary attacks, one beat at a time */
   const beat = (k, o) => { const n = f.n; f.n = f.voyN++; MOVES[k].go(f, o, a, d); f.n = n }, leg = f.leg; f.voyT -= dt; f.voyU -= dt;
-  if (f.voy < 1.2) return;
-  if (leg === 0) { if (f.voyT <= 0) { f.voyT = 1.15; beat(f.voyN % 3 === 2 ? 'falls' : 'curtain', { v: 235, gap: 68 }) } if (f.voyU <= 0) { f.voyU = 1.5; for (const s of [-.16, 0, .16]) shoot(f, a + s, 290, 9, f.dmg * .65) } }
-  if (leg === 1) { if (!flood) startFlood(f, [3, 2, 2, 1][Math.min(3, f.wave = (f.wave ?? -1) + 1)], 96); if (f.voyT <= 0) { f.voyT = 1.35; beat('ring', { n: 14, v: 150, k: 99 }) } }
-  if (leg === 2) { if (!f.lit) { f.lit = 1; for (let i = 0; i < 4; i++) beams.push({ f, a: .4 + i * TAU / 4, turn: .4, len: 1100, w: 26, warn: 1.2, t: f.voy - 1.6, d: f.dmg * .9 }) } if (f.voyT <= 0) { f.voyT = 1.25; beat('flower', { n: 13, v: 150, c: .7, k: 99 }) } if (f.voyU <= 0) { f.voyU = 3.4; beat('homing', { n: 3, v: 150, k: 99 }) } }
-  if (leg === 3) { if (!flood) startFlood(f, [2, 2, 1, 1, 1][Math.min(4, f.wave2 = (f.wave2 ?? -1) + 1)], 92); if (f.voyU <= 0) { f.voyU = .3; beat('rain', { n: 1, v: 210, k: 999 }) } if (f.voyT <= 0) { f.voyT = .24; const n = f.voyN++; for (let i = 0; i < 3; i++) shoot(f, n * .19 + i * TAU / 3, 160, 8, f.dmg * .65) } }
+  if (f.voy < 1.2) return; shrineSky(f, dt, a, leg + 5);
+  if (leg === 0) { if (f.voyT <= 0) { f.voyT = 1.1; beat(f.voyN % 3 === 2 ? 'falls' : 'curtain', { v: 240, gap: 66 }) } if (f.voyU <= 0) { f.voyU = 1.5; for (const s of [-.16, 0, .16]) shoot(f, a + s, 290, 9, f.dmg * .65) } }
+  if (leg === 1) { if (!flood) startFlood(f, [3, 2, 2, 1][Math.min(3, f.wave = (f.wave ?? -1) + 1)], 96); if (f.voyT <= 0) { f.voyT = 1.35; beat('ring', { n: 20, v: 155, k: 99 }) } }
+  if (leg === 2) { if (!f.lit) { f.lit = 1; for (let i = 0; i < 5; i++) beams.push({ f, a: .4 + i * TAU / 5, turn: .36, len: 1100, w: 26, warn: 1.2, t: f.voy - 1.6, d: f.dmg * .9 }) } if (f.voyT <= 0) { f.voyT = 1.25; beat('flower', { n: 16, v: 155, c: .7, k: 99 }) } if (f.voyU <= 0) { f.voyU = 3.4; beat('homing', { n: 3, v: 150, k: 99 }) } }
+  if (leg === 3) { if (!flood) startFlood(f, [2, 2, 1, 1, 1][Math.min(4, f.wave2 = (f.wave2 ?? -1) + 1)], 92); if (f.voyU <= 0) { f.voyU = .2; beat('rain', { n: 1, v: 210, k: 999 }) } if (f.voyT <= 0) { f.voyT = .24; const n = f.voyN++; for (let i = 0; i < 3; i++) shoot(f, n * .19 + i * TAU / 3, 160, 8, f.dmg * .65) } }
 };
 /* the flood: everywhere but the clouds is about to be underwater. Every cloud starts close enough to reach. */
 function startFlood(f, n, r) {
