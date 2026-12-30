@@ -4,7 +4,7 @@
 const ACTS = [
   { id: 'up', n: 'Move up', keys: ['KeyW', 'ArrowUp'] }, { id: 'left', n: 'Move left', keys: ['KeyA', 'ArrowLeft'] }, { id: 'down', n: 'Move down', keys: ['KeyS', 'ArrowDown'] }, { id: 'right', n: 'Move right', keys: ['KeyD', 'ArrowRight'] },
   { id: 'attack', n: 'Attack', keys: ['Mouse0', 'KeyJ'], pad: [7, 2] }, { id: 'slide', n: 'Slide', keys: ['Space', 'ShiftLeft'], pad: [0, 6] }, { id: 'special', n: 'Special attack', keys: ['KeyQ', 'Mouse2'], pad: [5, null] }, { id: 'tea', n: 'Drink boba', keys: ['KeyE', null], pad: [4, null] },
-  { id: 'use', n: 'Interact', keys: ['KeyF', 'Enter'], pad: [3, null] }, { id: 'swap', n: 'Swap items', keys: ['KeyR', null], pad: [1, null] }, { id: 'build', n: 'See your build', keys: ['KeyB', 'KeyI'], pad: [8, null] }, { id: 'pause', n: 'Pause', keys: ['KeyP', null], pad: [9, null] }
+  { id: 'use', n: 'Interact', keys: ['KeyF', 'Enter'], pad: [3, null] }, { id: 'swap', n: 'Swap items', keys: ['KeyR', null], pad: [1, null] }, { id: 'sell', n: 'Sell gear', keys: ['KeyG', null], pad: [11, null] }, { id: 'build', n: 'See your build', keys: ['KeyB', 'KeyI'], pad: [8, null] }, { id: 'pause', n: 'Pause', keys: ['KeyP', null], pad: [9, null] }
 ];
 const freshBinds = dev => Object.fromEntries(ACTS.filter(a => a[dev]).map(a => [a.id, [...a[dev]]]));
 const SET = (() => {
@@ -38,7 +38,7 @@ const actOf = c => ACTS.find(a => SET.keys[a.id].includes(c))?.id;
 function press(id) {
   if (mode === 'hub') { ({ use: interact, slide: dash, special: () => burst(), pause })[id]?.(); return true }
   if (mode !== 'play') return false; if (ready > 0 && !['pause', 'build'].includes(id)) return true;
-  ({ slide: dash, special: () => burst(), tea: sip, use: useThing, swap: reroll, build: bag, pause })[id]?.(); return true;
+  ({ slide: dash, special: () => burst(), tea: sip, use: useThing, swap: reroll, sell: sellGear, build: bag, pause })[id]?.(); return true;
 }
 /* back in a fight after a menu: a moment to get your bearings first */
 function getReady(from) { ready = 0; if (!SET.count || mode !== 'play' || stage.done || !(foes.some(f => !f.dead) || shots.some(s => !s.mine))) return; ready = readyMax = from === 'level' ? .6 : 1.2 }

@@ -4,7 +4,10 @@
 const dimBuf = document.createElement('canvas'); let NITE = 0;
 /* a dark copy of a picture is made the first time it is needed */
 function dimOf(k, amount) { const q = PICS[k]; if (!q?.im) return null; const n = 'dim' + amount; if (q[n]) return q[n]; const c = document.createElement('canvas'), w = q.w * q.n; c.width = w; c.height = q.h; const x = c.getContext('2d'); x.drawImage(q.im, q.ox, q.oy, w, q.h, 0, 0, w, q.h); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(14,3,16,${amount})`; x.fillRect(0, 0, w, q.h); return q[n] = c }
-const picLight = pic; pic = function (k, H, foot, o = {}) {
+const picLight = pic; /* these ones turn into a different picture for the nightmare */
+const NITE_PIC = { polka: ['polkajig', 1.12] };
+pic = function (k, H, foot, o = {}) {
+  if (NITE > .6 && NITE_PIC[k]) { H *= NITE_PIC[k][1]; k = NITE_PIC[k][0] }
   if (!NITE) return picLight(k, H, foot, o); const q = PICS[k], d = q && dimOf(k, NITE); if (!d) return picLight(k, H, foot, o);
   const i = ((o.still ?? Math.floor((o.t || 0) / (o.pace || q.s))) % q.n + q.n) % q.n, W = H * q.w / q.h, X = (o.x || 0) - W / 2, Y = foot - H; g.imageSmoothingQuality = 'high'; g.drawImage(d, i * q.w, 0, q.w, q.h, X, Y, W, H); if (o.hot) { const a = g.globalAlpha; g.globalAlpha = a * .5; if (q.hot) g.drawImage(q.hot, i * q.w, 0, q.w, q.h, X, Y, W, H); g.globalAlpha = a }
   const E = NITE > .6 && EYES[k]; if (E) { const e = E[i % E.length], r = e[4] * W, a = g.globalAlpha, beat = .8 + Math.sin(T * 5) * .2; for (const [x, y] of [[e[0], e[1]], [e[2], e[3]]]) { const cx = X + x * W, cy = Y + y * H; g.globalAlpha = a * .3 * beat; ell(cx, cy, r * 2.7, r * 2.4, '#ff1030'); g.globalAlpha = a * .55; ell(cx, cy, r * 1.7, r * 1.4, '#ff1030'); g.globalAlpha = a; ell(cx, cy, r * 1.15, r * .92, '#ff2440'); ell(cx, cy, r * .5, r * .5, '#ffe3e6') } }

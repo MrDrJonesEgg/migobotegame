@@ -94,9 +94,12 @@ function drawFlood() {
 }
 
 /* ---------- loops ---------- */
-const loopN = () => p?.loop || 0, loopHp = () => 3.6 ** loopN() ** 1.35, /* each loop is a bigger jump than the last, because builds snowball too */
+const loopN = () => p?.loop || 0, /* how far past the start of the first loop you are, counted in loops */ loopFar = () => loopN() - 1 + Math.min(1, p.idx / (STG * 7)),
+  /* health and damage grow exponentially from there, a little with every room, because builds snowball too */
+  loopHp = () => loopN() ? 5 * 7 ** loopFar() ** 1.35 : 1, loopDmg = () => loopN() ? 1.6 * 2.1 ** loopFar() : 1,
+  /* loops are for fun and not for coins: a quarter as many in the first one, and half as many again in each one after that */ loopPay = () => loopN() ? .25 * .5 ** (loopN() - 1) : 1,
   farOf = (l, i) => l * 1000 + i + 1, farText = n => n > 1000 ? `Loop ${n / 1000 | 0}, room ${n % 1000}` : n ? `Room ${n}` : 'None';
-function nextLoop(night) { p.loop = loopN() + 1; p.idx = 0; p.route = [0]; p.nite = [night ? 1 : 0]; p.hiveN = 0; p.hiveAt = -1; p.curG = p.lvSeen = undefined; p.side = null; p.sawMirror = false; p.hives = 0; p.thumb = -1; p.twist = null; p.reward = 'perk'; p.mapAt = -1; loadStage(0); say(`Welcome to loop ${p.loop}. Everything is a lot stronger this time.`, 3) }
+function nextLoop(night) { p.loop = loopN() + 1; p.idx = 0; p.route = [0]; p.nite = [night ? 1 : 0]; p.hiveN = 0; p.hiveAt = -1; p.curG = p.lvSeen = undefined; p.side = null; p.sawMirror = false; p.hives = 0; p.thumb = -1; p.twist = null; p.reward = 'perk'; p.mapAt = -1; loadStage(0); say(`Welcome to loop ${p.loop}. Everything is a lot stronger this time, and there are far fewer coins.`, 3) }
 /* once there are no perks left to learn, these three go on forever */
 const ENDLESS = [{ id: 'pow', w: '', n: 'A little stronger', d: 'You deal 10% more damage. You can take this as many times as you like.', max: 1e9 }, { id: 'vit', w: '', n: 'A little tougher', d: 'You have 10% more max health. You can take this as many times as you like.', max: 1e9 }, { id: 'swi', w: '', n: 'A little quicker', d: 'You swing 8% faster. You can take this as many times as you like.', max: 1e9 }];
 const more = k => p.more?.[k] || 0;

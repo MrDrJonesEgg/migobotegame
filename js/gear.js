@@ -75,7 +75,7 @@ function takeGear(d) {
   if (old) drops.push({ x: d.x, y: d.y, item: old, t: 0, left: 1 }); as('gear').tune(587, 784); puff(d.x, d.y, RARE[o.r][1], 12); num(p.x, p.y, o.n, RARE[o.r][1], 1); nearItem = null; drops = drops.filter(q => !q.got);
 }
 /* anything left behind when you walk through a gate is sold for a few pearls */
-function sellLeft() { let n = 0; for (const d of drops) if (!d.set && !d.left) n += d.item ? 3 + GEAR_BY[d.item].r * 3 : d.cur ? 4 + CUR_BY[d.cur].r * 4 : 0; if (n) { p.pearls += n; p.earned += n; say(`You sold what you left behind for ${n} coins.`, 1.6) } }
+function sellLeft() { let n = 0; for (const d of drops) if (!d.set && !d.left) n += d.item ? 3 + GEAR_BY[d.item].r * 3 : d.cur ? 4 + CUR_BY[d.cur].r * 4 : 0; n = Math.round(n * loopPay()); if (n) { p.pearls += n; p.earned += n; say(`You sold what you left behind for ${n} coins.`, 1.6) } }
 function gearArt(id, s = 1) { g.save(); g.scale(s, s); if (GEAR_BY[id].slot === 'spoon') g.rotate(-.5); GEAR_BY[id].a(); g.restore() }
 const gearCard = (id, extra = '', cls = '') => { const o = GEAR_BY[id]; return `<div class="card ${cls}"><canvas data-draw="gear:${id}"></canvas><b style="color:${RARE[o.r][1]}">${o.n}</b><small>${RARE[o.r][0]} ${SLOT_NAME[o.slot].toLowerCase()}</small><small>${o.d}</small>${extra}</div>` };
 function peek() {
