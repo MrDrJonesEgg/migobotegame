@@ -52,14 +52,14 @@ BOUNTIES.push({ id: 'b16', n: 'Beat a boss as anyone but Gura', k: 'friendboss',
 function specialHit(f, m, use, o = {}) {
   const first = !use.seen.has(f); use.seen.add(f); if (first && f.kind !== 'tap') nodeSpecial(f); if (use.seen.size === 3 && pk('left') && first) p.steam = Math.min(100, p.steam + 10 * pk('left')); let flat = o.flat || 0;
   if (S.b.boil && f.sc > 0) { flat += f.sc * 1.2; const pass = f.sc * .5 / power(); for (const q of foes) if (q !== f && !q.dead && dist(q, f) < 130) addScald(q, pass); f.sc = 0; puff(f.x, f.y, '#ff9d6b', 10, 200) }
-  if (first) { if (pk('snap')) addChill(f, 2 + pk('snap')); if (pk('whistle') || o.stun) stun(f, o.stun || .9); if (uniq('vent')) heal(3, 1) }
+  if (first) { if (pk('snap')) addChill(f, 2 + pk('snap')); if ((pk('whistle') || o.stun) && (isBoss(f) || canHold(f, 'stun', o.stun || .9))) stun(f, o.stun || .9); if (uniq('vent')) heal(3, 1) }
   return hurt(f, m, { src: 'steam', kb: 460, ...o, flat });
 }
 const around = (x, y, R) => foes.filter(f => !f.dead && Math.hypot(f.x - x, f.y - y) < R + f.r);
 const crocksIn = (x, y, R) => { for (const o of pots) if (Math.hypot(o.x - x, o.y - y) < R) smash(o) };
 const dart = (x, y, a, v, o) => myShot({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 8, t: .8, src: 'steam', ...o });
 function burst(free, scale = 1) {
-  if (!live() || p.lunge || p.leap || (p.spin > 0 && !free) || !free && (Q.wait || 0) > T) return; const H = tool(), full = p.steam >= 99.5;
+  if (!live() || p.lunge || p.leap || (p.spin > 0 && !free)) return; const H = tool(), full = p.steam >= 99.5;
   if (!free) { if (p.steam < S.cost) { if (!toasts.length && toastT <= 0) say(`You need more ${H.res.toLowerCase()}. You get it by hitting foes.`, 1.2); return } if (uniq('watch') && ++p.sp % 4 === 0) num(p.x, p.y, 'Free', '#ffdc7e', 1); else if (Math.random() * 100 < nodeSum('freeSp')) num(p.x, p.y, 'Free', '#ffdc7e', 1); else p.steam -= S.cost; if (full) scale *= (1 + pk('surge') * .6) * (X.cuppa ? 1.6 : 1); aimNow(aimMouse) }
   p.nHeal = 0; if (!free) { onSpecial(); if (NS.afterSp) p.nSp = 4; if (NS.spSlide && p.dashN < S.dashes) { if (NS.spSlide >= 100) p.dashN++; else p.dashR -= S.dashCd / 2 } if (pk('glow')) p.glow = S.b.kettle2 ? 8 : 4 }
   SPECIAL[H.id](free, scale, { seen: new Set(), gold: full && pk('surge') && !free });

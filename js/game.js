@@ -337,11 +337,13 @@ function dartHit(s) {
   for (const o of pots) if (dist(o, s) < 22) { smash(o); if (!s.pierce && !s.back) s.t = 0 } if (rocks.some(k => Math.hypot(k.x - s.x, k.y - s.y) < k.r * .7)) { if (s.bounce > 0) { s.bounce--; s.vx *= -1; s.vy *= -1; s.x += s.vx * .03; s.y += s.vy * .03; s.hit.clear() } else if (!s.homing && !s.bub) s.t = 0 } shotWalls(s);
   if (s.t <= 0 && s.back && !s.homing) { s.homing = 1; s.t = .1; s.hit.clear() } if (s.t <= 0 && s.bub) pop(s.x, s.y, 44, .4);
 }
+/* things that circle you only break ordinary eggs. Anything that a room or a boss put down is for you to hit yourself */
+const plainPot = o => !o.on && !o.ball && !o.mole;
 function friends(dt) {
   specialTick(dt);
   if (p.focus?.dead) p.focus = null;
   p.bees.forEach((b, i) => { b.cd -= dt; const tgt = (S.b.court && p.focus) || near(300), wait = b.cd > 0 || !tgt, a = T * 1.6 + i * TAU / p.bees.length, tx = wait ? p.x + Math.cos(a) * 48 : tgt.x, ty = wait ? p.y - 22 + Math.sin(a) * 26 : tgt.y, d = Math.hypot(tx - b.x, ty - b.y) || 1, v = Math.min(d, (wait ? 260 : 460) * dt); b.f = tx > b.x ? 1 : -1; b.x += (tx - b.x) / d * v; b.y += (ty - b.y) / d * v; if (!wait && d < tgt.r + 8) { hurt(tgt, .55 * S.friend, { src: 'friend', bee: 1, quiet: 1, slow: pk('honey'), scald: 0 }); as('friend').snd(700, .05, 'square', .025, 900); b.cd = (tgt === p.focus && S.b.court ? .45 : 1) / S.rate } });
-  if (S.leaves) { const g2 = S.b.autumn && p.comboT > 0; p.leafR = (p.leafR || 64) + ((g2 ? 118 : 64) - (p.leafR || 64)) * Math.min(1, dt * 5); p.leafA += dt * (g2 ? 3.6 + S.haste * .05 : 3); for (let i = 0; i < S.leaves; i++) { const a = p.leafA + i * TAU / S.leaves, l = { x: p.x + Math.cos(a) * p.leafR, y: p.y + Math.sin(a) * p.leafR }; for (const f of foes) if (!f.dead && f.leafCd <= 0 && dist(f, l) < f.r + 13) { f.leafCd = g2 ? .24 : .38; hurt(f, .36 * S.friend, { src: 'friend', quiet: 1, kb: 40, slow: pk('honey') }) } for (const o of pots) if (dist(o, l) < 22) smash(o) } }
+  if (S.leaves) { const g2 = S.b.autumn && p.comboT > 0; p.leafR = (p.leafR || 64) + ((g2 ? 118 : 64) - (p.leafR || 64)) * Math.min(1, dt * 5); p.leafA += dt * (g2 ? 3.6 + S.haste * .05 : 3); for (let i = 0; i < S.leaves; i++) { const a = p.leafA + i * TAU / S.leaves, l = { x: p.x + Math.cos(a) * p.leafR, y: p.y + Math.sin(a) * p.leafR }; for (const f of foes) if (!f.dead && f.leafCd <= 0 && dist(f, l) < f.r + 13) { f.leafCd = g2 ? .24 : .38; hurt(f, .36 * S.friend, { src: 'friend', quiet: 1, kb: 40, slow: pk('honey') }) } for (const o of pots) if (dist(o, l) < 22 && plainPot(o)) smash(o) } }
 }
 function hazards(dt) {
   const warp = (p.slowmo > 0 ? .45 : 1) * (p.tstop > 0 ? .06 : 1), fresh = [];
