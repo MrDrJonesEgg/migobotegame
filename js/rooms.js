@@ -195,7 +195,7 @@ function nextGates() {
   const st = p.idx % STG, slot = p.idx / STG | 0, L = stage.level, x = mapW - 60, out = [], add = o => out.push(o), laneY = (l, L0) => mapH * (.5 + (l - L0) * (farSight() ? .185 : .26));
   if (st < STG - 1) {
     const C1 = p.map.cols[st + 1], L0 = st === STG - 2 ? MID : p.map.lane; for (const l of goesTo(p.map, st, p.map.lane, farSight())) { const c = C1[l]; add({ k: c.k, lane: l, s: REWARD[c.k]?.[1] || 'Coins next', more: ROOM[c.t].calm || c.t === 'boss' ? '' : ROOM[c.t].n, tw: c.tw, x, y: laneY(l, L0) }) }
-    if (L === 5 && !p.touched && !p.side && !p.sawMirror && !ROOM[stage.type].calm) add({ k: 'mirror', side: 'mirror', s: 'A strange pool', x: mapW * .66, y: 130 });
+    if (L === 5 && !p.touched && !p.side && !p.sawMirror && !ROOM[stage.type].calm) { add({ k: 'mirror', side: 'mirror', s: 'A strange pool', x: mapW * .66, y: 130 }); /* nothing should be standing in the pool */ rocks = rocks.filter(o => Math.hypot(o.x - mapW * .66, o.y - 130) > o.r * .8 + 60); tidyRocks() }
     return out;
   }
   if (p.side === 'first') add({ k: 'home', s: 'Go home' });
