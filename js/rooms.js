@@ -27,6 +27,8 @@ const shuffle = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.r
    From any room you can go straight ahead, one lane up or one lane down, so the first step only reaches the middle three. */
 const LANES = 5, MID = 2, ALL_LANES = [0, 1, 2, 3, 4], nextLanes = (lane, any) => ALL_LANES.filter(l => Math.abs(l - lane) <= (any ? 2 : 1));
 const goesTo = (M, c, l, any) => c >= STG - 2 ? [MID] : nextLanes(l, any).filter(j => M.cols[c + 1][j]);
+/* rooms that always have a crowned foe in them. The first room of a level never does, and there's always a way to go without one */
+const CROWNED = new Set(['clear', 'hunt', 'duel', 'survive', 'pass', 'guards', 'trio']);
 function makeMap(lv = p.route[p.idx / STG | 0]) {
   const spots = []; for (let c = 1; c < STG - 1; c++) for (const l of c === 1 ? nextLanes(MID) : ALL_LANES) spots.push([c, l]); let best = null, score = -1e9; const at = (d, c, l) => { const i = spots.findIndex(q => q[0] === c && q[1] === l); return i < 0 ? null : d[i] };
   const deck0 = ['perk', 'perk', 'perk', Math.random() < .5 ? 'perk' : 'gear', 'shop', 'shop', 'shop', 'rest', 'rest', 'rest', Math.random() < .68 ? 'curio' : 'pearls', 'gear', 'gear', 'gear', 'gear', 'gear']; while (deck0.length < spots.length) deck0.push('pearls');
@@ -37,12 +39,17 @@ function makeMap(lv = p.route[p.idx / STG | 0]) {
   const cols = Array.from({ length: STG }, () => ALL_LANES.map(() => null)), used = {}; cols[0][MID] = { t: weighted(['clear', 'taps', 'gather', 'eggs', 'fives'], k => ({ clear: 3, taps: 1.3 })[k] || 1), k: p.reward, tw: null }; cols[STG - 1][MID] = { t: 'boss', k: 'boss', tw: null };
   spots.forEach(([c, l], i) => {
     const k = best[i]; if (ROOM[k]?.calm) { cols[c][l] = { t: k, k, tw: null }; return } const near = new Set([...cols[c].map(q => q?.t), ...nextLanes(l).map(j => cols[c - 1][j]?.t)]), t = weighted(FIGHTS, o => ROOM[o].w * (near.has(o) ? .01 : 1) / (1 + (used[o] || 0) * 2.5) * (o === 'rain' && k !== 'pearls' ? .5 : 1)); used[t] = (used[t] || 0) + 1;
-    cols[c][l] = { t, k, tw: ['clear', 'taps', 'hunt', 'survive', 'gather', 'eggs', 'ticks', 'fives', 'guard', 'duel', ...TWISTY].includes(t) && (kp('ticket') || Math.random() < .3) ? pick(Object.keys(TWISTS)) : null }
+    cols[c][l] = { t, k, tw: TWIST_OK().includes(t) && (kp('ticket') || Math.random() < .3) ? pick(Object.keys(TWISTS)) : null }
   });
   /* this level's own rooms: at most one in each column, so there is always a way around them */
   const own = THEMED[lv] || []; if (own.length) shuffle([1, 2, 3, 4, 5]).slice(0, own.length > 1 ? 3 : 2).forEach((c, i) => { const l = pick(ALL_LANES.filter(l => cols[c][l] && !ROOM[cols[c][l].t].calm)); if (l !== undefined) cols[c][l] = { t: own[i % own.length], k: cols[c][l].k, tw: null } });
+  for (let c = 1; c < STG - 1; c++) for (const from of c === 1 ? [MID] : ALL_LANES) {
+    if (c > 1 && !cols[c - 1][from]) continue; const l = nextLanes(from).filter(j => cols[c][j]); if (!l.length || l.some(j => !CROWNED.has(cols[c][j].t))) continue;
+    const j = l.includes(from) && l.length > 2 ? from : pick(l), here = cols[c].map(q => q?.t); cols[c][j].t = weighted(FIGHTS.filter(o => !CROWNED.has(o)), o => ROOM[o].w * (here.includes(o) ? .01 : 1)); if (!TWIST_OK().includes(cols[c][j].t)) cols[c][j].tw = null
+  }
   return { cols, lane: MID };
 }
+const TWIST_OK = () => ['clear', 'taps', 'hunt', 'survive', 'gather', 'eggs', 'ticks', 'fives', 'guard', 'duel', ...TWISTY];
 const farSight = () => p.star && p.tool === 'spoon';
 /* draws the rooms you can see: this one and the next two, or the whole level for whoever has the tip */
 const ROOM_ICON = { shop: () => pic('pip', 27, 14), rest: () => pic('g_tag', 26, 13) };
@@ -53,7 +60,7 @@ function mapArt(w, h, full, fade = 1) {
     const q = M.cols[c][l]; if (!q) continue; const here = c === st && l === M.lane, can = c === st + 1 && open.includes(l), hot = nearGate && nearGate.lane === l && c === st + 1, bw = Math.min(cw * .88, 158), bh = Math.min(rh * .86, 58), x = X(c), y = Y(l), dim = !here && !reach[c + ',' + l]; g.globalAlpha = (dim ? .32 : 1) * fade;
     box(here ? '#ffdc7e' : hot ? '#fff6e4' : can ? '#8fd6ee' : '#4c6c78', x - bw / 2 - 2.5, y - bh / 2 - 2.5, bw + 5, bh + 5, 13); box(here ? '#3d3560' : '#12303a', x - bw / 2, y - bh / 2, bw, bh, 11);
     g.save(); g.translate(x - bw / 2 + bh * .42, y); g.scale(bh / 52, bh / 52); (ROOM_ICON[q.k] || ICON[q.k] || ICON.pearls)(); g.restore(); g.textAlign = 'left'; const tx0 = x - bw / 2 + bh * .8, fs = Math.min(15, bw * .1), wide = bw - bh * .8 - 5;
-    g.fillStyle = '#fff6e4'; g.font = `900 ${fs}px Grandstander,sans-serif`; g.fillText(here ? 'You’re here' : REWARD[q.k]?.[0] || 'Coins', tx0, y - (ROOM[q.t].calm || q.t === 'boss' ? -fs * .35 : fs * .28), wide); if (!ROOM[q.t].calm && q.t !== 'boss') { g.fillStyle = ROOM[q.t].lv !== undefined ? '#ffdc7e' : '#cfe5e0'; g.font = `700 ${fs * .84}px Grandstander,sans-serif`; g.fillText(ROOM[q.t].n, tx0, y + fs * .82, wide); if (q.tw) { ell(x + bw / 2 - 5, y - bh / 2 + 5, 6, 6, '#ff8263'); ell(x + bw / 2 - 5, y - bh / 2 + 5, 2.6, 2.6, '#fff6e4') } }
+    g.fillStyle = '#fff6e4'; g.font = `900 ${fs}px Grandstander,sans-serif`; g.fillText(here ? 'You’re here' : REWARD[q.k]?.[0] || 'Coins', tx0, y - (ROOM[q.t].calm || q.t === 'boss' ? -fs * .35 : fs * .28), wide); if (!ROOM[q.t].calm && q.t !== 'boss') { g.fillStyle = ROOM[q.t].lv !== undefined ? '#ffdc7e' : '#cfe5e0'; g.font = `700 ${fs * .84}px Grandstander,sans-serif`; g.fillText(ROOM[q.t].n, tx0, y + fs * .82, wide); if (c > 0 && CROWNED.has(q.t)) crown(x - bw / 2 + 7, y - bh / 2 + 6, '#ffdc7e'); if (q.tw) { ell(x + bw / 2 - 5, y - bh / 2 + 5, 6, 6, '#ff8263'); ell(x + bw / 2 - 5, y - bh / 2 + 5, 2.6, 2.6, '#fff6e4') } }
     g.globalAlpha = 1
   }
 }
@@ -77,12 +84,12 @@ function loadStage(idx) {
   if (type === 'taps' || type === 'hunt' || type === 'eggs') for (let k = 0; k < 3; k++) spots.push({ x: mapW * (.36 + k * .24), y: mapH * (.5 + (k % 2 ? 1 : -1) * rnd(.14, .27)), n: (type === 'hunt' ? 4 : 3) + LATE(), key: type });
   if (p.twist === 'crowd') for (const c of spots) c.n += 2; if (nite) for (const c of spots) c.n += 1; const plus = groupN(); for (const c of spots) c.n += plus;
   hedge(Q.bare ? 0 : type === 'boss' ? 7 : Q.big ? 20 : Q.mid ? 10 : Q.calm ? 5 : ['dance', 'whack', 'guard'].includes(type) ? 0 : 5, (x, y) => (x < mapW - 260 || type === 'boss') && !spots.some(c => Math.hypot(c.x - x, c.y - y) < 125) && !(['boss', 'dodge', 'duel', 'shop', 'rest'].includes(type) && Math.abs(x - mapW / 2) < mapW * .33 && Math.abs(y - mapH / 2) < mapH * .3));
-  spots.forEach((c, k) => { if (c.key === 'taps') { const f = foe('tap', c.x, c.y, k); f.t = 3 + k; foes.push(f) } for (let j = 0; j < c.n; j++) { const a = j / c.n * TAU, big = (c.key === 'hunt' && j === 0) || (type === 'clear' && (k === 3 || (k === 1 && LATE() > 1) || (k === 2 && nite) || k < loopN()) && j === 0); const f = foe(pick(big ? K0.filter(BIG) : K0), c.x + Math.cos(a) * 72, c.y + Math.sin(a) * 56, k, big); /* the extra ones at bigger shows are worth as much as any other reinforcement */ if (j >= c.n - plus && !big) f.called = true; foes.push(f) } });
+  spots.forEach((c, k) => { if (c.key === 'taps') { const f = foe('tap', c.x, c.y, k); f.t = 3 + k; foes.push(f) } for (let j = 0; j < c.n; j++) { const a = j / c.n * TAU, big = (c.key === 'hunt' && j === 0) || (type === 'clear' && st > 0 && (k === 3 || (k === 1 && LATE() > 1) || (k === 2 && nite) || k < loopN()) && j === 0); const f = foe(pick(big ? K0.filter(BIG) : K0), c.x + Math.cos(a) * 72, c.y + Math.sin(a) * 56, k, big); /* the extra ones at bigger shows are worth as much as any other reinforcement */ if (j >= c.n - plus && !big) f.called = true; foes.push(f) } });
   const card = nextCard(lv, nite), want = card !== undefined && Math.random() < CARD_RATE;
   if (type !== 'boss' && !Q.calm) {
     if (Q.big || Q.mid) { if (Math.random() < .46) chest = { ...openSpot(40, 420), open: false }; if (idx > 0 && Math.random() < .46) poi = { k: pick(['fountain', 'statue']), ...openSpot(60, 300) } }
     if (!Q.bare && !['dance', 'whack', 'rain', 'dodge'].includes(type)) for (let i = 0; i < (type === 'eggs' ? 24 : Q.big || Q.mid ? 9 : 5); i++) pots.push({ ...openSpot(24, 130) }); const far = [...pots].sort((a, b) => Math.abs(b.y - mapH / 2) - Math.abs(a.y - mapH / 2));
-    if (want && far[0]) { far[0].card = true; far[0].cid = card } if (lv === 9 && !nite && p.hiveAt !== idx && far[1] && (p.hiveN || 0) < 3) { p.hiveAt = idx; p.hiveN = (p.hiveN || 0) + 1; far[1].hive = true }
+    if (want && far[0]) { far[0].card = true; far[0].cid = card } if (lv === 9 && !nite && p.steep >= SIDE_STEEP && p.hiveAt !== idx && far[1] && (p.hiveN || 0) < 3) { p.hiveAt = idx; p.hiveN = (p.hiveN || 0) + 1; far[1].hive = true }
   }
   RULES[type]?.init?.(stage.R); if (Q.fit) stage.fit = type === 'dance' ? { x: mapW / 2 - 330, y: mapH / 2 - 270, w: 660, h: 540 } : { x: 0, y: 0, w: mapW, h: mapH };
   if (type !== 'boss' && !Q.calm && !Q.bare && !['dance', 'whack', 'dodge', 'rain'].includes(type) || ['stream', 'swirl'].includes(A.patch) && type === 'boss' && !D) sow(); swarm(); if (st === 0 && !D && p.lvSeen !== idx + loopN() * 100) { p.lvSeen = idx + loopN() * 100; newLevel(); recalc() } onStageStart(); curioRow();
@@ -127,7 +134,7 @@ const RULES = {
     goal: R => `${R.got} of ${R.need} hit, ${Math.max(0, Math.ceil(R.t))} seconds left`, points: () => []
   },
   duel: {
-    init(R) { const f = foe(pick(A.kinds.filter(BIG)), mapW * .68, mapH / 2, 'star', true); f.r *= 1.45; f.hp = f.max = f.max * 2.7; f.xp *= 2; f.st = 'chase'; f.t = 1.4; f.star = 1; foes.push(f); R.f = f; R.n = 0; R.t = 2.6 },
+    init(R) { const f = foe(pick(A.kinds.filter(BIG)), mapW * .68, mapH / 2, 'star', true); f.r *= 1.45; f.hp = f.max = f.max * 2.4; f.dmg *= 1.15; f.xp *= 2; f.st = 'chase'; f.t = 1.4; f.star = 1; foes.push(f); R.f = f; R.n = 0; R.t = 2.6 },
     tick(R, dt) { const f = R.f; if (!f.dead && (R.t -= dt) <= 0) { R.t = (2.9 - Math.min(1, stage.lv * .16)) / (1 + showN() * .05); R.n++; const n = 9 + stage.lv; if (R.n % 3 === 0) for (let i = 0; i < 2 + (stage.lv > 2); i++) callFoe(pick(A.kinds), { x: clamp(f.x + rnd(-120, 120), 50, mapW - 50), y: clamp(f.y + rnd(-120, 120), 70, mapH - 50) }); else for (let i = 0; i < n; i++) shoot(f, i / n * TAU + R.n * .2, 175, 9, f.dmg * .6); as('eshot').snd(240, .15, 'square', .045) } if (f.dead) finishStage() },
     goal: R => FOES[R.f.kind].n + ' is the guest star', points: R => [R.f]
   },
@@ -221,20 +228,20 @@ let roomBodies = () => stage.R && !p.side ? RULES[stage.type]?.draw?.(stage.R) |
 
 /* ---------- where to go next ---------- */
 const WAYS = [[1, 5, 14], [2, 15], [3, 6, 16], [9, 17], [11, 10, 18], [4], null, [8], null];
-/* every choice of levels has exactly one nightmare in it, and everything else is ordinary */
-function dealNight(list) { const can = list.map((l, i) => canNight(l) ? i : -1).filter(i => i >= 0), n = list.length > 1 && can.length ? pick(can) : -1; return list.map((l, i) => i === n ? 1 : 0) }
+/* every choice of levels has exactly one nightmare in it, and everything else is ordinary. The smallest show doesn't have any */
+function dealNight(list) { const can = list.map((l, i) => canNight(l) ? i : -1).filter(i => i >= 0), n = p.steep >= NIGHT_STEEP && list.length > 1 && can.length ? pick(can) : -1; return list.map((l, i) => i === n ? 1 : 0) }
 function nextGates() {
   const st = p.idx % STG, slot = p.idx / STG | 0, L = stage.level, x = mapW - 60, out = [], add = o => out.push(o), laneY = (l, L0) => mapH * (.5 + (l - L0) * (farSight() ? .185 : .26));
   if (st < STG - 1) {
-    const C1 = p.map.cols[st + 1], L0 = st === STG - 2 ? MID : p.map.lane; for (const l of goesTo(p.map, st, p.map.lane, farSight())) { const c = C1[l]; add({ k: c.k, lane: l, s: REWARD[c.k]?.[1] || 'Coins next', more: ROOM[c.t].calm || c.t === 'boss' ? '' : ROOM[c.t].n, tw: c.tw, x, y: laneY(l, L0) }) }
-    if (L === 5 && !p.touched && !p.side && !p.sawMirror && !ROOM[stage.type].calm) { add({ k: 'mirror', side: 'mirror', s: 'A strange pool', x: mapW * .66, y: 130 }); /* nothing should be standing in the pool */ rocks = rocks.filter(o => Math.hypot(o.x - mapW * .66, o.y - 130) > o.r * .8 + 60); tidyRocks() }
+    const C1 = p.map.cols[st + 1], L0 = st === STG - 2 ? MID : p.map.lane; for (const l of goesTo(p.map, st, p.map.lane, farSight())) { const c = C1[l]; add({ k: c.k, lane: l, s: REWARD[c.k]?.[1] || 'Coins next', more: ROOM[c.t].calm || c.t === 'boss' ? '' : ROOM[c.t].n + (c.t === 'duel' ? ', who has a crown' : CROWNED.has(c.t) && c.t !== 'hunt' ? ', with crowned foes' : ''), tw: c.tw, x, y: laneY(l, L0) }) }
+    if (L === 5 && p.steep >= SIDE_STEEP && !p.touched && !p.side && !p.sawMirror && !ROOM[stage.type].calm) { add({ k: 'mirror', side: 'mirror', s: 'A strange pool', x: mapW * .66, y: 130 }); /* nothing should be standing in the pool */ rocks = rocks.filter(o => Math.hypot(o.x - mapW * .66, o.y - 130) > o.r * .8 + 60); tidyRocks() }
     return out;
   }
   if (p.side === 'first') add({ k: 'home', s: 'Go home' });
   else {
     const to = (l, night) => add({ k: 'gear', lv: l, night, s: levelAt(l, night).name, tw: null, warn: night ? 'Much harder, double boss rewards' : '' });
-    if (slot === 6) { add({ k: 'home', s: 'Go home' }); if (!p.first) { add({ k: 'loop', loop: 1, s: 'Loop back to the start', more: 'Everything gets much harder' }); add({ k: 'loop', loop: 1, night: 1, s: 'Loop back to a nightmare', more: 'Even harder, double boss rewards' }) } if (META.flags.cellar) { to(7); if (META.flags.sky) add({ k: 'gear', lv: HEAVEN, s: LEVELS[HEAVEN].name, tw: null }) } } else if (L === HEAVEN) to(ARK); else if (slot >= 8) { add({ k: 'home', s: 'Go home' }); if (L === 8 && META.foes.mirror && META.foes.vesper && META.foes.dregs) add({ k: 'first', side: 'first', s: 'The sealed door' }) } else { const W0 = shuffle([...WAYS[slot]]), nt = dealNight(W0); W0.forEach((l, i) => to(l, nt[i])) }
-    if (L === 9 && p.hives >= 3 && p.side !== 'vesper') add({ k: 'vesper', side: 'vesper', s: 'Loud buzzing' });
+    if (slot === 6) { add({ k: 'home', s: 'Go home' }); if (!p.first) { add({ k: 'loop', loop: 1, s: 'Loop back to the start', more: 'Everything gets much harder' }); if (p.steep >= NIGHT_STEEP) add({ k: 'loop', loop: 1, night: 1, s: 'Loop back to a nightmare', more: 'Even harder, double boss rewards' }) } if (META.flags.cellar && p.steep >= SIDE_STEEP) { to(7); if (META.flags.sky) add({ k: 'gear', lv: HEAVEN, s: LEVELS[HEAVEN].name, tw: null }) } } else if (L === HEAVEN) to(ARK); else if (slot >= 8) { add({ k: 'home', s: 'Go home' }); if (L === 8 && p.steep >= SIDE_STEEP && META.foes.mirror && META.foes.vesper && META.foes.dregs) add({ k: 'first', side: 'first', s: 'The sealed door' }) } else { const W0 = shuffle([...WAYS[slot]]), nt = dealNight(W0); W0.forEach((l, i) => to(l, nt[i])) }
+    if (L === 9 && p.steep >= SIDE_STEEP && p.hives >= 3 && p.side !== 'vesper') add({ k: 'vesper', side: 'vesper', s: 'Loud buzzing' });
   }
   const n = out.length; out.forEach((q, i) => { q.x = x; q.y = mapH * (n === 1 ? .5 : n === 2 ? .36 + i * .34 : n === 3 ? .27 + i * .235 : n === 4 ? .2 + i * .215 : .15 + i * .185) }); return out;
 }

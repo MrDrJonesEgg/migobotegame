@@ -6,7 +6,7 @@ let saveBroken = false, warnSave = 0; /* set when the browser refuses to save, s
 
 /* ---------- permanent save ---------- */
 /* difficulty is named after the size of the show. The first secret boss needs a win at CELLAR_STEEP, and Miko needs that boss beaten at SKY_STEEP */
-const SHOWS = ['Karaoke Stream', 'Debut Stream', '3D Showcase', 'Solo Live', 'Holo Fes', 'World Tour'], show = n => SHOWS[n] || SHOWS[0], CELLAR_STEEP = 2, SKY_STEEP = 4;
+const SHOWS = ['Karaoke Stream', 'Debut Stream', '3D Showcase', 'Solo Live', 'Holo Fes', 'World Tour'], show = n => SHOWS[n] || SHOWS[0], CELLAR_STEEP = 2, SKY_STEEP = 4, /* nightmares start at the second show, and the places off the usual path start at the third */ NIGHT_STEEP = 1, SIDE_STEEP = 2;
 const openDoors = m => { m.flags.cellar = !!(m.flags.steep2 || m.steepMax > CELLAR_STEEP || m.foes.dregs || m.foes.migo); m.flags.sky = !!(m.flags.sky || m.foes.migo) };
 const freshMeta = () => ({ rev: 0, life: 0, pearls: 0, pantry: {}, cards: {}, toys: {}, blends: {}, foes: {}, cups: { mint: 1 }, cup: 'mint', steamKills: 0, runs: 0, wins: 0, best: null, steepMax: 0, steep: 0, flags: {}, deep: 0, tool: 'spoon', tools: { spoon: 1 }, keep: 'button', plots: {}, bounty: [], bountyDone: 0, surv: 0, rush: 0, hero: {}, gear: {}, cur: {}, combos: {}, unl: {}, n: {}, beat: {}, v: 5 });
 let META = Object.assign(freshMeta(), store.get('meta') || {}), cp = store.get('run2');
@@ -67,8 +67,8 @@ const LATE = () => p.mode === 'main' && !p.side ? p.loop ? 3 : Math.min(3, Math.
 const lateHp = d => 1 + Math.max(0, Math.min(d, 22) - 3) * .055; /* the further in you are, the more this adds */
 const scaleHp = () => { const d = depth(); return lateHp(d) * (1 + d * .2 + d * d * .02) * (1 + Math.max(0, d - 4) * .05) * (d > 11.4 ? 1.12 + (Math.min(d, 26) - 11.4) * .015 : 1) * (1 + p.steep * .18) * loopHp() * Math.sqrt(fever()) }, fever = () => p.mode === 'endless' ? (1 + Math.max(0, p.clock - 240) / 300) * 2 ** (Math.max(0, p.clock - 600) / 110) : 1, scaleDmg = () => { const d = p.loop ? 20 : depth(); return (1 + d * .142) * (1 + Math.max(0, d - 7) * .1) * (p.loop ? (1 + (depth() - 20) * .03) * 1.5 ** p.loop : 1) * (1 + p.steep * .12) * fever() };
 function foe(kind, x, y, camp, elite) {
-  const f = FOES[kind], B = f.boss; let hp = kind === 'dummy' ? 1e9 : B ? along(BOSS_HP, Math.max(depth(), p.mode === 'main' ? f.at : 0)) * (1 + Math.max(0, Math.min(f.at, 26) - 3) * .034) * f.hard * (1 + p.steep * .22) * loopHp() : f.hp * scaleHp() * (elite ? 3.4 : 1), dmg = B ? along(BOSS_DMG, Math.max(depth(), p.mode === 'main' ? f.at : 0)) * (f.secret ? 1.25 : 1) * (f.bite || 1) * (1 + p.steep * .12) * 1.5 ** loopN() * fever() : f.dmg * scaleDmg() * (elite ? 1.25 : 1);
-  if (stage.nite && !B) hp *= 1.15; return { kind, x, y, r: f.r * (elite ? 1.4 : 1), hp, max: hp, dmg, spd: elite ? f.spd : walkFor(kind, f.spd), xp: f.xp * (1 + depth() * .11)  * (elite ? 3 : 1), camp, elite, mod: elite ? pick(Object.keys(MODS)) : null, st: 'idle', t: rnd(0, 1), kx: 0, ky: 0, hit: 0, face: -1, look: Math.PI, ph: rnd(0, 9), z: 0, sc: 0, scT: 0, ch: 0, chT: 0, ice: 0, slow: 0, stun: 0, tof: 0, leafCd: 0, fuse: 0 };
+  const f = FOES[kind], B = f.boss; let hp = kind === 'dummy' ? 1e9 : B ? along(BOSS_HP, Math.max(depth(), p.mode === 'main' ? f.at : 0)) * (1 + Math.max(0, Math.min(f.at, 26) - 3) * .034) * f.hard * (1 + p.steep * .22) * loopHp() : f.hp * scaleHp() * (elite ? 6.2 : 1), dmg = B ? along(BOSS_DMG, Math.max(depth(), p.mode === 'main' ? f.at : 0)) * (f.secret ? 1.25 : 1) * (f.bite || 1) * (1 + p.steep * .12) * 1.5 ** loopN() * fever() : f.dmg * scaleDmg() * (elite ? 1.45 : 1);
+  if (stage.nite && !B) hp *= 1.15; return { kind, x, y, r: f.r * (elite ? 1.4 : 1), hp, max: hp, dmg, spd: elite ? f.spd : walkFor(kind, f.spd), xp: f.xp * (1 + depth() * .11)  * (elite ? 3.75 : 1), camp, elite, mod: elite ? pick(Object.keys(MODS)) : null, st: 'idle', t: rnd(0, 1), kx: 0, ky: 0, hit: 0, face: -1, look: Math.PI, ph: rnd(0, 9), z: 0, sc: 0, scT: 0, ch: 0, chT: 0, ice: 0, slow: 0, stun: 0, tof: 0, leafCd: 0, fuse: 0 };
 }
 const isBoss = f => !!FOES[f.kind].boss, BIG = q => !['ant', 'puff', 'berry', 'bubble', 'shade'].includes(q);
 const clear = (x, y, r) => rocks.every(o => Math.hypot(o.x - x, o.y - y) > o.r + r);
@@ -179,7 +179,7 @@ function kill(f, src) {
   const B = isBoss(f), D = FOES[f.kind]; if (S.sip) heal(S.sip); if (uniq('hum') && p.dashN < S.dashes) p.dashN++;
   refill(1);
   onKill(f); nodeKill(f, src); if (f.rival) beatRival(f); puff(f.x, f.y, B ? '#ffdc7e' : f.kind === 'berry' ? '#c43d6d' : '#fff1d0', B ? 70 : 14, B ? 380 : 190, 8); as((TAKOS.includes(f.kind) ? 'takokill' : 'kill')).snd(200, .2, 'triangle', .13, 70);
-  let v = D.pearl * (f.elite ? kp('crown') ? 10 : 5 : 1) * (uniq('moth') ? 2 : 1); if (pk('tax') && (B || f.elite)) v *= 1 + .5 * pk('tax'); if (f.called && !B) v *= .4 * crowdPay(f); if (p.mode === 'main') v *= p.loop ? .1 : .5; v = (v | 0) + (Math.random() < v % 1 ? 1 : 0); if (v) spill(f.x, f.y, v);
+  let v = D.pearl * (f.elite ? kp('crown') ? 12.5 : 6.25 : 1) * (uniq('moth') ? 2 : 1); if (pk('tax') && (B || f.elite)) v *= 1 + .5 * pk('tax'); if (f.called && !B) v *= .4 * crowdPay(f); if (p.mode === 'main') v *= p.loop ? .1 : .5; v = (v | 0) + (Math.random() < v % 1 ? 1 : 0); if (v) spill(f.x, f.y, v);
   if (f.camp === 'duel') { if (!foes.some(q => !q.dead && q.camp === 'duel')) offerGear(f.x, f.y, 2, 2) } else if (Math.random() < ((uniq('cookie') ? .16 : .07) + (C.kit ? .07 : 0)) + (f.elite ? .4 : 0)) drops.push({ x: f.x, y: f.y, heal: 1, t: 0 });
   if (f.mod === 'fizzy') for (let i = 0; i < 10; i++) shoot(f, i / 10 * TAU, 170, 8, f.dmg * .7);
   gain(f.xp * (f.called ? .4 * crowdPay(f) : 1));
@@ -454,7 +454,7 @@ function startRun(kind = 'main') {
   if (kind === 'main' && pan('purse2')) p.pearls = p.gift = pan('purse2') * 15; if (pan('first') && kind === 'main') { const o = pick(CURIOS.filter(q => q.r === 0 && q.id !== 'seedl' && openCur(q.id))); p.cur.push(o.id); p.seenC.push(o.id); META.cur[o.id] = 1 }
   if (pan('lunch')) { const r = pan('lunch') - 1; p.gear.spoon = pick(GEAR.filter(o => o.slot === 'spoon' && o.r === r && !o.no?.includes(p.tool))).id; p.seen.push(p.gear.spoon) }
   if (kind !== 'main') newLevel(); if (p.cup === 'silver') p.perks.close = 1; if (kp('leafk')) for (const n of pick(BLENDS.filter(b => !b.hero || b.hero === p.tool)).need) p.perks[n] = Math.max(1, pk(n)); if (kind === 'rush') { p.picks += 12; p.lv = 14 } if (kind === 'endless') p.picks += 3;
-  recalc(); p.hp = S.hp; p.tea = S.tea; p.steam = 30 + pan('stove') * 20; beginUi(); if (kind === 'main' && META.dawn && NIGHT_OF.some(k => META.foes['x' + k])) p.nite = [1]; if (kind === 'main') loadStage(0); else loadArena();
+  recalc(); p.hp = S.hp; p.tea = S.tea; p.steam = 30 + pan('stove') * 20; beginUi(); if (kind === 'main' && META.dawn && p.steep >= NIGHT_STEEP && NIGHT_OF.some(k => META.foes['x' + k])) p.nite = [1]; if (kind === 'main') loadStage(0); else loadArena();
 }
 function resumeRun() { if (!cp?.p?.map) return startRun(); wakeAudio(); toasts = []; newCups = []; newUnl = []; const old = JSON.parse(JSON.stringify(cp.p)); p = Object.assign(newPlayer(), old); beginUi(); const hp = p.hp, steam = p.steam; loadStage(cp.idx); p.hp = Math.min(S.hp, hp); p.steam = steam }
 /* pocket money can't be taken home, but it is always the first money to be spent */
