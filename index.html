@@ -96,11 +96,13 @@ button:disabled{background:#355a64;color:#b8ccd0;box-shadow:0 4px 0 #0c232b;curs
 .ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;margin-top:16px;align-items:center}.ctl kbd{font:inherit;font-weight:700;background:var(--butter);color:#3a2415;border-radius:10px;padding:6px 12px;text-align:center;box-shadow:0 3px 0 #c08a35}.ctl b{display:block}.ctl small{font-size:14px;color:#cfe5e0}
 textarea{width:100%;font:14px/1.4 ui-monospace,Consolas,monospace;font-size:16px;color:var(--ink);background:#0b222a;border:2px solid var(--line);border-radius:12px;padding:10px;resize:vertical;overflow-wrap:anywhere}
 textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#chat{position:absolute;left:16px;top:150px;width:min(250px,30vw);display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35;opacity:.92}
-#chat div{display:flex;align-items:center;flex-wrap:wrap;gap:4px;background:#0b222a99;border-radius:9px;padding:2px 8px;width:fit-content;max-width:100%;animation:say .2s}
-#chat canvas{position:static;width:24px;height:24px;cursor:inherit}@keyframes say{from{transform:translateX(-14px);opacity:0}}
-#chat .reg{border-left:3px solid #ffdc7e;background:#1d1740cc}#chat .gone{border-left-color:#ff3b3b;background:#3a0f18cc}#chat .gone .w{text-decoration:line-through;opacity:.6}#chat .gone small{color:#ff9d9d;font-weight:700;width:100%}#chat .w canvas{display:inline-block;vertical-align:middle;margin:0 1px}
-@media (max-width:760px),(max-height:520px){#chat{display:none}}
+#chatBox{position:absolute;left:16px;top:150px;width:min(262px,30vw);height:min(400px,calc(100vh - 312px));display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+#chat{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;opacity:.92}#chatOld{min-height:30px;padding:3px 12px;font-size:13px;border-radius:10px;box-shadow:0 2px 0 #0c232b;opacity:.85}#chatOld:hover{opacity:1}
+.chat{font-size:13px;line-height:1.35}.chat div{flex:none;background:#0b222a99;border-radius:9px;padding:2px 8px;width:fit-content;max-width:100%;overflow-wrap:anywhere}#chat div{animation:say .2s}.chat b{margin-right:5px}
+.chat canvas{position:static;display:inline-block;vertical-align:middle;margin:0 1px;cursor:inherit;touch-action:auto}.chat div>canvas{margin-right:4px}.chat .big{padding:3px 8px 4px}.chat .big .w{display:inline-block;vertical-align:middle}@keyframes say{from{transform:translateX(-14px);opacity:0}}
+.chat .reg{border-left:3px solid #ffdc7e;background:#1d1740cc}.chat .gone{border-left-color:#ff3b3b;background:#3a0f18cc}.chat .gone .w{text-decoration:line-through;opacity:.6}.chat .gone small{display:block;color:#ff9d9d;font-weight:700}
+.log{margin-top:12px;height:min(520px,58vh);overflow-y:auto;overscroll-behavior:contain;background:#0b222a88;border-radius:14px;padding:10px 12px;font-size:15px}.log p{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:center;margin:0 0 5px}.log time{color:#9fc0c4;font-size:13px;text-align:right}
+@media (max-width:760px),(max-height:520px){#chatBox{display:none}.log p{grid-template-columns:58px minmax(0,1fr);gap:7px}}
 .mapped #toast{top:calc(min(34vh,268px) + 50px)}@media (max-width:760px){.mapped #toast{top:calc(min(24vh,190px) + 185px)}}
 .card canvas.cardbig{width:116px;height:142px}.cardpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:10px}.cardpick button{background:var(--panel);color:var(--ink);box-shadow:none;border:2px solid var(--line);border-radius:12px;padding:7px 10px;font-size:14px;line-height:1.2;text-align:left;min-height:52px}.cardpick button:hover{background:#275c69}.cardpick small{display:block;font-size:12.5px;color:#cfe5e0;font-weight:600}.cardpick .all small{color:var(--mint)}.cardpick.night button{background:#3a1f2b;border-color:#6d3347}.cardpick.night button:hover{background:#512a3b}.cardpick [aria-pressed=true]{border-color:var(--butter)!important}.cardmore{margin:4px 0 0;font-size:14px;color:#cfe5e0}.cardhead{margin:22px 0 0;font-size:24px!important}
 .toy{display:inline-block;flex:none;background-image:var(--toys);background-repeat:no-repeat}.toynote{margin:14px 0 0;padding:10px 14px;border-radius:14px;background:#3a2f12;border:2px solid #8a6d1e;font-size:15px;line-height:1.4}.toygot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}.toygot.one{grid-template-columns:minmax(0,320px)}.toycard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:3px solid var(--c);border-radius:16px;background:var(--panel);text-align:center;line-height:1.2;animation:capsule .35s backwards}.toycard span{height:84px;display:grid;place-items:center}.one .toycard span{height:130px}.toycard b{font-size:14px}.toycard small{font-size:12.5px;color:#cfe5e0}.toycard em,.toyodds em,.rinfo em{font-style:normal;letter-spacing:1px}.toycard u,.toytile u{position:absolute;top:6px;right:6px;text-decoration:none;font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;background:var(--mint);color:#12303a}.toycard.t4{box-shadow:0 0 16px #d79bff88}.toycard.t5{box-shadow:0 0 26px #ffd257cc;background:#4a3c14}@keyframes capsule{from{transform:translateY(-22px) scale(.6);opacity:0}}.toydone{margin:10px 0 0;font-weight:800;color:var(--mint)}
@@ -125,7 +127,7 @@ textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div id="bossBar" hidden><span id="bossName"></span><div class="bar"><i></i></div></div>
   <div id="peek" hidden></div>
   <button id="act" hidden></button><button id="act2" class="quiet" hidden></button>
-  <div id="curios"></div><div id="chat" aria-hidden="true"></div><div id="tip" role="tooltip" hidden></div>
+  <div id="curios"></div><div id="chatBox"><div id="chat" class="chat" aria-hidden="true"></div><button id="chatOld" class="quiet" hidden>Chat history</button></div><div id="tip" role="tooltip" hidden></div>
   <div id="touch"><button data-a="burst" class="quiet">Burst</button><button data-a="tea" class="quiet">Boba</button><button data-a="dash" class="quiet">Slide</button><button data-a="atk">Swing</button></div>
 </div>
 <div id="title" class="screen"><div><h1>Penlight Knights</h1><p style="margin:0;font-weight:900;color:#ffc4d6">Full House</p>
@@ -148,31 +150,35 @@ textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <script src="js/trees.js?v=bfd47677"></script>
 <script src="js/heaven.js?v=d11da26d"></script>
 <script src="js/world.js?v=85ccc384"></script>
-<script src="js/input.js?v=28ea4830"></script>
+<script src="js/input.js?v=91c4ec18"></script>
 <script src="js/rooms.js?v=3468284d"></script>
 <script src="js/sprites.js?v=3fdb8091"></script>
 <script src="js/sprites-two.js?v=8410b443"></script>
 <script src="js/sprites-three.js?v=1ccf1bf2"></script>
 <script src="js/sprites-four.js?v=d8dea80d"></script>
+<script src="js/sprites-six.js?v=adb83611"></script>
 <script src="js/cards-text.js?v=82369dfe"></script>
 <script src="js/sprites-five.js?v=7275aef9"></script>
 <script src="js/capsules-text.js?v=c43c7f5f"></script>
 <script src="js/holo.js?v=77339fb4"></script>
 <script src="js/levels-two.js?v=9bb033c7"></script>
 <script src="js/nightmares.js?v=d6711035"></script>
-<script src="js/stage.js?v=8836dfdd"></script>
+<script src="js/stage.js?v=f7069714"></script>
 <script src="js/themes.js?v=672c6313"></script>
 <script src="js/items.js?v=7af75ed0"></script>
 <script src="js/curios-two.js?v=197aea21"></script>
 <script src="js/gear-two.js?v=742430ac"></script>
 <script src="js/unlocks.js?v=45b30406"></script>
-<script src="js/chat.js?v=a4474ba9"></script>
+<script src="js/chat.js?v=5f90c352"></script>
 <script src="js/practice.js?v=c5d1107b"></script>
-<script src="js/chatters.js?v=a8b95476"></script>
+<script src="js/chat-log.js?v=63812bcf"></script>
+<script src="js/chat-more.js?v=fb10c1ae"></script>
+<script src="js/chatters.js?v=d39f2680"></script>
+<script src="js/chatters-more.js?v=f2192d6e"></script>
 <script src="js/rooms-two.js?v=4d05df5a"></script>
 <script src="js/signatures.js?v=4a423ef8"></script>
 <script src="js/sora.js?v=a0a99e7b"></script>
-<script src="js/rooms-three.js?v=8ab0b71e"></script>
+<script src="js/rooms-three.js?v=42a17d90"></script>
 <script src="js/crowns.js?v=9e41ab63"></script>
 <script src="js/effects.js?v=40578283"></script>
 <script src="js/wear.js?v=76162879"></script>
@@ -192,7 +198,7 @@ textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <script src="js/posts.js?v=d80f3152"></script>
 <script src="js/ui.js?v=7f6a3af3"></script>
 <script src="js/music.js?v=1e191306"></script>
-<script src="js/extras.js?v=b70ce40a"></script>
+<script src="js/extras.js?v=43ac6f6b"></script>
 <script src="js/collab.js?v=a2892e05"></script>
 <script src="js/collab-moves.js?v=1d911e51"></script>
 <script src="js/collab-lines.js?v=2286f828"></script>

@@ -34,9 +34,15 @@ const BOSS_FANS = {
   mirror: ['Which one is the real one?', 'It’s doing your moves better than you.', 'Hit the other one!'], vesper: ['Watame did nothing wrong!', 'You broke her hives, so you deserve this.', 'BEES!'], first: ['Everybody stand up for Sora!', 'We’re all here because of her.', 'I’ve been waiting for this since 2017.']
 };
 for (const k in BOSS_FANS) LINES['b_' + k] = [WOW, BOSS_FANS[k]]; LINES.b_scald2 = LINES.encore;
+/* what people talk about when nothing special is happening: the boss, the room, the stage, a foe that's on the screen, or you */
+function smallTalk() {
+  const t = topicNow(), R = Math.random(), has = k => LINES[k] ? k : null, me = () => has('p_' + p.tool) || 'idle'; if (boss && !boss.dead) return (R < .5 ? has('b_' + t) : R < .62 && FOES[boss.kind].night ? 'nboss' : R > .86 ? me() : null) || 'fight';
+  if (A.nite && R < .14) return 'nite'; if (stage.done) return R < .5 ? has('t_' + t) || 'idle' : R < .75 ? me() : 'idle';
+  if (R < .3) return has('r_' + stage.type) || 'idle'; if (R < .55) return has('t_' + t) || 'idle'; if (R < .7) { const l = [...new Set(foes.filter(f => !f.dead && LINES['f_' + f.kind] && onScreen(f)).map(f => f.kind))]; return l.length ? 'f_' + pick(l) : 'idle' } return R < .84 ? me() : 'idle'
+}
 const chatPlain = chat; chat = function (kind, f) {
   const k = f?.kind && baseKind(f.kind), nt = f?.kind && FOES[f.kind].night; if (kind === 'boss' && k) { chatPlain('boss', f); if (SET.chat) chatQ.push(['b_' + k], [nt ? 'nboss' : 'b_' + k]); return }
-  if (kind === 'idle' && mode === 'play') { const r = Math.random(); if (boss && !boss.dead) kind = r < .5 && LINES['b_' + baseKind(boss.kind)] ? 'b_' + baseKind(boss.kind) : FOES[boss.kind].night && r < .75 ? 'nboss' : 'fight'; else if (A.nite && r < .4) kind = 'nite'; else if (LINES['r_' + stage.type] && !stage.done && r < .6) kind = 'r_' + stage.type }
-  if (kind === 'stage' && LINES['r_' + stage.type] && SET.chat && chatQ.length < 4) chatQ.push(['r_' + stage.type]); if (kind === 'stage' && A.nite && SET.chat) chatQ.push(['nite']); chatPlain(kind, f)
+  if (kind === 'idle' && mode === 'play') kind = smallTalk();
+  if (kind === 'stage' && LINES['r_' + stage.type] && SET.chat && chatQ.length < 4) chatQ.push(['r_' + stage.type]); if (kind === 'stage' && A.nite && SET.chat) chatQ.push(['nite']); if (kind === 'stage' && SET.chat && LINES['t_' + topicNow()] && chatQ.length < 5) chatQ.push(['t_' + topicNow()]); chatPlain(kind, f)
 };
 const clear3 = onStageClear; onStageClear = function () { if (!p.touched && ['clear', 'taps', 'hunt', 'survive', 'boss', 'duel', 'dodge'].includes(stage.type)) chat('perfect'); clear3() };

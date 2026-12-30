@@ -135,10 +135,8 @@ const LINES = {
 let chatQ = [], chatIdle = 3, chatGap = 0, chatSeen = '', lowT = 0;
 function chat(kind, f) { if (!SET.chat) return; if (kind === 'dead') { chatQ = []; chatGap = 0 } if (chatQ.length > 5) return; const n = { bossdown: 5, boss: 4, dead: 5, stage: 2, low: 2, item: 2 }[kind] || 1; for (let i = 0; i < n; i++) chatQ.push([kind, f?.kind && FOES[f.kind].n.split(',')[0]]) }
 function chatSay([kind, b]) {
-  const el = $('chat'), [em, tx0] = LINES[kind], words = Math.random() < .5, name = CHATTERS[Math.random() * CHATTERS.length | 0], d = document.createElement('div'), n = document.createElement('b'); n.textContent = name; n.style.color = HUES[name.length % 6]; d.append(n); let s = '';
-  if (words) { do s = pick(tx0).replaceAll('{b}', b || 'the boss'); while (s === chatSeen && tx0.length > 1); chatSeen = s; const e = document.createElement('span'); e.textContent = s; d.append(e) }
-  const m = words ? +(Math.random() < .5) : 1 + (Math.random() * 3 | 0), e0 = pick(em); for (let i = 0; i < m; i++) { const c = document.createElement('canvas'); c.width = c.height = 48; const was = g; g = c.getContext('2d'); g.translate(24, 0); const q = PICS[E[e0]]; if (q?.im) { const h = 46 * Math.min(1, q.h / q.w); pic(E[e0], h, 24 + h / 2) } g = was; d.append(c) }
-  el.append(d); while (el.children.length > 7) el.firstChild.remove()
+  const [em, list] = LINES[kind], words = Math.random() < .62, name = someone(), parts = []; if (words) { let s = deal('c ' + kind, list); if (s === chatSeen && list.length > 1) s = deal('c ' + kind, list); chatSeen = s; parts.push(...chatParts(s.replaceAll('{b}', b || 'the boss'))); if (Math.random() < .45) parts.push({ e: pickEmote(em) }) } else parts.push(...emoteRow(em).map(e => ({ e })));
+  addChat({ name, c: HUES[name.length % 6], parts }); return parts.filter(q => typeof q === 'string').join('')
 }
 function chatTick(dt) {
   const el = $('chat'); el.style.visibility = intro ? 'hidden' : ''; if (!SET.chat || mode === 'hub' || mode === 'title') { if (el.firstChild) el.replaceChildren(); chatQ = []; return } if (mode === 'dying') { if ((chatGap -= dt) <= 0 && chatQ.length) { chatGap = .2; chatSay(chatQ.shift()) } return } if (mode !== 'play') return; if ((chatIdle -= dt) <= 0) { chatIdle = 2.5 + Math.random() * 4; chat('idle') } lowT -= dt; if (p.hp < S.hp * .25 && p.hp > 0 && lowT <= 0) { lowT = 9; chat('low') } if ((chatGap -= dt) <= 0 && chatQ.length) { chatGap = .28 + Math.random() * .3; chatSay(chatQ.shift()) }

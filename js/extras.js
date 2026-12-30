@@ -70,3 +70,9 @@ const shareOn = get => {
       const copied = await Promise.race([ask, new Promise(k => setTimeout(k, 1500, false))]); tell(copied ? 'The picture has been copied, so you can paste it into a chat.' : 'Your browser didn’t let the game copy the picture. You can right-click it, or hold your finger on it, to save or copy it.') }
   }
 };
+
+/* ---------- the chat history: a button under the chat, and one in the pause menu (see chat-log.js) ---------- */
+$('chatOld').onclick = () => chatHistory();
+const pauseNoLog = pause; pause = function () {
+  pauseNoLog(); if (mode !== 'pause' || !SET.chat || !chatLog.length) return; const b = document.createElement('button'); b.id = 'oldChat'; b.className = 'quiet'; b.textContent = 'Chat history'; b.onclick = () => { if (!waiting()) chatHistory(() => { mode = 'play'; pause() }) }; $('sets')?.after(b)
+};

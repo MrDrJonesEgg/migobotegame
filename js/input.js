@@ -62,7 +62,7 @@ function pollPad(dt) {
   if (menuOpen()) {
     pad.atk = false; const d = Math.abs(pad.x) > .5 || Math.abs(pad.y) > .5 ? Math.abs(pad.x) > Math.abs(pad.y) ? pad.x > 0 ? 'right' : 'left' : pad.y > 0 ? 'down' : 'up' : '';
     if (pad.dir === 'x') { if (!d) pad.dir = '' } /* a stick that was already held when the menu opened doesn’t count */ else if (d !== pad.dir) { pad.dir = d; pad.dirT = .38; if (d) step(d) } else if (d && (pad.dirT -= dt) <= 0) { pad.dirT = .13; step(d) }
-    if (!$('modal').hidden) { const b = $('board2'); if (b) { b.scrollLeft += pad.rx * 1100 * dt; b.scrollTop += pad.ry * 900 * dt } else if (pad.ry) $('box').scrollTop += pad.ry * 900 * dt }
+    if (!$('modal').hidden) { const b = $('board2'); if (b) { b.scrollLeft += pad.rx * 1100 * dt; b.scrollTop += pad.ry * 900 * dt } else if (pad.ry) ($('log') || $('box')).scrollTop += pad.ry * 900 * dt }
     if (hit(0)) { const el = document.activeElement; if (el && el.tagName === 'BUTTON' && !waiting()) { wakeAudio(); el.click() } else if (mode !== 'level') step('') } else if (hit(1)) goBack(); else if (hit(3)) { if (!waiting()) quick()?.f() } else if (hit(4) || hit(5)) { if (!waiting()) sideways()?.f(hit(5) ? 1 : -1) } else if (hit(9) && mode === 'pause') shut(); else if (hit(8) && mode === 'bag') shut();
   } else { pad.dir = 'x'; pad.atk = SET.pad.attack.some(b => b !== null && down[b]) && !(ready > 0); for (let i = 0; i < down.length; i++) if (hit(i)) { const a = ACTS.find(o => o.pad && SET.pad[o.id].includes(i)); if (a && a.id !== 'attack') { press(a.id); if (!live()) break } } }
   pad.was = down;
@@ -89,7 +89,7 @@ function step(dir) {
   if (now.type === 'range' && (dir === 'left' || dir === 'right')) { now.value = +now.value + (dir === 'left' ? -10 : 10); now.dispatchEvent(new Event('input', { bubbles: true })); return }
   const a = now.getBoundingClientRect(), flat = dir === 'left' || dir === 'right', sign = dir === 'right' || dir === 'down' ? 1 : -1; let best = null, score = 1e9;
   for (const e of all) { if (e === now) continue; const b = e.getBoundingClientRect(), gap = flat ? (sign > 0 ? b.left - a.right : a.left - b.right) : (sign > 0 ? b.top - a.bottom : a.top - b.bottom); if (gap < -6) continue; const off = flat ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right), mid = flat ? Math.abs(b.top + b.height / 2 - a.top - a.height / 2) : Math.abs(b.left + b.width / 2 - a.left - a.width / 2); if (flat && off > 0) continue; const v = Math.max(0, gap) + off * 3 + mid * .35; if (v < score) { score = v; best = e } }
-  if (best) focusOn(best); else if (!flat) menuRoot().scrollTop += sign * 90;
+  if (best) focusOn(best); else if (!flat) ($('log') || menuRoot()).scrollTop += sign * 90;
 }
 const turnTab = d => { const t = [...$('box').querySelectorAll('[role=tab]')], i = t.findIndex(e => e.getAttribute('aria-selected') === 'true'); t[(i + d + t.length) % t.length].click() };
 /* what the shoulder buttons do on this screen */
@@ -113,7 +113,7 @@ function padHints() {
   const el = $('hints'), on = via === 'pad' && menuOpen() && !grab; let h = ''; if (on) {
     const add = (b, n) => { h += `<span><kbd>${b}</kbd>${n}</span>` }, now = document.activeElement, box = $('box'), side = sideways(), q = quick(), leaf = now?.classList?.contains('leaf') && PANTRY.find(o => o.id === now.id.slice(3));
     if (now?.classList?.contains('skill')) { if (canTake(shown.slice(5), now.id.slice(2))) add(padName(0), 'Add a point') } else if (leaf) { const c = leaf.cost[pan(leaf.id)]; if (c && canBuy(leaf) && META.pearls >= c) add(padName(0), 'Buy') } else if (now?.type === 'range') add('Left / Right', 'Change'); else if (mode === 'level' && !now?.id?.startsWith('pk')) add('Left stick', 'Pick a perk'); else if (now?.tagName === 'BUTTON') add(padName(0), 'Choose');
-    if (q) add(padName(3), q.n); if (side) add(`${padName(4)} / ${padName(5)}`, side.n); if ($('board2')) add('Right stick', 'Look around'); else if (!$('modal').hidden && box.scrollHeight > box.clientHeight + 8) add('Right stick', 'Scroll'); if (LAST.concat('got', 'go').some(id => $(id)?.offsetParent) && !$('modal').hidden) add(padName(1), 'Back') }
+    if (q) add(padName(3), q.n); if (side) add(`${padName(4)} / ${padName(5)}`, side.n); if ($('board2')) add('Right stick', 'Look around'); else if (!$('modal').hidden && (box.scrollHeight > box.clientHeight + 8 || $('log')?.scrollHeight > $('log')?.clientHeight + 8)) add('Right stick', 'Scroll'); if (LAST.concat('got', 'go').some(id => $(id)?.offsetParent) && !$('modal').hidden) add(padName(1), 'Back') }
   if (h !== hintsNow) { hintsNow = h; el.innerHTML = h; el.hidden = !h }
 }
 function goBack() { if (waiting()) return; for (const id of ['back', 'out', 'shutBag', 'bye', 'got', 'go', 'toHub']) if ($(id) && !$('modal').hidden && $(id).offsetParent) { if (id === 'go' && mode !== 'pause' && !$('ctl')) continue; $(id).click(); return } }

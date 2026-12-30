@@ -1,9 +1,11 @@
-/* Penlight Knights: the regulars. Nine chatters who turn up once in a while and always sound like themselves.
+/* Penlight Knights: the regulars. Eleven chatters who turn up once in a while and always sound like themselves.
    A line is a string; a list of strings is one person saying several things in a row. In SKITS, a number stands for some ordinary chatter, and the same number is the same person.
+   More lines for all of them, and the ones about each stage, are in chatters-more.js.
    A line that starts with ! says something bad about Fauna, which CEOofBandaids will not put up with. */
 const REGULARS = {
   Deadbeatchama: { c: '#b9c0cc', e: 'u_dead', w: 1.25 }, CEOofBandaids: { c: '#9be8a8', e: 'u_ceo', w: 0 }, Cryle: { c: '#ffd257', e: 'u_cryle', w: 1 }, Moshmallow: { c: '#ff9db8', e: 'u_mosh', w: 1 }, Jafafafy: { c: '#8fd6ee', e: 'u_jafa', w: 1 },
-  Ninovalt: { c: '#ff6b7d', e: 'u_nino', w: .9 }, GKAnon: { c: '#ff3b3b', e: 'u_gk', w: .035 }, Kusa: { c: '#7be08a', e: 'u_kusa', w: 1.1 }, Altearia: { c: '#cdbcf5', e: 'u_alt', w: 1.1 }
+  Ninovalt: { c: '#ff6b7d', e: 'u_nino', w: .9 }, GKAnon: { c: '#ff3b3b', e: 'u_gk', w: .035 }, Kusa: { c: '#7be08a', e: 'u_kusa', w: 1.1 }, Altearia: { c: '#cdbcf5', e: 'u_alt', w: 1.1 },
+  Pepper: { c: '#3ddc84', e: 'e_amepotato', w: 1.2 }, Tako225: { c: '#b79cf0', e: 'e_takocheer2', w: .3 }
 };
 const SOLO = {
   Deadbeatchama: [
@@ -80,30 +82,49 @@ const BACK = { Kusa: 'I wasn’t banned.', Altearia: 'I got banned for telling t
 let sayQ = [], regT = 35, ceoT = 5, gone = {}, reactT = 0, lastSaid = null; const onFauna = () => LEVELS[levOf(A)]?.boss === 'can' && stage.type !== 'hub' && !p?.side;
 const inChat = n => !gone[n], someone = () => pick(CHATTERS.filter(inChat).length ? CHATTERS.filter(inChat) : CHATTERS);
 function post1(name, text) {
-  const el = $('chat'), R = REGULARS[name], bad = text[0] === '!', d = document.createElement('div'), n = document.createElement('b'); if (bad) text = text.slice(1); n.textContent = name; n.style.color = R?.c || HUES[name.length % 6]; const small = k => { const c = document.createElement('canvas'); c.width = c.height = 48; const was = g; g = c.getContext('2d'); try { g.translate(24, 0); const q = PICS[k]; if (q?.im) { const h = 46 * Math.min(1, q.h / q.w); pic(k, h, 24 + h / 2, { still: Math.random() * q.n | 0 }) } } finally { g = was } return c };
-  if (R) { d.className = 'reg'; d.append(small(R.e)) } d.append(n); const words = document.createElement('span'); words.className = 'w'; for (const part of text.split(/(\{n\})/)) if (part === '{n}') words.append(small('u_nino')); else if (part) words.append(part); d.append(words); el.append(d); while (el.children.length > 7) el.firstChild.remove(); if (bad && name !== 'Deadbeatchama') sayQ.unshift({ wait: 1.1, f: () => ban(d, name) }); return d
+  const R = REGULARS[name], bad = text[0] === '!', d = addChat({ name, c: R?.c || HUES[name.length % 6], icon: R?.e, reg: !!R, parts: chatParts(bad ? text.slice(1) : text) }); if (bad && name !== 'Deadbeatchama') sayQ.unshift({ wait: 1.1, f: () => ban(d, name) }); return d
 }
-function ban(d, name) { d.classList.add('gone'); const s = document.createElement('small'); s.textContent = 'Banned by CEOofBandaids'; d.append(s); gone[name] = REGULARS[name] ? 95 : 400 }
+function ban(d, name) { d.m.gone = 1; markGone(d); gone[name] = REGULARS[name] ? 95 : 400 }
 const readTime = t => Math.min(3.4, .9 + t.length * .032);
 function tell1(name, lines) { const l = Array.isArray(lines) ? lines : [lines]; l.forEach((t, i) => sayQ.push({ who: name, t, wait: i ? readTime(t) : .4 })) }
 /* someone banned halfway through a conversation can't finish it */
 function skit(s) { const cast = {}; for (const [w, t, wait] of s.l) { const who = typeof w === 'number' ? cast[w] ??= (() => { let n; do n = someone(); while (Object.values(cast).includes(n)); return n })() : w; sayQ.push({ who, t, wait: wait ?? readTime(t) }) } }
 /* a shuffled deck for everybody, so nothing comes round again until all of it has been heard */
-const decks = {}; function deal(k, list) { const D = decks[k] ??= []; if (!D.length) D.push(...shuffle(list.map((_, i) => i))); return list[D.pop()] }
+const decks = {}; function deal(k, list) { const D = decks[k] ??= []; if (!D.length) D.push(...shuffle(list.map((_, i) => i))); return list[D.pop()] ?? list[0] }
+/* CEOofBandaids is around when Fauna is: on her stage, and all the time when you're playing as her */
+const asFauna = () => meNow() === 'fauna', ceoHere = () => onFauna() || asFauna();
+/* f: only on Fauna's stage. n: only when CEOofBandaids isn't around. at: only on that boss's stage. as: only when you're playing as that person */
+const skitFits = q => (!q.f || onFauna()) && !(q.n && ceoHere()) && (!q.at || q.at === topicNow()) && (!q.as || q.as === meNow());
 function someRegular() {
-  const F = onFauna(), free = n => inChat(n); if (Math.random() < .013) { const r = deal('GKAnon', SOLO.GKAnon); r.forEach((t, i) => sayQ.push({ who: 'GKAnon', t, wait: i ? .32 + Math.random() * .3 : .3 })); return }
-  if (Math.random() < (F ? .55 : .36)) { const home = F && Math.random() < .75, s = deal(home ? 'home' : F ? 'away here' : 'away', SKITS.filter(q => home ? q.f : !q.f && !(F && q.n))); if (s.l.every(q => typeof q[0] === 'number' || free(q[0]))) return skit(s) }
-  const names = Object.keys(REGULARS).filter(n => free(n) && n !== 'GKAnon' && REGULARS[n].w), n = weighted(names, k => REGULARS[k].w * (k === 'Ninovalt' && baseKind(A.boss || '') === 'vane' ? 5 : 1)); tell1(n, deal(n, SOLO[n]))
+  const F = onFauna(), t = topicNow(), me = meNow(), free = n => inChat(n); if (Math.random() < .013) { const r = deal('GKAnon', SOLO.GKAnon); r.forEach((t, i) => sayQ.push({ who: 'GKAnon', t, wait: i ? .32 + Math.random() * .3 : .3 })); return }
+  if (Math.random() < (F ? .55 : .36)) { const all = SKITS.filter(skitFits), here = all.filter(q => q.f || q.at || q.as), home = here.length && Math.random() < Math.min(.75, .2 + here.length * .15), s = deal((home ? 'home ' : 'away ') + (home ? t + me : ceoHere()), home ? here : all.filter(q => !(q.f || q.at || q.as))); if (s.l.every(q => typeof q[0] === 'number' || free(q[0]))) return skit(s) }
+  const names = Object.keys(REGULARS).filter(n => free(n) && n !== 'GKAnon' && REGULARS[n].w), n = weighted(names, k => REGULARS[k].w * (k === 'Ninovalt' && t === 'vane' ? 5 : k === 'Pepper' && ['botan', 'icebox', 'polka'].includes(t) ? 6 : 1)), about = AT[n]?.[t], you = AS[n]?.[me];
+  /* about half of the time, they have something to say about where you are or who you are */ if (about && Math.random() < .5) return tell1(n, deal(`at ${n} ${t}`, about)); if (you && Math.random() < .3) return tell1(n, deal(`as ${n} ${me}`, you)); tell1(n, deal(n, SOLO[n]))
 }
+/* ---------- Tako225 looks for takos: foes, bosses, helpers and the ones that you're supposed to bonk ---------- */
+const TAKO_FOES = ['bag', 'bubble', 'gust', 'halo', 'hatter'], asIna = () => meNow() === 'ina';
+function takoSeen() {
+  if (boss?.kind === 'dregs' && !boss.dead) return 'boss'; if (sprouts.some(o => onScreen(o)) || p.pals.some(q => q.k === 'fish' || q.k === 'soldier')) return 'pal';
+  if (pots.some(o => o.mole === 1 && onScreen(o))) return 'mole'; return foes.some(f => !f.dead && TAKO_FOES.includes(f.kind) && onScreen(f)) ? 'foe' : null
+}
+let takoT = 8, takoR = 0, ceoR = 0;
+function takoTalk() {
+  const s = takoSeen(), I = asIna(); if (s && !(I && Math.random() < .3)) tell1('Tako225', Math.random() < .5 ? deal('tako ' + s, TAKO_LINES[s]) : deal('tako', TAKO_LINES.any)); else if (I) tell1('Tako225', deal('tako ina', TAKO_LINES.ina)); else return void (takoT = 3); takoT = I ? 13 + Math.random() * 13 : 45 + Math.random() * 45
+}
+const killTako = kill; kill = function (f, src) {
+  const was = f.dead; killTako(f, src); if (was || !f.dead || !SET.chat || sayQ.length || takoR > 0 || !inChat('Tako225')) return; const big = baseKind(f.kind) === 'dregs'; if (big || TAKO_FOES.includes(f.kind) && Math.random() < (asIna() ? .16 : .07)) { takoR = asIna() ? 22 : 60; tell1('Tako225', deal(big ? 'tako fell' : 'tako hit', big ? TAKO_LINES.fell : TAKO_LINES.hit)) }
+};
 const say1 = chatSay; chatSay = function (q) {
-  const el = $('chat'); for (let i = 0; i < 6; i++) { say1(q); if (inChat(el.lastChild.querySelector('b').textContent)) break; el.lastChild.remove() } const s = el.lastChild?.querySelector('span'); lastSaid = s?.textContent || null;
-  if (reactT > 0 || sayQ.length) return; const k = q[0], r = Math.random(); if (lastSaid && lastSaid.length < 46 && r < .022 && inChat('Moshmallow')) { reactT = 70; tell1('Moshmallow', pick(MOSH_AT).replace('{q}', lastSaid)); sayQ[0].wait = 1.6 } else if (KUSA_AT[k] && r > .94 && inChat('Kusa')) { reactT = 70; tell1('Kusa', pick(KUSA_AT[k])); sayQ[0].wait = 1.5 } else if (DEAD_AT[k] && r > .9 && r < .94) { reactT = 70; tell1('Deadbeatchama', pick(DEAD_AT[k])); sayQ[0].wait = 1.5 }
+  const text = say1(q); lastSaid = text || null; if (sayQ.length) return; const k = q[0], r = Math.random();
+  /* he can't keep quiet about anything that happens to her */ if (asFauna() && CEO_AT[k] && ceoR <= 0 && r < .4) { ceoR = 9; tell1('CEOofBandaids', deal('ceo ' + k, CEO_AT[k])); sayQ[0].wait = 1; return }
+  if (reactT > 0) return; if (lastSaid && lastSaid.length < 46 && r < .022 && inChat('Moshmallow')) { reactT = 70; tell1('Moshmallow', pick(MOSH_AT).replace('{q}', lastSaid)); sayQ[0].wait = 1.6 } else if (KUSA_AT[k] && r > .94 && inChat('Kusa')) { reactT = 70; tell1('Kusa', pick(KUSA_AT[k])); sayQ[0].wait = 1.5 } else if (DEAD_AT[k] && r > .9 && r < .94) { reactT = 70; tell1('Deadbeatchama', pick(DEAD_AT[k])); sayQ[0].wait = 1.5 } else if (PEPPER_AT[k] && r > .85 && r < .9 && inChat('Pepper')) { reactT = 70; tell1('Pepper', pick(PEPPER_AT[k])); sayQ[0].wait = 1.4 }
 };
 const tick1 = chatTick; chatTick = function (dt) {
-  tick1(dt); if (!SET.chat || mode === 'hub' || mode === 'title') { sayQ = []; return } if (mode !== 'play' && mode !== 'dying') return; reactT -= dt;
+  tick1(dt); if (!SET.chat || mode === 'hub' || mode === 'title') { sayQ = []; return } if (mode !== 'play' && mode !== 'dying') return; reactT -= dt; takoR -= dt; ceoR -= dt;
   for (const k in gone) if ((gone[k] -= dt) <= 0) { delete gone[k]; if (BACK[k] && !sayQ.length) tell1(k, BACK[k]) }
   if (sayQ.length) { chatIdle = Math.max(chatIdle, 1.2); /* everybody else pipes down a bit while they talk */ const q = sayQ[0]; if ((q.wait -= dt) <= 0) { sayQ.shift(); if (q.f) q.f(); else if (inChat(q.who)) post1(q.who, q.t) } return } if (mode !== 'play' || intro) return;
-  if (onFauna() && (ceoT -= dt) <= 0) { ceoT = 11 + Math.random() * 11; tell1('CEOofBandaids', deal('CEO', SOLO.CEOofBandaids)); return }
-  if ((regT -= dt) <= 0) { regT = (onFauna() ? 24 : 50) + Math.random() * 60; someRegular() }
+  if (ceoHere() && (ceoT -= dt) <= 0) { const F = onFauna(), P = asFauna(); ceoT = (F ? 11 : 15) + Math.random() * (F ? 11 : 14); tell1('CEOofBandaids', F && P && Math.random() < .5 ? deal('ceo both', CEO_BOTH) : P && (!F || Math.random() < .5) ? deal('ceo play', CEO_PLAY) : deal('CEO', SOLO.CEOofBandaids)); return }
+  if ((takoT -= dt) <= 0 && inChat('Tako225')) { takoTalk(); if (sayQ.length) return }
+  if ((regT -= dt) <= 0) { regT = (onFauna() ? 24 : 36) + Math.random() * 46; someRegular() }
 };
-const start1 = startRun; startRun = function (k) { sayQ = []; gone = {}; regT = 25 + Math.random() * 40; ceoT = 4; reactT = 0; start1(k) };
+const start1 = startRun; startRun = function (k) { sayQ = []; gone = {}; regT = 25 + Math.random() * 40; ceoT = 4; reactT = 0; takoT = 7 + Math.random() * 6; takoR = ceoR = 0; start1(k) };
