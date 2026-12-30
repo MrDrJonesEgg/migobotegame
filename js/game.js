@@ -8,7 +8,7 @@ let saveBroken = false, warnSave = 0; /* set when the browser refuses to save, s
 /* difficulty is named after the size of the show. The first secret boss needs a win at CELLAR_STEEP, and Miko needs that boss beaten at SKY_STEEP */
 const SHOWS = ['Karaoke Stream', 'Debut Stream', '3D Showcase', 'Solo Live', 'Holo Fes', 'World Tour'], show = n => SHOWS[n] || SHOWS[0], CELLAR_STEEP = 2, SKY_STEEP = 4;
 const openDoors = m => { m.flags.cellar = !!(m.flags.steep2 || m.steepMax > CELLAR_STEEP || m.foes.dregs || m.foes.migo); m.flags.sky = !!(m.flags.sky || m.foes.migo) };
-const freshMeta = () => ({ rev: 0, life: 0, pearls: 0, pantry: {}, cards: {}, blends: {}, foes: {}, cups: { mint: 1 }, cup: 'mint', steamKills: 0, runs: 0, wins: 0, best: null, steepMax: 0, steep: 0, flags: {}, deep: 0, tool: 'spoon', tools: { spoon: 1 }, keep: 'button', plots: {}, bounty: [], bountyDone: 0, surv: 0, rush: 0, hero: {}, gear: {}, cur: {}, combos: {}, unl: {}, n: {}, beat: {}, v: 5 });
+const freshMeta = () => ({ rev: 0, life: 0, pearls: 0, pantry: {}, cards: {}, toys: {}, blends: {}, foes: {}, cups: { mint: 1 }, cup: 'mint', steamKills: 0, runs: 0, wins: 0, best: null, steepMax: 0, steep: 0, flags: {}, deep: 0, tool: 'spoon', tools: { spoon: 1 }, keep: 'button', plots: {}, bounty: [], bountyDone: 0, surv: 0, rush: 0, hero: {}, gear: {}, cur: {}, combos: {}, unl: {}, n: {}, beat: {}, v: 5 });
 let META = Object.assign(freshMeta(), store.get('meta') || {}), cp = store.get('run2');
 function save() { META.rev++; store.set('meta', META); store.set('run2', cp) }
 /* pearls are scarcer now that there is more to buy: everything spent on the old Pantry comes back, and the total is halved to match */
@@ -31,20 +31,20 @@ function recalc() {
   readNodes();
   const G = k => { let v = 0; for (const s in p.gear) v += worn(s)?.fx?.[k] || 0; return v }, cup = c => p.cup === c;
   const s = S = {}, N = nodeSum, H = tool();
-  let hp = H.hp + N('hp') + (p.lv - 1) * 4 + pk('hp') * 22 + pan('hp') * 8 + cardGive(0) + (cup('brush') ? 20 : 0) + (cup('ark') ? 35 : 0) - p.pact * 12;
+  let hp = H.hp + N('hp') + (p.lv - 1) * 4 + pk('hp') * 22 + pan('hp') * 8 + cardGive(0) + toyGive('h') + (cup('brush') ? 20 : 0) + (cup('ark') ? 35 : 0) - p.pact * 12;
   hp *= 1 + (G('hpp') + pan('kiln') * 4 + pan('proof') * 12) / 100; if (cup('glass')) hp *= .5; if (cup('firstc')) hp *= 1.15; const U = tool(), tw = p.twist;
   s.hp = Math.max(20, Math.round(hp));
   s.dmg = 14 + N('dmg') + (p.lv - 1) * 1.1 + pk('dmg') * 4 + pan('dmg') + pk('iron') * s.hp / 22 + N('hpDmg') * s.hp / 100;
   s.dmg *= 1 + G('dmgp') / 100; if (cup('glass')) s.dmg *= 1.45; if (cup('firstc')) s.dmg *= 1.15; if (tw === 'thin') s.dmg *= 1.5;
   s.dmg *= (1 + p.lv * .003 * pan('habit')) * (1 + pan('heir') * .15);
   s.guard = Math.min(65, H.guard + N('guard') + pk('guard') * 7 + G('guard') + pan('glaze') * 3 + (cup('wax') ? 10 : 0));
-  s.cardD = cardGive(1) / 100; s.crit = 5 + cardGive(3) + N('crit') + pk('crit') * 10 + G('crit') + pan('eye') * 3 + (cup('night') ? 8 : 0) + (cup('ark') ? 3.5 : 0) + (U.crit || 0); s.critx = 2 + pk('critd') * .4 + (cup('royal') ? .4 : 0) + pan('edge') * .12 + N('critx');
-  s.haste = N('haste') + pan('quick') * 4 + pk('haste') * 12 + G('haste') + (kp('roast') ? 20 : 0) + (cup('demi') ? 12 : 0); s.spd = H.spd + pan('step') * 3 + N('spd') + pk('spd') * 8 + G('spd') + (tw === 'sugar' ? 25 : 0); s.reach = 72 * U.reach * (1 + pk('reach') * .18 + (N('reach') + G('reachp')) / 100);
+  s.cardD = (cardGive(1) + toyGive('d')) / 100; s.crit = 5 + cardGive(3) + toyGive('k') + N('crit') + pk('crit') * 10 + G('crit') + pan('eye') * 3 + (cup('night') ? 8 : 0) + (cup('ark') ? 3.5 : 0) + (U.crit || 0); s.critx = 2 + pk('critd') * .4 + (cup('royal') ? .4 : 0) + pan('edge') * .12 + N('critx');
+  s.haste = toyGive('s') + N('haste') + pan('quick') * 4 + pk('haste') * 12 + G('haste') + (kp('roast') ? 20 : 0) + (cup('demi') ? 12 : 0); s.spd = toyGive('m') + H.spd + pan('step') * 3 + N('spd') + pk('spd') * 8 + G('spd') + (tw === 'sugar' ? 25 : 0); s.reach = 72 * U.reach * (1 + pk('reach') * .18 + (N('reach') + G('reachp')) / 100);
   s.steam = 6 + N('steam') + G('steam'); s.regen = 3 + N('regen') + G('regen') + pk('simmer') * 3 + pan('stove') * .7; s.cost = Math.max(8, H.cost - pk('cheap') * 6 - G('cost') - pan('valve') - N('cost'));
   s.boil = 2.2 * (1 + N('boil') / 100 + pk('big') * .25 + (G('boil') + pan('flame') * 6) / 100 + (cup('copper') ? .2 : 0)); s.size = 1 + pk('big') * .15 + N('size') / 100; s.burstR = ({ spoon: 125, fork: 190, pin: 150, knives: 80, straw: 260 }[H.id] || H.burst) * s.size;
   /* what makes followers hit harder is added up, never multiplied, and settled at the end of curioCalc */ s.friend = 1 + pk('jelly') * .25 + N('friendN') / 100 + pan('company') * .08; s.dmg0 = 14 + (p.lv - 1) * 1.1 + pan('dmg'); s.slide = 1; s.trail = pk('trail') + (uniq('wheel') ? 1 : 0) + N('trail'); s.chill = pk('frost') || pk('snap') || pk('sleet') || uniq('salt') || uniq('globe'); s.lid = pk('lid') || uniq('butter'); s.sip = pk('sip') * 2 + G('sip') + N('sip'); s.brew = .4 * (cup('berry') ? 1.25 : 1) * (kp('roast') ? .6 : 1) * (1 + (N('brew') + G('brew') + pan('leaves') * 8) / 100);
   s.tea = 2 + N('tea') + G('tea') + pk('tea') + pan('pot'); s.dashes = 1 + pk('slick'); s.dashCd = .85 * (1 - pk('glide') * .15) * (1 - pan('wax') * .07) * (cup('lily') ? .85 : 1) * (1 - N('dash') / 100) * (1 - G('dash') / 100); s.dashT = .19 * (1 + pk('glide') * .2);
-  s.luck = pk('luck') + pan('keen') * .7; s.pearl = (1 + pk('luck') * .12 + pan('sieve') * .06 + G('pearl') / 100 + cardGive(2) / 100) * (cup('damask') ? 1.25 : 1) * (1 + p.steep * .2) * (tw === 'gold' ? 2 : 1); s.magnet = 85 + pan('magnet') * 60 + G('magnet');
+  s.luck = pk('luck') + pan('keen') * .7; s.pearl = (1 + pk('luck') * .12 + pan('sieve') * .06 + G('pearl') / 100 + (cardGive(2) + toyGive('c')) / 100) * (cup('damask') ? 1.25 : 1) * (1 + p.steep * .2) * (tw === 'gold' ? 2 : 1); s.magnet = 85 + pan('magnet') * 60 + G('magnet');
   s.bees = pk('bee') + (cup('comb') ? 1 : 0) + (uniq('beepin') ? 1 : 0); s.leaves = pk('leaf') * 2 + (uniq('leafpin') ? 2 : 0); s.lidT = Math.min(uniq('butter') ? 15 : 99, pk('lid') ? 17 - pk('lid') * 3 : 99);
   curioCalc(s);
   if (p.more) { s.dmg *= 1 + more('pow') * .1; s.hp = Math.round(s.hp * (1 + more('vit') * .1)); s.haste += more('swi') * 8 }

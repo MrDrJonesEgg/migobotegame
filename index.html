@@ -103,6 +103,11 @@ textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (max-width:760px),(max-height:520px){#chat{display:none}}
 .mapped #toast{top:calc(min(34vh,268px) + 50px)}@media (max-width:760px){.mapped #toast{top:calc(min(24vh,190px) + 185px)}}
 .card canvas.cardbig{width:116px;height:142px}.cardpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:10px}.cardpick button{background:var(--panel);color:var(--ink);box-shadow:none;border:2px solid var(--line);border-radius:12px;padding:7px 10px;font-size:14px;line-height:1.2;text-align:left;min-height:52px}.cardpick button:hover{background:#275c69}.cardpick small{display:block;font-size:12.5px;color:#cfe5e0;font-weight:600}.cardpick .all small{color:var(--mint)}.cardpick.night button{background:#3a1f2b;border-color:#6d3347}.cardpick.night button:hover{background:#512a3b}.cardpick [aria-pressed=true]{border-color:var(--butter)!important}.cardmore{margin:4px 0 0;font-size:14px;color:#cfe5e0}.cardhead{margin:22px 0 0;font-size:24px!important}
+.toy{display:inline-block;flex:none;background-image:var(--toys);background-repeat:no-repeat}.toynote{margin:14px 0 0;padding:10px 14px;border-radius:14px;background:#3a2f12;border:2px solid #8a6d1e;font-size:15px;line-height:1.4}.toygot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}.toygot.one{grid-template-columns:minmax(0,320px)}.toycard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:3px solid var(--c);border-radius:16px;background:var(--panel);text-align:center;line-height:1.2;animation:capsule .35s backwards}.toycard span{height:84px;display:grid;place-items:center}.one .toycard span{height:130px}.toycard b{font-size:14px}.toycard small{font-size:12.5px;color:#cfe5e0}.toycard em,.toyodds em,.rinfo em{font-style:normal;letter-spacing:1px}.toycard u,.toytile u{position:absolute;top:6px;right:6px;text-decoration:none;font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;background:var(--mint);color:#12303a}.toycard.t4{box-shadow:0 0 16px #d79bff88}.toycard.t5{box-shadow:0 0 26px #ffd257cc;background:#4a3c14}@keyframes capsule{from{transform:translateY(-22px) scale(.6);opacity:0}}.toydone{margin:10px 0 0;font-weight:800;color:var(--mint)}
+.toyodds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}.toyodds div{border-top:4px solid var(--c);background:#0b222a88;border-radius:0 0 12px 12px;padding:7px 10px}.toyodds b,.toyodds small,.toyodds em{display:block}.toyodds small{font-size:13px;color:#cfe5e0}
+.toypick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:12px}.toypick button{background:var(--panel);color:var(--ink);box-shadow:none;border:2px solid var(--line);border-radius:12px;padding:6px 8px;font-size:14px;line-height:1.2;min-height:50px}.toypick small{display:block;font-size:12.5px;color:#cfe5e0}.toypick [aria-pressed=true]{border-color:var(--butter);background:#2b6573}.toyshelf{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px;margin-top:12px;align-items:start}.toygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}.toytile{position:relative;height:82px;min-height:0;padding:0;display:grid;place-items:center;border:2px solid var(--c);border-radius:12px;background:var(--panel);box-shadow:none;color:var(--ink)}.toytile span{display:grid;place-items:center}.toytile:hover{background:#275c69}.toytile.none{border-color:color-mix(in srgb,var(--c) 32%,transparent);background:#0f2a34;color:#5c8a95;font-weight:800}.toytile.sel{outline:3px solid #fff;outline-offset:1px}.toytile u{top:auto;bottom:3px;right:3px;background:#0b222ae0;color:#fff;font-size:11.5px;padding:0 6px}.toybig{display:grid;place-items:center;height:150px;border-radius:12px;background:#0f2a34;border:2px solid var(--c);margin-bottom:10px}
+.toysets{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:12px}.toysets .parade{grid-column:1/-1}.toyrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.toyrow span{width:48px;height:48px;display:grid;place-items:center;border-radius:9px;background:#0f2a34;border-bottom:3px solid var(--c)}.toyrow .none{color:#5c8a95;font-weight:800}
+@media(max-width:859px){.toyshelf{grid-template-columns:1fr}.toyshelf .rinfo{order:-1;position:sticky;top:0;z-index:1}.toyshelf .toybig{height:112px}}@media(max-width:620px){.toygot{grid-template-columns:repeat(2,minmax(0,1fr))}.toyodds{grid-template-columns:repeat(2,minmax(0,1fr))}.toypick{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mapc{position:static!important;width:100%!important;max-width:660px;height:auto!important;display:block;margin:8px auto 0;background:#0b1c26;border-radius:14px}
 </style>
 </head>
@@ -150,6 +155,8 @@ textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <script src="js/sprites-three.js"></script>
 <script src="js/sprites-four.js"></script>
 <script src="js/cards-text.js"></script>
+<script src="js/sprites-five.js"></script>
+<script src="js/capsules-text.js"></script>
 <script src="js/holo.js"></script>
 <script src="js/levels-two.js"></script>
 <script src="js/nightmares.js"></script>
@@ -176,6 +183,7 @@ textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <script src="js/cast-three.js"></script>
 <script src="js/trees-three.js"></script>
 <script src="js/cards.js"></script>
+<script src="js/capsules.js"></script>
 <script src="js/scaling.js"></script>
 <script src="js/roster.js"></script>
 <script src="js/posts.js"></script>
