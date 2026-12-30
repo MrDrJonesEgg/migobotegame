@@ -110,7 +110,7 @@ newRoom('shrink', 'Shrinking stage', { size: [1160, 900], fit: 1, bare: 1, w: 1.
 
 /* ---------- rival group: three crowned foes that take turns, and get angrier as their friends go down ---------- */
 newRoom('trio', 'Rival group', { w: 1.4 }, 'Beat all three members of the group. The others get angrier each time one of them goes down', {
-  init(R) { const l = shuffle([...kindsBig()]); while (l.length < 3) l.push(bigKind()); R.l = l.slice(0, 3).map((k, i) => { const f = foe(k, mapW * .66 + (i === 1 ? 90 : 0), mapH * (.28 + i * .22), 'trio', true); f.hp = f.max = f.max * .85 * (1 + moreFoes() * .06); f.xp *= 1.25; f.st = 'chase'; f.t = 1.2 + i * .4; f.i = i; foes.push(f); return f }); R.t = 2.8; R.k = 0; R.mad = 0 },
+  init(R) { const l = shuffle([...kindsBig()]); while (l.length < 3) l.push(bigKind()); R.l = l.slice(0, 3).map((k, i) => { const f = foe(k, mapW * .66 + (i === 1 ? 90 : 0), mapH * (.28 + i * .22), 'trio', true); f.hp = f.max = f.max * .85 * (1 + moreFoes() * .06); f.xp *= 1.25; f.st = 'chase'; f.t = 1.2 + i * .4; f.i = i; offRocks(f, f.r + 4); foes.push(f); return f }); R.t = 2.8; R.k = 0; R.mad = 0 },
   fell(R, f) { if (f.camp !== 'trio') return; R.mad++; for (const q of R.l) if (!q.dead) { q.spd *= 1.14; q.hp = Math.min(q.max, q.hp + q.max * .15); ring(q.x, q.y, 80, '#ff5c86'); num(q.x, q.y - 40, 'Angry!', '#ff9d84', 1) } R.t = Math.max(R.t, 1.2) },
   tick(R, dt) {
     const l = R.l.filter(f => !f.dead); if (!l.length) return finishStage(); if ((R.t -= dt) > 0) { R.lead = R.t < .7 ? l[R.k % l.length] : null; return } const f = l[R.k++ % l.length], h = hardness(); R.t = Math.max(1.3, 3 - R.mad * .55 - h * .09); if (f.stun > 0 || f.ice > 0) return; const a = Math.atan2(p.y - f.y, p.x - f.x);
