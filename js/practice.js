@@ -1,6 +1,6 @@
 /* Penlight Knights: boss practice. Pick any boss you've beaten, at any show you've beaten it at, and fight it with a ready-made build.
    Everything that happens in here is thrown away afterwards: your progress is put aside first and handed back at the end. */
-const PRACTICE_SKIP = ['seedl', 'stampc', 'coupon', 'receipt'], bossSlot = k => { const b = baseKind(k); if (SIDE[k]) return { mirror: 1, vesper: 4, first: 8 }[k]; const l = LEVELS.findIndex(q => q.boss === b); return l === 0 ? 0 : l === 8 || l === ARK ? 8 : l === HEAVEN ? 7 : WAYS.findIndex(w => w?.includes(l)) + 1 };
+const PRACTICE_SKIP = ['seedl', 'stampc', 'coupon', 'receipt'], bossSlot = k => { const b = baseKind(k); if (SIDE[k]) return { mirror: 1, vesper: 4, first: 8 }[k]; const l = LEVELS.findIndex(q => q.boss === b); return l === 0 ? 0 : l === 8 || l === ARK ? 8 : l === 7 || l === HEAVEN ? 7 : WAYS.findIndex(w => w?.includes(l)) + 1 };
 /* the highest show each boss has been beaten at, plus one, so that nothing means never */
 const beatenAt = k => k === 'migo2' ? (META.flags.elite ? ELITE_SHOW : -1) : Math.max(META.beat?.[k] || 0, META.foes[k] ? 1 : 0) - 1;
 const practiceBosses = () => [['Bosses', TOUR], ['Nightmare bosses', TOUR.filter(k => FOES['x' + k]).map(k => 'x' + k)], ['Secret bosses', ['mirror', 'vesper', 'bell', 'migo', ...(META.flags.elite ? ['migo2'] : []), 'first']]];

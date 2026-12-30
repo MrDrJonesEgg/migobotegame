@@ -10,7 +10,7 @@ Object.assign(FOES, {
   chime: { n: 'Little Chime', hp: 74, dmg: 16, r: 18, spd: 85, xp: 24, pearl: 2, d: 'It jumps from place to place, and it rings every time it lands.' },
   mochi: { n: 'Sakura Mochi', hp: 118, dmg: 17, r: 23, spd: 88, xp: 22, pearl: 2, d: 'It’s soft and very slow, and it splits in two when you beat it.' },
   harp:  { n: 'Golden Harp', hp: 84, dmg: 15, r: 22, spd: 45, xp: 27, pearl: 3, d: 'It stays where it is and plucks its strings, which shoot straight across the room.' },
-  bell:  { n: 'Sister Carillon, the Choir Bell', r: 56, spd: 85, xp: 420, pearl: 150, boss: 1, at: 23, hard: 1.35, bite: 1.1, d: 'She rings in every morning up here, and she’s very strict about visitors.' },
+  bell:  { n: 'Sister Carillon, the Choir Bell', r: 56, spd: 85, xp: 420, pearl: 150, boss: 1, at: 23, hard: 1.35, bite: 1.1, deep: 5, d: 'She rings in every morning up here, and she’s very strict about visitors.' },
   migo:  { n: 'Miko the Ark of Heavens', r: 66, spd: 95, xp: 600, pearl: 600, boss: 1, at: 27, hard: 16, bite: 3.6, d: 'She has looked after the shrine in the sky since long before the first stream, and nobody has ever beaten her.' }
 });
 CARDS.push(['Pressed Petal', 'It has stayed pink for longer than anyone can remember.'], ['Lost Halo', 'It fits on a tako almost perfectly.'], ['Cloud in a Jar', 'It rains a little whenever you open the lid.'], ['Harbor Ticket', 'It’s good for one trip, but it doesn’t say where to.'], ['Golden Bell', 'You can hear it from the plaza on a quiet day.'], ['Tiny Anchor', 'Nobody knows what it could possibly be holding down.']);
