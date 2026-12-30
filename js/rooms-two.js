@@ -2,7 +2,7 @@
    ROOM entries here have `lv` (the level they turn up in), `size` and `bare` (no bushes, pots or puddles). makeMap() puts two or three of them on each map, never more than one in a column, so they can always be avoided. */
 
 /* ---------- parts ---------- */
-const THEMED = {}, hardness = () => Math.min(9, stage.lv + (stage.nite ? 1.5 : 0) + loopN() * 2);
+const THEMED = {}, hardness = () => Math.min(9, stage.lv + (stage.nite ? 1.5 : 0) + loopN() * 2 + (p.steep || 0) * .4);
 const theme = (id, lv, n, goal, oops, o, rules) => { ROOM[id] = { n, lv, pay: 12, bare: 1, oops, ...o }; GOALS[id] = goal; RULES[id] = rules; (THEMED[lv] ??= []).push(id) };
 const burn = (m = 1, a = 0) => ouch(roomDmg() * m, a, null, 'room'), trapAt = (x, y, m = 1) => ({ x, y, r: 12, kind: 'speaker', dead: true, dmg: roomDmg() * m });
 const burstAt = (x, y, n, v = 180, m = .8) => { const f = trapAt(x, y, m); for (let i = 0; i < n; i++) shoot(f, i / n * TAU, v, 9, f.dmg, { calm: .45 }) };
