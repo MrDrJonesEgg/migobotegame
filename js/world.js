@@ -98,7 +98,7 @@ function trapdoor() { mode = 'menu'; dialog(`<h2>A trapdoor</h2><p style="margin
 const needName = q => q[1] !== ':' ? CUR_BY[q].n : q[0] === 'g' ? GEAR_BY[q.slice(2)].n : q[0] === 'p' ? PERKS.find(k => k.id === q.slice(2)).n : hero(q.slice(2)).who;
 /* ---------- one friend, up close ---------- */
 const HELLO = { spoon: ['I’m ready to go whenever you are.', 'I might not be the fastest, but I always get there.'], fork: ['I’ve been practicing all morning, so let’s go!', 'You have to see this new lunge I’ve been working on.'], pin: ['I baked some bread this morning, if you’d like some.', 'I may be slow, but nobody can knock me over.'], knives: ['I have one knife for each claw, which works out nicely.', 'Have you ever tried just spinning around?'], straw: ['Hello! Have we met before?', 'I like it here, because the water is so nice.'] };
-const playAs = id => { META.tool = id; save(); as('unlock').tune(523, 784, 1047); refreshHub(); buildHub() };
+let playAs = id => { META.tool = id; save(); as('unlock').tune(523, 784, 1047); refreshHub(); buildHub() };
 function heroPanel(id) {
   if (shown !== 'hero-' + id) $('box').scrollTop = 0; redraw = null; shown = 'hero-' + id; mode = 'menu'; chatN++; const H = hero(id), b = bondOf(id), lv = bondLv(id), left = lv - spent(id), nowXp = Math.floor(b.xp), next = BOND[lv], me = META.tool === id;
   const on = { out: shut, all: () => panel('heroes'), be: () => { playAs(id); heroPanel(id) }, undo: () => { b.nodes = {}; save(); refreshHub(); heroPanel(id) } };
