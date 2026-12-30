@@ -14,7 +14,9 @@ const toyText = i => TOYS[i][1] || `This is number ${toySet(i)[2].indexOf(i) + 1
 
 /* ---------- rolling and selling ---------- */
 function rollToy() { let x = Math.random(); for (let r = 5; r > 1; r--) { if (x < TOY_TIERS[r].p) return pick(toysOf[r]); x -= TOY_TIERS[r].p } return pick(toysOf[1]) }
-let lastToys = null, toyAt = null, toyTab = 'roll', toyShow = 1, toySure = '';
+let lastToys = null, toyAt = null, toyTab = 'roll', toyShow = 1, toySure = '', sureAt = 0;
+/* 'Press again' buttons ignore the first half second, so that clicking quickly can't go straight through the warning */
+const askSure = k => { toySure = k; sureAt = performance.now() }, isSure = k => toySure === k && performance.now() - sureAt > 500;
 function buyToys(n) {
   const cost = n === 10 ? TOY_TEN : TOY_COST * n; if (META.pearls < cost) return; META.pearls -= cost; META.toys ??= {}; const full = new Set(TOY_SETS.filter(setFull)), got = [];
   for (let i = 0; i < n; i++) { const t = rollToy(), fresh = !toyN(t); META.toys[t] = toyN(t) + 1; got.push([t, fresh]) }
@@ -30,7 +32,7 @@ const extraToys = () => TOYS.reduce((a, t, i) => a + Math.max(0, toyN(i) - 1) * 
 PICS.aqua = { w: TOY_SHEET.folk[0], h: TOY_SHEET.folk[1], n: 1, s: .1, im: null, hot: null, ox: TOY_SHEET.folk[2], oy: TOY_SHEET.folk[3] };
 { const im = new Image(); picsLeft++; im.onload = () => { PICS.aqua.im = im; picReady() }; im.onerror = picReady; im.src = TOY_SHEET.src;
   /* the menu shows hundreds at once, so it uses the sheet as a background picture instead of drawing each one */
-  const b = atob(TOY_SHEET.src.split(',')[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); document.documentElement.style.setProperty('--toys', `url(${URL.createObjectURL(new Blob([a], { type: 'image/webp' }))})`) }
+  const b = atob(TOY_SHEET.src.split(',')[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); const use = u => document.documentElement.style.setProperty('--toys', `url(${u})`), url = URL.createObjectURL(new Blob([a], { type: 'image/webp' })), test = new Image(); use(url); test.onerror = () => use(TOY_SHEET.src); /* some sites don't allow blob pictures */ test.src = url }
 const toyPic = (i, z = 1) => { const [w, h, x, y] = TOY_SHEET.at[i]; return `<i class="toy" style="width:${w * z}px;height:${h * z}px;background-size:${TOY_SHEET.w * z}px ${TOY_SHEET.h * z}px;background-position:${-x * z}px ${-y * z}px"></i>` };
 const toyStars = r => `<em style="color:${TOY_TIERS[r].c}" aria-label="${TOY_TIERS[r].n}">${'★'.repeat(r)}</em>`;
 FOLK.aqua = { n: 'Aqua', role: 'the capsule machine', lines: [[() => padoruPrize(), 'You got all of the Padorus? I’ve been trying to do that for three years!'], [m => Object.keys(m.toys || {}).length >= 300, 'Your shelf must be huge by now. Can I come over and look at it?'], [m => Object.keys(m.toys || {}).some(i => TOYS[i][2] === 5), 'You got an SSR! I’m really happy for you, and I’m only a little bit jealous.'], [m => (m.n?.toys || 0) >= 100, 'I always say that I’ll stop after one more. I’ve said it eleven times today.'], [m => (m.n?.toys || 0) > 0, 'Did you come back for another turn? The next one could be the good one!'], [() => 1, 'Hi there! You put coins in, you turn the handle, and a toy comes out. I love this machine.']] };
@@ -57,8 +59,8 @@ function toysView(on) {
 }
 function toyList(on, go, have, all) {
   for (let r = 0; r < 7; r++) go('tr-' + r, () => { toyShow = r; toyAt = null }); const ids = TOYS.map((_, i) => i).filter(i => toyShow === 6 ? toyN(i) > 1 : toyShow ? TOYS[i][2] === toyShow : toyN(i)), extra = extraToys(), i = toyAt !== null && toyN(toyAt) ? toyAt : null;
-  for (const k of ids) if (toyN(k)) on['toy-' + k] = () => { toyAt = k; toySure = ''; showToy(1) };
-  on.toyall = () => { if (toySure !== 'all') { toySure = 'all'; panel('toys'); return $('toyall')?.focus({ preventScroll: true }) } toySure = ''; for (let k = 0; k < TOYS.length; k++) if (toyN(k) > 1) sellToy(k, toyN(k) - 1, 1); save(); refreshHub(); as('coin').snd(1100, .08, 'sine', .06, 1600); panel('toys') };
+  for (const k of ids) if (toyN(k)) on['toy-' + k] = () => { if (toyAt === k && $('toysell')) return $('toysell').focus({ preventScroll: true }); /* pressing the same toy again goes to its sell button, which saves a lot of steps on a controller */ toyAt = k; toySure = ''; if ($('toyall')) $('toyall').textContent = 'Sell every duplicate'; showToy(1) };
+  on.toyall = () => { if (toySure !== 'all') { askSure('all'); panel('toys'); return $('toyall')?.focus({ preventScroll: true }) } if (!isSure('all')) return; toySure = ''; for (let k = 0; k < TOYS.length; k++) if (toyN(k) > 1) sellToy(k, toyN(k) - 1, 1); save(); refreshHub(); as('coin').snd(1100, .08, 'sine', .06, 1600); panel('toys') };
   after0(() => showToy());
   return `<p style="margin-top:14px">You’ve found ${have} of the ${TOYS.length} toys, and you own ${all} in total.${extra ? ` Your duplicates are worth ${extra} coins.` : ''}</p>${extra ? `<div class="row" style="margin-top:8px"><button id="toyall" class="quiet">${toySure === 'all' ? `Press again to sell them all for ${extra} coins` : 'Sell every duplicate'}</button></div>` : ''}
   <div class="toypick">${[[1], [2], [3], [4], [5]].map(([r]) => `<button id="tr-${r}" aria-pressed="${toyShow === r}">${TOY_TIERS[r].n}<small>${toysOf[r].filter(toyN).length} of ${toysOf[r].length}</small></button>`).join('')}<button id="tr-0" aria-pressed="${toyShow === 0}">All that I own<small>${have}</small></button><button id="tr-6" aria-pressed="${toyShow === 6}">Duplicates<small>${TOYS.filter((_, k) => toyN(k) > 1).length}</small></button></div>
@@ -68,7 +70,7 @@ function toyList(on, go, have, all) {
 function showToy(tap) {
   const el = $('toyinfo'), i = toyAt; if (!el || i === null || !toyN(i)) return; const [n, , r] = TOYS[i], t = TOY_TIERS[r], c = toyN(i), s = toySet(i); for (const e of $('toygrid').children) e.classList.toggle('sel', e.id === 'toy-' + i);
   el.innerHTML = `<div class="toybig" style="--c:${t.c}">${toyPic(i, 1.7)}</div><h2>${n}</h2><p>${toyStars(r)} ${t.n}</p><p>${toyText(i)}</p><p class="rstat">You have ${c}.</p><div class="row"><button id="toysell">${c === 1 && toySure === 'one' ? 'Press again to sell your last one' : `Sell 1 for ${t.sell} coins`}</button>${c > 1 ? `<button id="toybut" class="quiet">Sell all but 1 for ${(c - 1) * t.sell} coins</button>` : ''}</div>${c === 1 && toySure === 'one' && setFull(s) ? `<p style="color:#ffb09c">You’ll lose the bonus from “${s[0]}” until you find another one.</p>` : ''}<h3>${s[0]}</h3><p>${setHas(s)} of ${s[2].length} toys. ${setFull(s) ? 'You have' : 'Finishing this set gives you'} ${buffText(s)}.</p>`;
-  const done = id => { toySure = ''; panel('toys'); ($(id) || $('toy-' + i) || $('tt-list')).focus({ preventScroll: true }) }; $('toysell').onclick = () => { if (toyN(i) === 1 && toySure !== 'one') { toySure = 'one'; showToy(); $('toysell').focus({ preventScroll: true }); return } sellToy(i, 1); done('toysell') }; if ($('toybut')) $('toybut').onclick = () => { sellToy(i, toyN(i) - 1); done('toysell') };
+  const done = id => { toySure = ''; panel('toys'); ($(id) || $('toy-' + i) || $('tt-list')).focus({ preventScroll: true }) }; $('toysell').onclick = () => { if (toyN(i) === 1 && toySure !== 'one') { askSure('one'); if ($('toyall')) $('toyall').textContent = 'Sell every duplicate'; showToy(); $('toysell').focus({ preventScroll: true }); return } if (toyN(i) === 1 && !isSure('one')) return; sellToy(i, 1); done('toysell') }; if ($('toybut')) $('toybut').onclick = () => { sellToy(i, toyN(i) - 1); done('toysell') };
   if (tap && innerWidth < 860) el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
 }
 function toySetsView() {

@@ -203,7 +203,7 @@ addEventListener('keydown', e => {
   if (grab) return grabKey(e); if (!/^(Control|Alt|Meta|Shift)/.test(e.code)) useVia('key');
   if (waiting() && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); return }
   if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'level' && /^[1-5]$/.test(e.key)) return choose(e.key - 1);
-  const id = actOf(e.code), esc = e.code === 'Escape'; if (e.repeat) { if (live()) { e.preventDefault(); if (id) keys[e.code] = true } else if (menuOpen() && /^Arrow/.test(e.code) && !/TEXTAREA|INPUT/.test(e.target.tagName)) { e.preventDefault(); step(e.code.slice(5).toLowerCase()) } return }
+  const id = actOf(e.code), esc = e.code === 'Escape'; if (e.repeat) { if (live()) { e.preventDefault(); if (id) keys[e.code] = true } else if (e.code === 'Enter' && e.target.tagName === 'BUTTON') e.preventDefault(); /* holding Enter down shouldn't press a button over and over */ else if (menuOpen() && /^Arrow/.test(e.code) && !/TEXTAREA|INPUT/.test(e.target.tagName)) { e.preventDefault(); step(e.code.slice(5).toLowerCase()) } return }
   if (menuOpen()) {
     if (/TEXTAREA|INPUT/.test(e.target.tagName) && !esc) { if (e.target.type === 'range' && /^Arrow(Up|Down)/.test(e.code)) { e.preventDefault(); step(e.code.slice(5).toLowerCase()) } return }
     if (/^Arrow/.test(e.code)) { e.preventDefault(); return step(e.code.slice(5).toLowerCase()) }
