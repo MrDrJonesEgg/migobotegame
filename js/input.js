@@ -71,7 +71,7 @@ function rumble(k) { if (via !== 'pad' || !SET.rumble) return; try { readPad()?.
 
 /* ---------- moving around menus with arrows or a stick ---------- */
 let lastAt = null;
-const FIRST = ['cont', 'go', 'toHub', 'got'], LAST = ['out', 'shutBag', 'back', 'bye'];
+const FIRST = ['cont', 'titleCont', 'go', 'toHub', 'got'], LAST = ['out', 'shutBag', 'back', 'bye'];
 /* after a screen is drawn: stay on the same button, or the closest one if it’s used up, or start somewhere useful */
 function settle2() {
   if (mode === 'level') { document.activeElement?.blur?.(); return } const all = stops(), el = lastAt && $(lastAt.id); if (!all.length) return;
