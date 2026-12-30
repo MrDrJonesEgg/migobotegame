@@ -104,15 +104,19 @@ function someRegular() {
 /* ---------- Tako225 looks for takos: foes, bosses, helpers and the ones that you're supposed to bonk ---------- */
 const TAKO_FOES = ['bag', 'bubble', 'gust', 'halo', 'hatter'], asIna = () => meNow() === 'ina';
 function takoSeen() {
-  if (boss?.kind === 'dregs' && !boss.dead) return 'boss'; if (sprouts.some(o => onScreen(o)) || p.pals.some(q => q.k === 'fish' || q.k === 'soldier')) return 'pal';
-  if (pots.some(o => o.mole === 1 && onScreen(o))) return 'mole'; return foes.some(f => !f.dead && TAKO_FOES.includes(f.kind) && onScreen(f)) ? 'foe' : null
+  if (boss?.kind === 'dregs' && !boss.dead) return 'boss';
+  if (pots.some(o => o.mole === 1 && onScreen(o))) return 'mole'; if (foes.some(f => !f.dead && TAKO_FOES.includes(f.kind) && onScreen(f))) return 'foe';
+  return sprouts.some(o => onScreen(o)) || p.pals.some(q => q.k === 'fish' || q.k === 'soldier') ? 'pal' : null
 }
-let takoT = 8, takoR = 0, ceoR = 0;
+/* takoT is the wait until he looks again and takoR the wait until he can shout about a tako being beaten. A tako that has been around for a while is old news:
+   each time in a run that he sees the same sort (a foe, a helper), he waits longer, up to 4 times as long. A new boss always gets a shout. */
+let takoT = 8, takoR = 0, ceoR = 0, takoSaw = {}, takoBoss = null;
+const takoRest = s => { const I = asIna(), n = takoSaw[s] = (takoSaw[s] || 0) + 1; takoT = I ? 20 + Math.random() * 16 : s === 'boss' ? 60 + Math.random() * 40 : (75 + Math.random() * 45) * Math.min(4, 1 + (n - 1) * (s === 'pal' ? 1 : .5)); takoR = Math.max(takoR, I ? 14 : 45) };
 function takoTalk() {
-  const s = takoSeen(), I = asIna(); if (s && !(I && Math.random() < .3)) tell1('Tako225', Math.random() < .5 ? deal('tako ' + s, TAKO_LINES[s]) : deal('tako', TAKO_LINES.any)); else if (I) tell1('Tako225', deal('tako ina', TAKO_LINES.ina)); else return void (takoT = 3); takoT = I ? 13 + Math.random() * 13 : 45 + Math.random() * 45
+  const s = takoSeen(), I = asIna(); if (s && !(I && Math.random() < (s === 'boss' ? .2 : .5))) tell1('Tako225', Math.random() < .5 ? deal('tako ' + s, TAKO_LINES[s]) : deal('tako', TAKO_LINES.any)); else if (I) tell1('Tako225', deal('tako ina', TAKO_LINES.ina)); else return void (takoT = 3); takoRest(s || 'ina')
 }
 const killTako = kill; kill = function (f, src) {
-  const was = f.dead; killTako(f, src); if (was || !f.dead || !SET.chat || sayQ.length || takoR > 0 || !inChat('Tako225')) return; const big = baseKind(f.kind) === 'dregs'; if (big || TAKO_FOES.includes(f.kind) && Math.random() < (asIna() ? .16 : .07)) { takoR = asIna() ? 22 : 60; tell1('Tako225', deal(big ? 'tako fell' : 'tako hit', big ? TAKO_LINES.fell : TAKO_LINES.hit)) }
+  const was = f.dead; killTako(f, src); if (was || !f.dead || !SET.chat || sayQ.length || !inChat('Tako225')) return; const big = baseKind(f.kind) === 'dregs'; if (takoR > 0 && !big) return; if (big || TAKO_FOES.includes(f.kind) && Math.random() < (asIna() ? .16 : .07)) { takoRest('hit'); takoR = asIna() ? 40 : 150; tell1('Tako225', deal(big ? 'tako fell' : 'tako hit', big ? TAKO_LINES.fell : TAKO_LINES.hit)) }
 };
 const say1 = chatSay; chatSay = function (q) {
   const text = say1(q); lastSaid = text || null; if (sayQ.length) return; const k = q[0], r = Math.random();
@@ -124,7 +128,8 @@ const tick1 = chatTick; chatTick = function (dt) {
   for (const k in gone) if ((gone[k] -= dt) <= 0) { delete gone[k]; if (BACK[k] && !sayQ.length) tell1(k, BACK[k]) }
   if (sayQ.length) { chatIdle = Math.max(chatIdle, 1.2); /* everybody else pipes down a bit while they talk */ const q = sayQ[0]; if ((q.wait -= dt) <= 0) { sayQ.shift(); if (q.f) q.f(); else if (inChat(q.who)) post1(q.who, q.t) } return } if (mode !== 'play' || intro) return;
   if (ceoHere() && (ceoT -= dt) <= 0) { const F = onFauna(), P = asFauna(); ceoT = (F ? 11 : 15) + Math.random() * (F ? 11 : 14); tell1('CEOofBandaids', F && P && Math.random() < .5 ? deal('ceo both', CEO_BOTH) : P && (!F || Math.random() < .5) ? deal('ceo play', CEO_PLAY) : deal('CEO', SOLO.CEOofBandaids)); return }
+  if (boss !== takoBoss) { takoBoss = boss; if (boss && baseKind(boss.kind) === 'dregs') takoT = Math.min(takoT, 3) }
   if ((takoT -= dt) <= 0 && inChat('Tako225')) { takoTalk(); if (sayQ.length) return }
   if ((regT -= dt) <= 0) { regT = (onFauna() ? 24 : 36) + Math.random() * 46; someRegular() }
 };
-const start1 = startRun; startRun = function (k) { sayQ = []; gone = {}; regT = 25 + Math.random() * 40; ceoT = 4; reactT = 0; takoT = 7 + Math.random() * 6; takoR = ceoR = 0; start1(k) };
+const start1 = startRun; startRun = function (k) { sayQ = []; gone = {}; regT = 25 + Math.random() * 40; ceoT = 4; reactT = 0; takoT = 7 + Math.random() * 6; takoR = ceoR = 0; takoSaw = {}; takoBoss = null; start1(k) };
