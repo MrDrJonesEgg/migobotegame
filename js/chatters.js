@@ -3,9 +3,10 @@
    More lines for all of them, and the ones about each stage, are in chatters-more.js.
    A line that starts with ! says something bad about Fauna, which CEOofBandaids will not put up with. */
 const REGULARS = {
-  Deadbeatchama: { c: '#b9c0cc', e: 'u_dead', w: 1.25 }, CEOofBandaids: { c: '#9be8a8', e: 'u_ceo', w: 0 }, Cryle: { c: '#ffd257', e: 'u_cryle', w: 1 }, Moshmallow: { c: '#ff9db8', e: 'u_mosh', w: 1 }, Jafafafy: { c: '#8fd6ee', e: 'u_jafa', w: 1 },
+  Deadbeatchama: { c: '#b9c0cc', e: 'u_dead', w: 1.25 }, CEOofBandaids: { c: '#9be8a8', e: 'u_ceo', w: 0 }, Cryle: { c: '#ffd257', e: 'u_cryle', w: 1 }, Moshmallow: { c: '#ff9db8', e: 'e_cheebscream', w: 1 }, Jafafafy: { c: '#8fd6ee', e: 'u_jafa', w: 1 },
   Ninovalt: { c: '#ff6b7d', e: 'u_nino', w: .9 }, GKAnon: { c: '#ff3b3b', e: 'u_gk', w: .035 }, Kusa: { c: '#7be08a', e: 'u_kusa', w: 1.1 }, Altearia: { c: '#cdbcf5', e: 'u_alt', w: 1.1 },
-  Pepper: { c: '#3ddc84', e: 'e_amepotato', w: 1.2 }, Tako225: { c: '#b79cf0', e: 'e_takocheer2', w: .3 }
+  Pepper: { c: '#ffb27a', e: 'e_nenecool', w: 1.1 }, Crackerjack: { c: '#3ddc84', e: 'e_amepotato', w: 1.1 }, Tako225: { c: '#b79cf0', e: 'e_takocheer2', w: .9 },
+  iTako: { c: '#8fe3d0', e: 'e_takothink', w: 1.1 }, McFin: { c: '#6fb8ff', e: 'e_bloopcheer2', w: 1.1 }, Egao: { c: '#ffe27a', e: 'e_mumeismiley', w: 1 }
 };
 const SOLO = {
   Deadbeatchama: [
@@ -89,17 +90,19 @@ const readTime = t => Math.min(3.4, .9 + t.length * .032);
 function tell1(name, lines) { const l = Array.isArray(lines) ? lines : [lines]; l.forEach((t, i) => sayQ.push({ who: name, t, wait: i ? readTime(t) : .4 })) }
 /* someone banned halfway through a conversation can't finish it */
 function skit(s) { const cast = {}; for (const [w, t, wait] of s.l) { const who = typeof w === 'number' ? cast[w] ??= (() => { let n; do n = someone(); while (Object.values(cast).includes(n)); return n })() : w; sayQ.push({ who, t, wait: wait ?? readTime(t) }) } }
-/* a shuffled deck for everybody, so nothing comes round again until all of it has been heard */
+/* a shuffled deck for everybody, so nothing comes round again until all of it has been toldAt */
 const decks = {}; function deal(k, list) { const D = decks[k] ??= []; if (!D.length) D.push(...shuffle(list.map((_, i) => i))); return list[D.pop()] ?? list[0] }
 /* CEOofBandaids is around when Fauna is: on her stage, and all the time when you're playing as her */
 const asFauna = () => meNow() === 'fauna', ceoHere = () => onFauna() || asFauna();
 /* f: only on Fauna's stage. n: only when CEOofBandaids isn't around. at: only on that boss's stage. as: only when you're playing as that person */
 const skitFits = q => (!q.f || onFauna()) && !(q.n && ceoHere()) && (!q.at || q.at === topicNow()) && (!q.as || q.as === meNow());
+/* a line about where you are or who you are isn't said again for 15 minutes of playing. There are only a few for each, and you can be the same person for an hour */
+const toldAt = new Map(), unheard = l => l.filter(q => !(chatAge - (toldAt.get(q) ?? -1e9) < 900)), once = l => { const q = pick(l); toldAt.set(q, chatAge); return q };
 function someRegular() {
   const F = onFauna(), t = topicNow(), me = meNow(), free = n => inChat(n); if (Math.random() < .013) { const r = deal('GKAnon', SOLO.GKAnon); r.forEach((t, i) => sayQ.push({ who: 'GKAnon', t, wait: i ? .32 + Math.random() * .3 : .3 })); return }
-  if (Math.random() < (F ? .55 : .36)) { const all = SKITS.filter(skitFits), here = all.filter(q => q.f || q.at || q.as), home = here.length && Math.random() < Math.min(.75, .2 + here.length * .15), s = deal((home ? 'home ' : 'away ') + (home ? t + me : ceoHere()), home ? here : all.filter(q => !(q.f || q.at || q.as))); if (s.l.every(q => typeof q[0] === 'number' || free(q[0]))) return skit(s) }
-  const names = Object.keys(REGULARS).filter(n => free(n) && n !== 'GKAnon' && REGULARS[n].w), n = weighted(names, k => REGULARS[k].w * (k === 'Ninovalt' && t === 'vane' ? 5 : k === 'Pepper' && ['botan', 'icebox', 'polka'].includes(t) ? 6 : 1)), about = AT[n]?.[t], you = AS[n]?.[me];
-  /* about half of the time, they have something to say about where you are or who you are */ if (about && Math.random() < .5) return tell1(n, deal(`at ${n} ${t}`, about)); if (you && Math.random() < .3) return tell1(n, deal(`as ${n} ${me}`, you)); tell1(n, deal(n, SOLO[n]))
+  if (Math.random() < (F ? .55 : .36)) { const all = SKITS.filter(skitFits), here = unheard(all.filter(q => q.f || q.at || q.as)), home = here.length && Math.random() < Math.min(.75, .2 + here.length * .15), s = home ? once(here) : deal('away ' + ceoHere(), all.filter(q => !(q.f || q.at || q.as))); if (s.l.every(q => typeof q[0] === 'number' || free(q[0]))) return skit(s) }
+  const names = Object.keys(REGULARS).filter(n => free(n) && n !== 'GKAnon' && REGULARS[n].w), n = weighted(names, k => REGULARS[k].w * (k === 'Ninovalt' && t === 'vane' ? 5 : k === 'Pepper' && ['botan', 'icebox', 'polka'].includes(t) ? 6 : 1)), about = unheard(AT[n]?.[t] || []), you = unheard(AS[n]?.[me] || []);
+  /* about half of the time, they have something to say about where you are or who you are */ if (about.length && Math.random() < .5) return tell1(n, once(about)); if (you.length && Math.random() < .3) return tell1(n, once(you)); tell1(n, deal(n, SOLO[n])); answerTo(n)
 }
 /* ---------- Tako225 looks for takos: foes, bosses, helpers and the ones that you're supposed to bonk ---------- */
 const TAKO_FOES = ['bag', 'bubble', 'gust', 'halo', 'hatter'], asIna = () => meNow() === 'ina';
@@ -111,9 +114,9 @@ function takoSeen() {
 /* takoT is the wait until he looks again and takoR the wait until he can shout about a tako being beaten. A tako that has been around for a while is old news:
    each time in a run that he sees the same sort (a foe, a helper), he waits longer, up to 4 times as long. A new boss always gets a shout. */
 let takoT = 8, takoR = 0, ceoR = 0, takoSaw = {}, takoBoss = null;
-const takoRest = s => { const I = asIna(), n = takoSaw[s] = (takoSaw[s] || 0) + 1; takoT = I ? 20 + Math.random() * 16 : s === 'boss' ? 60 + Math.random() * 40 : (75 + Math.random() * 45) * Math.min(4, 1 + (n - 1) * (s === 'pal' ? 1 : .5)); takoR = Math.max(takoR, I ? 14 : 45) };
+const takoRest = s => { const I = asIna(), n = takoSaw[s] = (takoSaw[s] || 0) + 1; takoT = I ? 32 + Math.random() * 24 : s === 'boss' ? 75 + Math.random() * 45 : (100 + Math.random() * 60) * Math.min(4, 1 + (n - 1) * (s === 'pal' ? 1 : .5)); takoR = Math.max(takoR, I ? 14 : 45) };
 function takoTalk() {
-  const s = takoSeen(), I = asIna(); if (s && !(I && Math.random() < (s === 'boss' ? .2 : .5))) tell1('Tako225', Math.random() < .5 ? deal('tako ' + s, TAKO_LINES[s]) : deal('tako', TAKO_LINES.any)); else if (I) tell1('Tako225', deal('tako ina', TAKO_LINES.ina)); else return void (takoT = 3); takoRest(s || 'ina')
+  const s = takoSeen(), I = asIna(); if (s && !(I && Math.random() < (s === 'boss' ? .2 : .5))) tell1('Tako225', Math.random() < .5 ? deal('tako ' + s, TAKO_LINES[s]) : deal('tako', TAKO_LINES.any)); else if (I) tell1('Tako225', Math.random() < .45 ? deal('Tako225', SOLO.Tako225) : deal('tako ina', TAKO_LINES.ina)); else return void (takoT = 3); takoRest(s || 'ina')
 }
 const killTako = kill; kill = function (f, src) {
   const was = f.dead; killTako(f, src); if (was || !f.dead || !SET.chat || sayQ.length || !inChat('Tako225')) return; const big = baseKind(f.kind) === 'dregs'; if (takoR > 0 && !big) return; if (big || TAKO_FOES.includes(f.kind) && Math.random() < (asIna() ? .16 : .07)) { takoRest('hit'); takoR = asIna() ? 40 : 150; tell1('Tako225', deal(big ? 'tako fell' : 'tako hit', big ? TAKO_LINES.fell : TAKO_LINES.hit)) }
@@ -121,7 +124,7 @@ const killTako = kill; kill = function (f, src) {
 const say1 = chatSay; chatSay = function (q) {
   const text = say1(q); lastSaid = text || null; if (sayQ.length) return; const k = q[0], r = Math.random();
   /* he can't keep quiet about anything that happens to her */ if (asFauna() && CEO_AT[k] && ceoR <= 0 && r < .4) { ceoR = 9; tell1('CEOofBandaids', deal('ceo ' + k, CEO_AT[k])); sayQ[0].wait = 1; return }
-  if (reactT > 0) return; if (lastSaid && lastSaid.length < 46 && r < .022 && inChat('Moshmallow')) { reactT = 70; tell1('Moshmallow', pick(MOSH_AT).replace('{q}', lastSaid)); sayQ[0].wait = 1.6 } else if (KUSA_AT[k] && r > .94 && inChat('Kusa')) { reactT = 70; tell1('Kusa', pick(KUSA_AT[k])); sayQ[0].wait = 1.5 } else if (DEAD_AT[k] && r > .9 && r < .94) { reactT = 70; tell1('Deadbeatchama', pick(DEAD_AT[k])); sayQ[0].wait = 1.5 } else if (PEPPER_AT[k] && r > .85 && r < .9 && inChat('Pepper')) { reactT = 70; tell1('Pepper', pick(PEPPER_AT[k])); sayQ[0].wait = 1.4 }
+  if (reactT > 0) return; if (lastSaid && lastSaid.length < 46 && r < .022 && inChat('Moshmallow')) { reactT = 70; tell1('Moshmallow', pick(MOSH_AT).replace('{q}', lastSaid)); sayQ[0].wait = 1.6 } else if (KUSA_AT[k] && r > .94 && inChat('Kusa')) { reactT = 70; tell1('Kusa', pick(KUSA_AT[k])); sayQ[0].wait = 1.5 } else if (DEAD_AT[k] && r > .9 && r < .94) { reactT = 70; tell1('Deadbeatchama', pick(DEAD_AT[k])); sayQ[0].wait = 1.5 } else if (r > .74 && r < .9) { /* everybody who's friendlier about it */ const l = Object.keys(REACTS).filter(n => REACTS[n][k] && inChat(n)); if (!l.length) return; const n = pick(l); reactT = 55; tell1(n, deal(`react ${n} ${k}`, REACTS[n][k])); sayQ[0].wait = 1.4 }
 };
 const tick1 = chatTick; chatTick = function (dt) {
   tick1(dt); if (!SET.chat || mode === 'hub' || mode === 'title') { sayQ = []; return } if (mode !== 'play' && mode !== 'dying') return; reactT -= dt; takoR -= dt; ceoR -= dt;
@@ -130,6 +133,6 @@ const tick1 = chatTick; chatTick = function (dt) {
   if (ceoHere() && (ceoT -= dt) <= 0) { const F = onFauna(), P = asFauna(); ceoT = (F ? 11 : 15) + Math.random() * (F ? 11 : 14); tell1('CEOofBandaids', F && P && Math.random() < .5 ? deal('ceo both', CEO_BOTH) : P && (!F || Math.random() < .5) ? deal('ceo play', CEO_PLAY) : deal('CEO', SOLO.CEOofBandaids)); return }
   if (boss !== takoBoss) { takoBoss = boss; if (boss && baseKind(boss.kind) === 'dregs') takoT = Math.min(takoT, 3) }
   if ((takoT -= dt) <= 0 && inChat('Tako225')) { takoTalk(); if (sayQ.length) return }
-  if ((regT -= dt) <= 0) { regT = (onFauna() ? 24 : 36) + Math.random() * 46; someRegular() }
+  if ((regT -= dt) <= 0) { regT = (onFauna() ? 22 : 30) + Math.random() * 40; someRegular() }
 };
 const start1 = startRun; startRun = function (k) { sayQ = []; gone = {}; regT = 25 + Math.random() * 40; ceoT = 4; reactT = 0; takoT = 7 + Math.random() * 6; takoR = ceoR = 0; takoSaw = {}; takoBoss = null; start1(k) };
