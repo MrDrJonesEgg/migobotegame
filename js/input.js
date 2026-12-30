@@ -169,10 +169,10 @@ for (const n of ['mousedown', 'mouseup', 'auxclick']) addEventListener(n, e => {
 /* ---------- a curio’s name and effect when you point at it ---------- */
 let overT = 0, overId = '', tapTip = 0;
 function curioTip(dt) {
-  const el = $('tip'); let id = '', at = null; if (mode === 'play' && (tapTip > 0 || (via === 'key' && !isTouch()))) for (const c of $('curios').children) { const r = c.getBoundingClientRect(); if (mouse.x >= r.left && mouse.x <= r.right && mouse.y >= r.top && mouse.y <= r.bottom) { id = c.dataset.c; at = r } }
+  const el = $('tip'); let id = ''; if (mode === 'play' && (tapTip > 0 || (via === 'key' && !isTouch()))) for (const c of $('curios').children) { const r = c.getBoundingClientRect(); if (mouse.x >= r.left && mouse.x <= r.right && mouse.y >= r.top && mouse.y <= r.bottom) id = c.dataset.c }
   if (tapTip > 0) tapTip -= dt; if (id !== overId) { overId = id; overT = 0 } else overT += dt; const show = id && (tapTip > 0 || overT > .12); el.hidden = !show; if (!show) return;
   if (el.dataset.k !== id) { const o = CUR_BY[id] || Object.values(STARTERS).find(s => s.id === id); el.dataset.k = id; el.innerHTML = `<b style="color:${o.r === undefined ? '#ffa2c0' : RARE[o.r][1]}">${o.n}</b><small>${id === p.loan ? 'Borrowed for this level' : o.r === undefined ? 'Starter item' : RARE[o.r][0] + ' curio'}</small><span>${tx(o.d)}</span>` }
-  el.style.left = clamp(at.left - 8, 10, innerWidth - 310) + 'px'; el.style.bottom = innerHeight - at.top + 10 + 'px';
+  /* always in the same place, right above the row of curios */ el.style.bottom = innerHeight - $('curios').getBoundingClientRect().top + 10 + 'px';
 }
 
 /* ---------- what beat you ---------- */

@@ -62,7 +62,7 @@ let mapUp = false, mapFade = 1;
 function mapHud() {
   const on = mode === 'play' && p.mode === 'main' && stage.done && gates.length > 0 && !!p.map && !p.side && stage.st < STG - 1; if (on !== mapUp) { mapUp = on; $('hud').classList.toggle('mapped', on) } if (!on) return;
   const n = farSight() ? STG : 3, tight = W < 760, w = tight ? W * .94 : Math.min(W - 510, n > 3 ? 940 : 560), h = tight ? Math.min(H * .24, 190) : Math.min(H * .34, 268), x = tight ? W * .03 : Math.max(306, W / 2 - w / 2), y = tight ? 160 : 20;
-  const X = (p.x - cam.x) * Z + W / 2, Y = (p.y - cam.y) * Z + H / 2, under = X > x - 40 && X < x + w + 40 && Y < y + h + 50 && Y > y - 20; mapFade += ((under ? .3 : 1) - mapFade) * .12; g.save(); g.globalAlpha = .84 * mapFade; box('#0b1c26', x - 10, y - 8, w + 20, h + 16, 16); g.translate(x, y); mapArt(w, h, 0, mapFade); g.restore();
+  const X = (p.x - cam.x) * Z + W / 2, Y = (p.y - cam.y) * Z + H / 2, under = X > x - 40 && X < x + w + 40 && Y < y + h + 50 && Y > y - 20; mapFade += ((under ? .3 : 1) - mapFade) * .12; /* on small screens there isn't always room for both, so the map waits until you've read the description */ if (!$('peek').hidden) { const q = $('peek').getBoundingClientRect(); if (q.left < x + w + 10 && q.right > x - 10 && q.top < y + h + 8 && q.bottom > y - 8) return } g.save(); g.globalAlpha = .84 * mapFade; box('#0b1c26', x - 10, y - 8, w + 20, h + 16, 16); g.translate(x, y); mapArt(w, h, 0, mapFade); g.restore();
 }
 
 /* ---------- building a stage ---------- */
@@ -90,6 +90,16 @@ function loadStage(idx) {
   cp = { idx, p: JSON.parse(JSON.stringify(p, (k, v) => k === 'focus' || k === 'bees' || k === 'pals' ? undefined : v)) }; META.deep = Math.max(META.deep, idx + 1); META.far = Math.max(META.far || 0, farOf(loopN(), idx)); save();
   cam.x = p.x; cam.y = p.y; toasts = toasts.filter(t => t[1] > 4); if (idx) toastT = Math.min(toastT, .1); say(D ? `You’ve found ${D.n[0].toLowerCase() + D.n.slice(1)}. This is going to be a hard fight, so good luck!` : type === 'boss' ? `There’s a boss waiting for you in ${A.name.replace(/^The /, 'the ')}.` : `${st === 0 ? A.name + '. ' : ''}${ROOM[type].n}: ${GOALS[type]}.${p.twist ? ` ${TWISTS[p.twist].n}: ${TWISTS[p.twist].d}` : ''}`, p.twist ? 4.6 : 3.4);
   if (type === 'boss') summonBoss(p.side || A.boss); mode = 'play'; if (Q.calm) { stage.done = true; gates = nextGates() }
+}
+
+/* alarm clocks: an arrow next to you always points at the one that goes off first, and that clock has a marker over it */
+const firstAlarm = () => stage.R.all?.filter(q => !q.off).sort((a, b) => a.t - b.t)[0];
+function alarmArrow() {
+  const q = firstAlarm(); if (!q) return; const px = (p.x - cam.x) * Z + W / 2, py = (p.y - cam.y) * Z + H / 2, x = (q.x - cam.x) * Z + W / 2, y = (q.y - cam.y) * Z + H / 2, soon = q.t < 4, c = soon ? '#ff5a6e' : '#ffdc7e', b = calm ? 0 : Math.sin(T * (soon ? 14 : 6)) * 4;
+  const head = 'M-14 -15 L18 0 L-14 15 L-7 0Z', art = s => { g.scale(s, s); g.lineJoin = 'round'; stroke('#12182f', 7, head); poly(c, head) };
+  g.save(); g.translate(x, y - 74 * Z + b); g.rotate(Math.PI / 2); art(.85); g.restore();
+  if (Math.hypot(x - px, y - py) < 130 * Z) return; const a = Math.atan2(y - py, x - px), R = 82 * Z + b; g.save(); g.translate(px + Math.cos(a) * R, py + Math.sin(a) * R); g.rotate(a); art(1.1); g.restore();
+  if (x < 20 || x > W - 20 || y < 20 || y > H - 20) label(Math.ceil(q.t) + 's', px + Math.cos(a) * (R + 44), py + Math.sin(a) * (R + 44) + 6, soon ? '#ff8f9f' : '#fff6e4')
 }
 
 /* ---------- what happens in each kind of room ---------- */
