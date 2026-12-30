@@ -7,11 +7,11 @@ const newRoom = (id, n, o, goal, rules) => { ROOM[id] = { n, w: 1.4, pay: 4, ...
 const TWISTY = new Set(['split', 'fuse', 'guards', 'race', 'trio', 'pass']); /* the ones that can have a twist */
 const killRoom = kill; kill = function (f, src) { const was = f.dead; killRoom(f, src); if (!was && f.dead && !stage.done && p.mode === 'main' && !p.side) RULES[stage.type]?.fell?.(stage.R, f) };
 /* how many more foes than usual, for later levels, bigger shows, nightmares and the crowd twist */
-const moreFoes = () => Math.min(2, LATE()) + groupN() + (stage.nite ? 1 : 0) + (p.twist === 'crowd' ? 2 : 0), alive = () => foes.some(f => !f.dead);
+const moreFoes = (own = 5) => Math.min(14, Math.round(own * (crowdK() - 1))) + (stage.nite ? 1 : 0) + (p.twist === 'crowd' ? 2 : 0), alive = () => foes.some(f => !f.dead);
 const kindsBig = () => A.kinds.filter(k => BIG(k) && k !== 'mochi'), bigKind = () => pick(kindsBig().length ? kindsBig() : A.kinds);
 /* spots that are far away from each other and from you */
 function farSpots(n, gap = 300, from = 330) { const l = []; for (let i = 0; i < n; i++) { let q; for (let k = 0; k < 40; k++) { q = openSpot(60, from); if (l.every(o => Math.hypot(o.x - q.x, o.y - q.y) > gap)) break } l.push(q) } return l }
-const packOf = (q, n, camp, kinds = A.kinds) => Array.from({ length: n }, (_, j) => { const a = j / n * TAU, f = foe(pick(kinds), q.x + Math.cos(a) * 72, q.y + Math.sin(a) * 56, camp); foes.push(f); return f });
+const packOf = (q, n, camp, kinds = A.kinds) => Array.from({ length: n }, (_, j) => { const [gx, gy] = inGroup(j, n), f = foe(pick(kinds), clamp(q.x + gx, 60, mapW - 50), clamp(q.y + gy, 80, mapH - 50), camp); if (j > 6) f.called = true; foes.push(f); return f });
 /* the parts of a foe's turn that every foe has, for the ones in here that move in their own way. It says no if the foe can't move */
 function plainTurn(f, dt) {
   acting = f; f.hit = Math.max(0, f.hit - dt); f.leafCd -= dt; f.tof -= dt; f.ph += dt; f.slow = Math.max(0, f.slow - dt);
@@ -23,8 +23,8 @@ const roomStar = (x, y, r, c) => { g.globalAlpha = .75; g.strokeStyle = c; g.lin
 
 /* ---------- splitting foes: big ones break into two middle ones, and those break into two small ones ---------- */
 newRoom('split', 'Splitting foes', { big: 1, w: 1.5 }, 'Beat the giants. Each one splits in two when it goes down, and so do the halves', {
-  init(R) { const l = farSpots(3 + (LATE() > 1 || stage.nite ? 1 : 0), 340); l.forEach((q, i) => this.add(bigKind(), q.x, q.y, 2, 'g' + i)); if (p.twist === 'crowd') packOf(l[0], 4, 'g0') },
-  add(k, x, y, n, camp, was) { const f = foe(k, clamp(x, 60, mapW - 60), clamp(y, 80, mapH - 60), camp); f.size = n; f.r *= [.92, 1.35, 1.95][n]; f.hp = f.max = f.max * [.55, 1.25, 2.7][n] * (1 + groupN() * .1); f.xp *= [.5, .8, 1.6][n]; if (was) { f.st = 'chase'; f.t = rnd(.5, 1); f.called = true } foes.push(f); return f },
+  init(R) { const l = farSpots(Math.min(7, Math.round(2.4 + crowdK() * .6) + (stage.nite ? 1 : 0)), 300); l.forEach((q, i) => this.add(bigKind(), q.x, q.y, 2, 'g' + i)); if (p.twist === 'crowd') packOf(l[0], 4, 'g0') },
+  add(k, x, y, n, camp, was) { const f = foe(k, clamp(x, 60, mapW - 60), clamp(y, 80, mapH - 60), camp); f.size = n; f.r *= [.92, 1.35, 1.95][n]; f.hp = f.max = f.max * [.55, 1.25, 2.7][n]; f.xp *= [.5, .8, 1.6][n]; if (was) { f.st = 'chase'; f.t = rnd(.5, 1); f.called = true } foes.push(f); return f },
   fell(R, f) { if (!f.size) return; ring(f.x, f.y, f.r + 34, '#ffdc7e'); for (const s of [-1, 1]) { const q = this.add(f.kind, f.x + s * 26, f.y + rnd(-14, 14), f.size - 1, f.camp, 1); q.kx = s * 330; q.ky = rnd(-120, 120); q.stun = .35 } as('eblink').snd(420, .16, 'triangle', .06, 220) },
   tick() { if (!alive()) finishStage() }, goal: () => { const n = foes.reduce((a, f) => a + (f.size ? [1, 3, 7][f.size] : 1), 0); return `${n} left to beat, counting the halves` }
 });
@@ -61,7 +61,7 @@ newRoom('pass', 'Pass the crown', { mid: 1, w: 1.5 }, 'Beat whoever is wearing t
 
 /* ---------- bodyguards, the other way around: nobody in a group can be hurt until its leader is beaten ---------- */
 newRoom('guards', 'Follow the leader', { big: 1, w: 1.5 }, 'Beat the leader of each group first. The others are protected until then', {
-  init(R) { R.g = farSpots(3 + (LATE() > 2 ? 1 : 0), 340).map((q, i) => { const c = foe(bigKind(), q.x, q.y, 'q' + i, true); c.hp = c.max *= .65; foes.push(c); const l = packOf(q, 4 + (moreFoes() >> 1), 'q' + i); for (const f of l) { f.safe = 1; f.grd = c } return { c, l } }) },
+  init(R) { R.g = farSpots(3 + (crowdK() > 2.6 ? 1 : 0) + (crowdK() > 5 ? 1 : 0), 320).map((q, i) => { const c = foe(bigKind(), q.x, q.y, 'q' + i, true); c.hp = c.max *= .65; foes.push(c); const l = packOf(q, 4 + (moreFoes() >> 1), 'q' + i); for (const f of l) { f.safe = 1; f.grd = c } return { c, l } }) },
   tick(R) { for (const q of R.g) if (q.c.dead && !q.off) { q.off = 1; for (const f of q.l) if (!f.dead) { f.safe = 0; f.grd = null; f.stun = 2; f.tof = 3.5; f.st = 'chase'; puff(f.x, f.y, '#ffdc7e', 8) } num(q.c.x, q.c.y - 40, 'They’re lost without their leader!', '#ffdc7e', 1); as('unlock').tune(659, 784, 988) } if (!alive()) finishStage() },
   floor(R) { for (const q of R.g) if (!q.off) { roomStar(q.c.x, q.c.y + q.c.r * .7, q.c.r + 20, '#ffdc7e'); for (const f of q.l) if (!f.dead) { g.globalAlpha = .5; line('#ffdc7e', 3, q.c.x, q.c.y + 8, f.x, f.y + 8); g.globalAlpha = 1 } } },
   draw: R => R.g.filter(q => !q.off).flatMap(q => q.l.filter(f => !f.dead).map(f => [f.y + 1, () => { g.globalAlpha = .28; ell(f.x, f.y, f.r + 9, f.r + 9, '#ffdc7e'); g.globalAlpha = .9; g.strokeStyle = '#ffdc7e'; g.lineWidth = 2.5; g.beginPath(); g.arc(f.x, f.y, f.r + 9, 0, TAU); g.stroke(); g.globalAlpha = 1 }])),
@@ -90,7 +90,7 @@ newRoom('stampede', 'Stampede', { size: [1240, 860], fit: 1, bare: 1, pay: 10, w
 /* ---------- against the clock: three waves, and a bonus for each one that you beat in time ---------- */
 newRoom('race', 'Against the clock', { mid: 1, w: 1.5 }, 'Beat each wave before the timer runs out for a bonus. The next wave comes either way', {
   init(R) { Object.assign(R, { n: 0, all: 3, t: 0, gap: .8, win: 0 }) },
-  wave(R) { R.n++; R.t = R.m = 13; R.on = 1; const n = 5 + R.n + moreFoes(), a0 = rnd(0, TAU); for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU, q = { x: clamp(p.x + Math.cos(a) * 430, 50, mapW - 50), y: clamp(p.y + Math.sin(a) * 340, 70, mapH - 50) }, f = callFoe(i || R.n < 3 ? pick(A.kinds) : bigKind(), dist(q, p) < 200 ? edge() : q); f.t = rnd(.7, 1.4) } num(p.x, p.y - 50, `Wave ${R.n}`, '#ffdc7e', 1); as('eblink').snd(400, .2, 'square', .05, 700) },
+  wave(R) { R.n++; R.t = R.m = 13 + moreFoes() * .4; R.on = 1; const n = 5 + R.n + moreFoes(), a0 = rnd(0, TAU); for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU, q = { x: clamp(p.x + Math.cos(a) * 430, 50, mapW - 50), y: clamp(p.y + Math.sin(a) * 340, 70, mapH - 50) }, f = callFoe(i || R.n < 3 ? pick(A.kinds) : bigKind(), dist(q, p) < 200 ? edge() : q); f.t = rnd(.7, 1.4) } num(p.x, p.y - 50, `Wave ${R.n}`, '#ffdc7e', 1); as('eblink').snd(400, .2, 'square', .05, 700) },
   tick(R, dt) {
     if (R.gap > 0) { if ((R.gap -= dt) <= 0) this.wave(R); return } R.t -= dt; if (R.on && !alive()) { R.on = 0; if (R.t > 0) { R.win++; spill(p.x, p.y, 6); num(p.x, p.y - 34, 'In time!', '#a9e6cd', 1); as('yes').tune(784, 988, 1175); heal(S.hp * .03) } if (R.n >= R.all) { say(`You beat ${R.win} of the ${R.all} waves in time.`, 1.8); return finishStage() } R.gap = .7; return }
     if (R.on && R.t <= 0 && R.n < R.all) { num(p.x, p.y - 34, 'Out of time', '#ff9d84', 1); this.wave(R) }
@@ -101,7 +101,7 @@ newRoom('race', 'Against the clock', { mid: 1, w: 1.5 }, 'Beat each wave before 
 
 /* ---------- shrinking stage: beating foes pushes the edge back ---------- */
 newRoom('shrink', 'Shrinking stage', { size: [1160, 900], fit: 1, bare: 1, w: 1.4, pay: 6, oops: 'You were standing outside of the light.' }, 'Stay in the light. It keeps getting smaller, and every foe you beat makes it bigger', {
-  init(R) { Object.assign(R, { x: mapW / 2, y: mapH / 2 + 10, r: 420, got: 0, need: 20 + moreFoes() * 2 }); p.x = R.x - 60; p.y = R.y; stage.spawn = .6 },
+  init(R) { Object.assign(R, { x: mapW / 2, y: mapH / 2 + 10, r: 420, got: 0, need: Math.min(70, Math.round(20 * crowdK() ** .8)) }); p.x = R.x - 60; p.y = R.y; stage.spawn = .6 },
   tick(R, dt) { const h = hardness(); R.r = Math.max(150, R.r - (24 + h * 1.6) * dt * (R.r > 260 ? 1 : .55)); R.pop = Math.max(0, (R.pop || 0) - dt); if (Math.hypot((p.x - R.x), (p.y - R.y) / .86) > R.r) { R.out = (R.out || 0) + dt; if (R.out > .3) { R.out = 0; burn(.55, Math.atan2(R.y - p.y, R.x - p.x)) } } else R.out = 0; if (mode !== 'play') return; crew(dt, 1.35, 3, 9) },
   fell(R) { R.got++; R.r = Math.min(430, R.r + 27); R.pop = .25; if (R.got >= R.need) finishStage() },
   floor(R) { g.save(); const q = new Path2D(); q.rect(-4, -4, mapW + 8, mapH + 8); q.ellipse(R.x, R.y, R.r, R.r * .86, 0, 0, TAU); g.globalAlpha = .62; g.fillStyle = '#14060f'; g.fill(q, 'evenodd'); g.globalAlpha = .22; g.fillStyle = DANGER; g.fill(q, 'evenodd'); g.restore(); g.globalAlpha = .14; ell(R.x, R.y, R.r, R.r * .86, '#fff6c8'); g.globalAlpha = 1; g.strokeStyle = R.pop > 0 ? '#a9e6cd' : R.out > 0 ? '#fff' : '#ff8f9f'; g.lineWidth = R.pop > 0 ? 10 : 6; g.beginPath(); g.ellipse(R.x, R.y, R.r, R.r * .86, 0, 0, TAU); g.stroke() },
@@ -110,7 +110,7 @@ newRoom('shrink', 'Shrinking stage', { size: [1160, 900], fit: 1, bare: 1, w: 1.
 
 /* ---------- rival group: three crowned foes that take turns, and get angrier as their friends go down ---------- */
 newRoom('trio', 'Rival group', { w: 1.4 }, 'Beat all three members of the group. The others get angrier each time one of them goes down', {
-  init(R) { const l = shuffle([...kindsBig()]); while (l.length < 3) l.push(bigKind()); R.l = l.slice(0, 3).map((k, i) => { const f = foe(k, mapW * .66 + (i === 1 ? 90 : 0), mapH * (.28 + i * .22), 'trio', true); f.hp = f.max = f.max * .85 * (1 + moreFoes() * .06); f.xp *= 1.25; f.st = 'chase'; f.t = 1.2 + i * .4; f.i = i; offRocks(f, f.r + 4); foes.push(f); return f }); R.t = 2.8; R.k = 0; R.mad = 0 },
+  init(R) { const l = shuffle([...kindsBig()]); while (l.length < 3) l.push(bigKind()); R.l = l.slice(0, 3).map((k, i) => { const f = foe(k, mapW * .66 + (i === 1 ? 90 : 0), mapH * (.28 + i * .22), 'trio', true); f.hp = f.max = f.max * .85 * (1 + Math.min(6, moreFoes()) * .06); f.xp *= 1.25; f.st = 'chase'; f.t = 1.2 + i * .4; f.i = i; offRocks(f, f.r + 4); foes.push(f); return f }); R.t = 2.8; R.k = 0; R.mad = 0 },
   fell(R, f) { if (f.camp !== 'trio') return; R.mad++; for (const q of R.l) if (!q.dead) { q.spd *= 1.14; q.hp = Math.min(q.max, q.hp + q.max * .15); ring(q.x, q.y, 80, '#ff5c86'); num(q.x, q.y - 40, 'Angry!', '#ff9d84', 1) } R.t = Math.max(R.t, 1.2) },
   tick(R, dt) {
     const l = R.l.filter(f => !f.dead); if (!l.length) return finishStage(); if ((R.t -= dt) > 0) { R.lead = R.t < .7 ? l[R.k % l.length] : null; return } const f = l[R.k++ % l.length], h = hardness(); R.t = Math.max(1.3, 3 - R.mad * .55 - h * .09); if (f.stun > 0 || f.ice > 0) return; const a = Math.atan2(p.y - f.y, p.x - f.x);
@@ -123,7 +123,7 @@ newRoom('trio', 'Rival group', { w: 1.4 }, 'Beat all three members of the group.
 /* ---------- bowling: heavy balls that you knock into groups of foes ---------- */
 const bowlArt = o => { shadow(o.x, o.y + 22, 28); at(o.x, o.y, () => { ell(0, 0, 29, 29, '#12182f'); ell(0, 0, 26, 26, o.c); g.rotate(o.turn || 0); for (const [x, y] of [[-6, -8], [6, -8], [0, 3]]) ell(x, y, 4.4, 4.4, '#12182f'); g.rotate(-(o.turn || 0)); ell(-10, -13, 6, 4, '#ffffff88') }); g.globalAlpha = .7; g.strokeStyle = '#ffdc7e'; g.lineWidth = 3; g.beginPath(); g.ellipse(o.x, o.y + 18, 34, 15, 0, 0, TAU); g.stroke(); g.globalAlpha = 1 };
 newRoom('bowl', 'Bowling', { size: [1320, 860], bare: 1, w: 1.4, pay: 5 }, 'Beat all of the foes. Knocking a bowling ball into them does a lot of damage', {
-  init(R) { R.b = ['#5a4fd0', '#d0457a', '#2f9e8a', '#d98a2f'].map((c, i) => prop({ x: 230 + i % 2 * 120, y: mapH * (.2 + i * .2), r: 28, ball: 1, drag: .42, c, set: new Set(), on: o => { o.set = new Set(); o.hot = 0; kick(o, 800) }, look: bowlArt })); const n = moreFoes(); [[.52, .28], [.52, .72], [.8, .5]].forEach(([x, y], k) => { let c = 0; for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) { if (r === 3 && c >= 6 + n) continue; c++; const f = foe(pick(A.kinds), mapW * x + r * 52, mapH * y + (i - r / 2) * 54, 'b' + k); f.hp = f.max *= 1.25; foes.push(f) } }) },
+  init(R) { R.b = ['#5a4fd0', '#d0457a', '#2f9e8a', '#d98a2f'].map((c, i) => prop({ x: 230 + i % 2 * 120, y: mapH * (.2 + i * .2), r: 28, ball: 1, drag: .42, c, set: new Set(), on: o => { o.set = new Set(); o.hot = 0; kick(o, 800) }, look: bowlArt })); const n = moreFoes(); [[.52, .28], [.52, .72], [.8, .5]].forEach(([x, y], k) => { let c = 0; for (let r = 0; r < 5; r++) for (let i = 0; i <= r; i++) { if (c >= 6 + n) continue; c++; const f = foe(pick(A.kinds), mapW * x + r * 52, mapH * y + (i - r / 2) * 54, 'b' + k); f.hp = f.max *= 1.25; foes.push(f) } }) },
   tick(R) { for (const o of R.b) { const v = Math.hypot(o.vx || 0, o.vy || 0); if (v < 150) continue; for (const f of around(o.x, o.y, o.r + 4)) if (!o.set.has(f)) { o.set.add(f); hurt(f, 4, { src: 'pop', flat: f.max * (f.elite ? .6 : 1.25), kb: 420, ang: Math.atan2(o.vy, o.vx) }); o.vx *= .93; o.vy *= .93; as('clank').snd(300, .1, 'square', .06, 900); bump(3); if (o.set.size === 4) { num(o.x, o.y - 40, 'Strike!', '#ffdc7e', 1); spill(o.x, o.y, 5); cheerFor(.6); as('chest').tune(659, 880, 1109) } } } if (!alive()) finishStage() },
   goal: () => `${foes.length} foe${foes.length === 1 ? '' : 's'} left`
 });

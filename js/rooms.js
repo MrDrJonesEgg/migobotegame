@@ -80,11 +80,11 @@ function loadStage(idx) {
   [mapW, mapH] = type === 'boss' ? [1300, 950] : Q.size ? Q.size : Q.big ? [1550 + Math.min(5, deepness) * 36, 1060 + Math.min(5, deepness) * 18] : Q.mid ? [1300, 960] : Q.calm ? [1000, 780] : [1180, 900]; if (type !== 'boss' && !Q.size && !Q.calm && SETS[lv]?.size) { mapW = Math.round(mapW * SETS[lv].size[0]); mapH = Math.round(mapH * SETS[lv].size[1]) } wipe(); boss = null; if (type === 'boss') p.twist = null;
   stage = { t0: p.time, type, lv: deepness, level: lv, st, done: false, t: type === 'survive' ? 38 : 0, spawn: 2, side: p.side, nite, R: {} };
   const y0 = type === 'boss' ? .5 : [.2, .35, .5, .65, .8][p.map.lane]; recalc(); Object.assign(p, transient(), { x: 130, y: mapH * y0 }); paintGround(); const K0 = A.kinds, spots = [];
-  if (type === 'clear') for (let k = 0, m = 4 + (deepness > 4); k < m; k++) spots.push({ x: mapW * (.32 + k * (m > 4 ? .145 : .18)), y: mapH * (.5 + (k % 2 ? 1 : -1) * rnd(.12, .28)), n: 4 + (k + deepness > 3 ? 1 : 0) + LATE() + Math.min(3, loopN()) });
-  if (type === 'taps' || type === 'hunt' || type === 'eggs') for (let k = 0; k < 3; k++) spots.push({ x: mapW * (.36 + k * .24), y: mapH * (.5 + (k % 2 ? 1 : -1) * rnd(.14, .27)), n: (type === 'hunt' ? 4 : 3) + LATE(), key: type });
-  if (p.twist === 'crowd') for (const c of spots) c.n += 2; if (nite) for (const c of spots) c.n += 1; const plus = groupN(); for (const c of spots) c.n += plus;
+  /* own is how many foes a group has at its normal value. The rest are there because of the level or the difficulty, and they're worth as much as any other reinforcement */
+  const grow = crowdK() * (nite ? 1.2 : 1) * (p.twist === 'crowd' ? 1.4 : 1), groups = (l0, own, max, key) => { const all = Math.min(max, Math.round(l0 * 4 * (key && key !== 'hunt' ? .75 : 1) * grow)), m = Math.max(l0 + (!key && deepness > 4 ? 1 : 0), Math.min(key ? 5 : 8, Math.ceil(all / 11))), x0 = key ? .36 : .32, w = key ? .48 : m > 4 ? .58 : .54; for (let k = 0; k < m; k++) spots.push({ x: mapW * (x0 + k * w / (m - 1)), y: mapH * (.5 + (k % 2 ? 1 : -1) * rnd(.13, .28)), n: Math.max(2, (all / m | 0) + (k < all % m ? 1 : 0)), own: k < l0 + 1 ? own : 1, key }) };
+  if (type === 'clear') groups(4, 4 + LATE(), 150); if (type === 'taps' || type === 'hunt' || type === 'eggs') groups(3, (type === 'hunt' ? 4 : 3) + LATE(), 90, type);
   hedge(Q.bare ? 0 : type === 'boss' ? 7 : Q.big ? 20 : Q.mid ? 10 : Q.calm ? 5 : ['dance', 'whack', 'guard'].includes(type) ? 0 : 5, (x, y) => (x < mapW - 260 || type === 'boss') && !spots.some(c => Math.hypot(c.x - x, c.y - y) < 125) && !(['boss', 'dodge', 'duel', 'shop', 'rest'].includes(type) && Math.abs(x - mapW / 2) < mapW * .33 && Math.abs(y - mapH / 2) < mapH * .3));
-  spots.forEach((c, k) => { if (c.key === 'taps') { const f = foe('tap', c.x, c.y, k); f.t = 3 + k; foes.push(f) } for (let j = 0; j < c.n; j++) { const a = j / c.n * TAU, big = (c.key === 'hunt' && j === 0) || (type === 'clear' && st > 0 && (k === 3 || (k === 1 && LATE() > 1) || (k === 2 && nite) || k < loopN()) && j === 0); const f = foe(pick(big ? K0.filter(BIG) : K0), c.x + Math.cos(a) * 72, c.y + Math.sin(a) * 56, k, big); /* the extra ones at bigger shows are worth as much as any other reinforcement */ if (j >= c.n - plus && !big) f.called = true; foes.push(f) } });
+  spots.forEach((c, k) => { if (c.key === 'taps') { const f = foe('tap', c.x, c.y, k); f.t = 3 + k; foes.push(f) } for (let j = 0; j < c.n; j++) { const [gx, gy] = inGroup(j, c.n), big = (c.key === 'hunt' && j === 0) || (type === 'clear' && st > 0 && (k === 3 || (k === 1 && LATE() > 1) || (k === 2 && nite) || k > 4 || k < loopN()) && j === 0); const f = foe(pick(big ? K0.filter(BIG) : K0), clamp(c.x + gx, 60, mapW - 50), clamp(c.y + gy, 80, mapH - 50), k, big); if (j >= c.own && !big) f.called = true; foes.push(f) } });
   const hiveKey = idx + loopN() * 1000, card = nextCard(lv, nite), want = card !== undefined && Math.random() < CARD_RATE + pan('binder') * .08;
   if (type !== 'boss' && !Q.calm) {
     if (Q.big || Q.mid) { if (Math.random() < .46) chest = { ...openSpot(40, 420), open: false }; if (idx > 0 && Math.random() < .46) poi = { k: pick(['fountain', 'statue']), ...openSpot(60, 300) } }
@@ -109,7 +109,9 @@ function alarmArrow() {
 }
 
 /* ---------- what happens in each kind of room ---------- */
-const roomDmg = () => 11 * scaleDmg(), crew = (dt, every, n, cap) => { stage.spawn -= dt; if (stage.spawn <= 0 && foes.length < (cap + stage.lv) * roomK()) { stage.spawn = every / comeK(); for (let i = 0; i < n + (p.twist === 'crowd' ? 1 : 0) + (stage.nite ? 1 : 0); i++) callFoe(pick(A.kinds), edge()) } };
+const roomDmg = () => 11 * scaleDmg(), /* new foes that keep coming while you do something else. When they would come faster than twice a second, more of them come together instead */
+  crewMax = cap => Math.min(70, Math.max(cap + stage.lv, cap * stageK()) * roomK()),
+  crew = (dt, every, n, cap) => { stage.spawn -= dt; if (stage.spawn <= 0 && foes.length < crewMax(cap)) { const w = every / comeK() / stageK(); stage.spawn = Math.max(.5, w); n = Math.round(n * Math.max(1, .5 / w)); for (let i = 0; i < n + (p.twist === 'crowd' ? 1 : 0) + (stage.nite ? 1 : 0); i++) callFoe(pick(A.kinds), edge()) } };
 const inBox = (m = 130) => ({ x: rnd(m, mapW - m), y: rnd(m, mapH - m) }), meterArt = (x, y, R, u, c) => { g.lineCap = 'round'; g.strokeStyle = '#0b222acc'; g.lineWidth = 9; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.strokeStyle = c; g.lineWidth = 5; g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(u, 0, 1)); g.stroke() };
 const RULES = {
   spot: {
@@ -136,7 +138,7 @@ const RULES = {
   },
   duel: {
     init(R) { const f = foe(pick(A.kinds.filter(BIG)), mapW * .68, mapH / 2, 'star', true); f.r *= 1.45; f.hp = f.max = f.max * 2.4; f.dmg *= 1.15; f.xp *= 2; f.st = 'chase'; f.t = 1.4; f.star = 1; foes.push(f); R.f = f; R.n = 0; R.t = 2.6 },
-    tick(R, dt) { const f = R.f; if (!f.dead && (R.t -= dt) <= 0) { R.t = (2.9 - Math.min(1, stage.lv * .16)) / (1 + showN() * .05); R.n++; const n = 9 + stage.lv; if (R.n % 3 === 0) for (let i = 0; i < 2 + (stage.lv > 2); i++) callFoe(pick(A.kinds), { x: clamp(f.x + rnd(-120, 120), 50, mapW - 50), y: clamp(f.y + rnd(-120, 120), 70, mapH - 50) }); else for (let i = 0; i < n; i++) shoot(f, i / n * TAU + R.n * .2, 175, 9, f.dmg * .6); as('eshot').snd(240, .15, 'square', .045) } if (f.dead) finishStage() },
+    tick(R, dt) { const f = R.f; if (!f.dead && (R.t -= dt) <= 0) { R.t = (2.9 - Math.min(1, stage.lv * .16)) / (1 + showN() * .05); R.n++; const n = 9 + stage.lv; if (R.n % 3 === 0) for (let i = 0, m = foes.length > 45 ? 0 : Math.max(2 + (stage.lv > 2), Math.round(1.4 * crowdK())); i < m; i++) callFoe(pick(A.kinds), { x: clamp(f.x + rnd(-120, 120), 50, mapW - 50), y: clamp(f.y + rnd(-120, 120), 70, mapH - 50) }); else for (let i = 0; i < n; i++) shoot(f, i / n * TAU + R.n * .2, 175, 9, f.dmg * .6); as('eshot').snd(240, .15, 'square', .045) } if (f.dead) finishStage() },
     goal: R => FOES[R.f.kind].n + ' is the guest star', points: R => [R.f]
   },
   dodge: {

@@ -2,7 +2,7 @@
    ROOM entries here have `lv` (the level they turn up in), `size` and `bare` (no bushes, pots or puddles). makeMap() puts two or three of them on each map, never more than one in a column, so they can always be avoided. */
 
 /* ---------- parts ---------- */
-const THEMED = {}, hardness = () => Math.min(9, stage.lv + (stage.nite ? 1.5 : 0) + loopN() * 2 + (p.steep || 0) * .4);
+const THEMED = {}, hardness = () => Math.min(9, stage.lv + (stage.nite ? 1.5 : 0) + loopN() * 2 + ofShow(SHOW_N) * .4);
 const theme = (id, lv, n, goal, oops, o, rules) => { ROOM[id] = { n, lv, pay: 12, bare: 1, oops, ...o }; GOALS[id] = goal; RULES[id] = rules; (THEMED[lv] ??= []).push(id) };
 const burn = (m = 1, a = 0) => ouch(roomDmg() * m, a, null, 'room'), trapAt = (x, y, m = 1) => ({ x, y, r: 12, kind: 'speaker', dead: true, dmg: roomDmg() * m });
 const burstAt = (x, y, n, v = 180, m = .8) => { const f = trapAt(x, y, m); for (let i = 0; i < n; i++) shoot(f, i / n * TAU, v, 9, f.dmg, { calm: .45 }) };
@@ -137,9 +137,9 @@ theme('warm', 3, 'The blizzard', 'Hit the fires to light them. The blizzard stop
 theme('cometrun', 4, 'Outrun the comet', 'Run to the other end before the comet catches you', 'The comet caught up with you.', { size: [2900, 620] }, {
   init(R) { const l = []; let x = 20; R.doors = []; for (let i = 0; i < 6; i++) { l.push([x, 70, 400, 490]); const y = 90 + rnd(0, 320); if (i < 5) { l.push([x + 330, y, 250, 130]); R.doors.push({ x: x + 440, y: y + 65 }) } x += 490 } l.push([x - 100, 70, mapW - x + 80, 490]); wallRoom(l); R.x = -260; R.s = 1; p.x = 150; p.y = mapH / 2;
     /* the comet's speed goes by how long the shortest way through would take you, using every slide as soon as you have it (a slide is about 2.85 times as fast as walking).
-       At difficulty 0 it gives you 60% more time than that, and by difficulty 5 only 10% more */
+       At difficulty 0 it gives you 60% more time than that, and from difficulty 3 on only 10% more */
     let d = 0, a = p; for (const q of [...R.doors, { x: mapW - 190, y: null }]) { const y = q.y ?? a.y, x = q.y === null ? q.x : q.x - 45; d += Math.hypot(x - a.x, y - a.y); if (q.y !== null) d += 90; a = { x: q.y === null ? x : x + 90, y } }
-    const k = Math.min(5, (p.steep || 0) + (stage.nite ? .5 : 0) + loopN() * 1.5); R.v = (mapW - 190 - R.x - 60) / (d / walkS() / (1 + Math.min(.9, S.dashT / S.dashCd) * 1.85) * (1.6 - k * .1)) },
+    const k = Math.min(5, ofShow(SHOW_N) + (stage.nite ? .5 : 0) + loopN() * 1.5); R.v = (mapW - 190 - R.x - 60) / (d / walkS() / (1 + Math.min(.9, S.dashT / S.dashCd) * 1.85) * (1.6 - k * .1)) },
   tick(R, dt) { R.x += R.v * dt; if (p.x - R.x > 620) R.x = p.x - 620; if (p.x < R.x + 60) { burn(1); R.x -= 260; bump(10) } if ((R.s -= dt) <= 0) { R.s = Math.max(.42, .8 - hardness() * .045); zone(p.x + rnd(90, 420), clamp(p.y + rnd(-190, 190), 90, mapH - 80), rnd(44, 60), 1, roomDmg(), { hold: .35 }) } if (mode === 'play' && p.x > mapW - 190) { say('You outran it!', 1.4); spill(p.x, p.y, 6); finishStage() } },
   draw: R => [[9999, () => { const X = R.x; g.save(); const q = g.createLinearGradient(X - 420, 0, X + 70, 0); q.addColorStop(0, '#2b6fd8'); q.addColorStop(.8, '#8fd6ee'); q.addColorStop(1, '#ffffff'); g.globalAlpha = .9; g.fillStyle = q; g.beginPath(); g.moveTo(X - 900, 0); for (let i = 0; i <= 12; i++) g.lineTo(X + 30 + Math.sin(T * 9 + i * 1.7) * 22, i * mapH / 12); g.lineTo(X - 900, mapH); g.fill(); g.strokeStyle = DANGER; g.lineWidth = 7; g.beginPath(); for (let i = 0; i <= 12; i++) g.lineTo(X + 36 + Math.sin(T * 9 + i * 1.7) * 22, i * mapH / 12); g.stroke(); g.restore(); for (let i = 0; i < 7; i++) pic('p_star', 40, mapH * (i + .5) / 7 + 20, { x: X - 40 + Math.sin(T * 7 + i * 2) * 30 }) }]],
   goal: R => `${Math.max(0, Math.ceil((mapW - 190 - p.x) / 40))} meters to go`, points: R => [R.doors.find(d => d.x > p.x + 30) || { x: mapW - 120, y: mapH / 2 }]
