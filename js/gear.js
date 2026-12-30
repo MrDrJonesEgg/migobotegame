@@ -63,7 +63,7 @@ const worn = slot => GEAR_BY[p.gear[slot]], uniq = id => p.gear.spoon === id || 
 
 /* picks an item you have not been shown yet this run */
 function rollGear(min = 0, not = []) {
-  const d = Math.min(depth(), 24), x = Math.random() - S.luck * .04, r = Math.max(min, x < .05 + d * .013 ? 2 : x < .4 + d * .02 ? 1 : 0), fits = o => o.r === r && o.no !== p.tool && !not.includes(o.id) && !uniq(o.id);
+  const d = Math.min(depth(), 24), x = Math.random() - S.luck * .04, r = Math.max(min, x < .05 + d * .013 ? 2 : x < .4 + d * .02 ? 1 : 0), fits = o => o.r === r && !o.no?.includes(p.tool) && !not.includes(o.id) && !uniq(o.id);
   let pool = GEAR.filter(o => fits(o) && !p.seen.includes(o.id)); if (!pool.length) pool = GEAR.filter(fits); const o = pick(pool); p.seen.push(o.id); return o.id;
 }
 const drop = (x, y, min = 0) => drops.push({ ...laySpot(1, x, y), item: rollGear(min), t: 0 });
@@ -106,7 +106,7 @@ BLENDS.push(
 /* perks that only make sense once you have something for them to work on */
 for (const [id, req] of Object.entries({ critd: ['crit'], jelly: ['bee', 'leaf'], honey: ['bee', 'leaf', 'wave'], skid: ['trail'], tempo: ['trail', 'wake'] })) PERKS.find(k => k.id === id).req = req;
 const met = q => ({ pals: S.bees + S.leaves + S.pals.length, chill: S.chill, bee: S.bees, leaf: S.leaves, trail: S.trail, crit: S.crit >= 14 || C.metro }[q] ?? pk(q)) > 0 || (q === 'chill' && !!S.chill) || (q === 'crit' && S.crit >= 14);
-const available = k => pk(k.id) < k.max && (!k.hero || k.hero === p.tool) && (!k.req || k.req.some(met));
+const available = k => pk(k.id) < k.max && !k.no?.includes(p.tool) && (!k.hero || k.hero === p.tool) && (!k.req || k.req.some(met));
 /* a small lean towards what you already have, and a slightly bigger one towards finishing a blend */
 function perkWeight(k, have) { const lean = Math.min(.6, [...k.w].reduce((a, w) => a + (have[w] || 0) * .08, 0)), blend = !pk(k.id) && BLENDS.some(b => (!b.hero || b.hero === p.tool) && b.need.includes(k.id) && b.need.every(n => n === k.id || pk(n) || (n === 'bee' && S.bees))); return ((k.hero ? 1.25 : 1) + (k.w === 'f' ? lean / 2 : lean) + (blend ? .55 : 0) + (pk(k.id) ? .15 : 0)) * (k.w === 'f' ? .75 : 1) }
 

@@ -61,18 +61,18 @@ function trickOrTreat() { if (!p.star || p.tool !== 'witch' || ++p.bakes % 2) re
 /* ---------- Dino Gura: Rampage ---------- */
 const stomp = (k, use = { seen: new Set() }, R = 125 * S.size * STYLE.dino.big()) => { ring(p.x, p.y, R, '#a9e6a0'); puff(p.x, p.y + 12, '#c9b88a', 12, 300, 8); bump(k > .6 ? 10 : 4); as('slam').snd(75, .35, 'sawtooth', .11, 34); for (const f of around(p.x, p.y, R)) specialHit(f, S.boil * 1.15 * k, use, { stun: k > .6 ? pk('roar') * .5 : 0, kb: 420, quiet: k < .6 }); crocksIn(p.x, p.y, R); dinoFx(p.x, p.y, R) };
 STYLE.dino = {
-  room: () => { p.ate = 0 },
-  big: () => (p.ram > 0 ? 1 + (.34 + .1 * ((p.ramK || 1) - 1)) * Math.min(1, p.ram * 3, (p.ramA || 0) * 5) : 1) * (NS.kEat ? 1 + Math.min(.25, (p.ate || 0) * .01) : 1),
-  power: () => (p.ram > 0 ? 1 + (.22 * Math.max(1, S.boil / 2.2) + nodeSum('ramD') / 100) * (1 + ((p.ramK || 1) - 1) * .5) : 1) * (NS.kEat ? 1 + Math.min(.5, (p.ate || 0) * .02) : 1),
+  room: () => { p.eaten = 0 },
+  big: () => (p.ram > 0 ? 1 + (.34 + .1 * ((p.ramK || 1) - 1)) * Math.min(1, p.ram * 3, (p.ramA || 0) * 5) : 1) * (NS.kEat ? 1 + Math.min(.25, (p.eaten || 0) * .01) : 1),
+  power: () => (p.ram > 0 ? 1 + (.22 * Math.max(1, S.boil / 2.2) + nodeSum('ramD') / 100) * (1 + ((p.ramK || 1) - 1) * .5) : 1) * (NS.kEat ? 1 + Math.min(.5, (p.eaten || 0) * .02) : 1),
   calc: s => { if (p.fossil) s.hp += p.fossil; if (p.ram > 0) s.reach *= 1.25 + ((p.ramK || 1) - 1) * .12 }, guard: () => p.ram > 0 ? .8 - nodeSum('ramG') / 100 : 1, speed: () => p.ram > 0 ? nodeSum('ramS') / 100 : 0,
   tick(dt) {
     if (p.ram > 0) { p.ram -= dt; p.ramA = (p.ramA || 0) + dt; if (p.steam > (p.ramE ?? p.steam)) p.steam = p.ramE + (p.steam - p.ramE) / 2; if (pk('stompy') && p.walk && (p.stT = (p.stT || 0) - dt) <= 0) { p.stT = .55; stomp(.16 * pk('stompy') * (S.b.extinct ? 1.5 : 1)); if (S.b.extinct) for (const f of around(p.x, p.y, 300).slice(0, 3)) meteor(f) } if (p.ram <= 0) { if (NS.ramEnd) stomp(NS.ramEnd / 100); p.ram = p.ramK = p.ramA = 0; recalc() } } p.ramE = p.steam;
-    if (NS.kEat && boss && !boss.dead) p.ate = Math.max(p.ate || 0, Math.min(25, Math.floor((1 - boss.hp / boss.max) * 40)))
+    if (NS.kEat && boss && !boss.dead) p.eaten = Math.max(p.eaten || 0, Math.min(25, Math.floor((1 - boss.hp / boss.max) * 40)))
   },
   hit(f, d, src, crit, o) { if (NS.eatN && src === 'spoon' && !f.dead && !isBoss(f) && f.kind !== 'tap' && f.kind !== 'dummy' && f.hp > 0 && f.hp < f.max * NS.eatN / 100 * (f.elite ? .5 : 1)) { f.hp = 0; num(f.x, f.y - f.r - 14, 'Gulp!', '#a9e6a0', 1); heal(S.hp * .01) } },
-  kill(f) { p.ate = Math.min(25, (p.ate || 0) + 1); if (NS.eatH) heal(S.hp * NS.eatH / 100); if (p.ram > 0) p.ram = Math.min(9, p.ram + pk('feast') * .35 + nodeSum('ramK')); if (S.b.buffet && p.ram > 0) p.steam = Math.min(100, p.steam + 8) },
+  kill(f) { p.eaten = Math.min(25, (p.eaten || 0) + 1); if (NS.eatH) heal(S.hp * NS.eatH / 100); if (p.ram > 0) p.ram = Math.min(9, p.ram + pk('feast') * .35 + nodeSum('ramK')); if (S.b.buffet && p.ram > 0) p.steam = Math.min(100, p.steam + 8) },
   swing(a, heavy, mul) { if (!heavy) return; if (NS.tailW) { const R = S.reach * 1.85; ring(p.x, p.y, R, '#dff0c8'); for (const f of around(p.x, p.y, R)) if (dist(f, p) - f.r > S.reach * 1.15) hurt(f, mul * NS.tailW / 100, { src: 'spoon', echo: 1, kb: 260, quiet: 1 }) } if (NS.kTail) for (const t of [.13, .26]) after(t, () => { if (live() && p.hp > 0) { p.sw = p.swMax = .15; arc(a, true, mul * .5, false, true) } }) },
-  chip: () => p.ram > 0 ? `Rampage ${Math.ceil(p.ram)}s` : NS.kEat && p.ate ? `Eaten ${p.ate}` : ''
+  chip: () => p.ram > 0 ? `Rampage ${Math.ceil(p.ram)}s` : NS.kEat && p.eaten ? `Eaten ${p.eaten}` : ''
 };
 SPECIAL.dino = (free, scale, use) => { const on = p.ram > 0, t = 5 + nodeSum('ramT'); p.ramA = on ? 9 : 0; if (free) { p.ram = on ? Math.min(9, p.ram + .6) : 1.2; p.ramK ||= 1 } else { p.ramK = NS.kRam && on ? Math.min(3, (p.ramK || 1) + 1) : on ? p.ramK || 1 : 1; p.ram = Math.min(9, on ? p.ram + t * .7 : t) } p.ramE = p.steam; recalc(); stomp(scale * (free ? .55 : 1), use); clearShots('special', s => dist(s, p) < 150 * S.size); if (!free) as('roar').snd(120, .5, 'sawtooth', .1, 60) };
 function meteor(f) { const x = f.x, y = f.y; vfxAdd({ t: .35, top(u) { g.globalAlpha = soft(); at(x + (1 - u) * 90, y - (1 - u) * 230, () => { glowAt(0, 0, 26, '#ff8a2c', .8); oe(0, 0, 10, 10, '#8a5a4a') }); g.globalAlpha = 1 } }); after(.35, () => { if (live()) { pop(x, y, 62, .7) } }) }

@@ -8,7 +8,7 @@ function buildHub() { }
 function enterHub() { }
 function refreshHub() { if (stage.type !== 'hub') return; const { x, y, face } = p; p = newPlayer(); recalc(); p.hp = S.hp; p.tea = S.tea; Object.assign(p, transient(), { x, y, face, steam: 60, picks: 0 }); swarm() }
 function hubTick(dt) {
-  if (stop > 0) { stop -= dt; return } const due = later; later = []; for (const l of due) { l.t -= dt; if (l.t <= 0) l.f(); else later.push(l) }
+  lastDt = dt;  if (stop > 0) { stop -= dt; return } const due = later; later = []; for (const l of due) { l.t -= dt; if (l.t <= 0) l.f(); else later.push(l) }
   tickTansy(dt); p.steam = Math.min(100, p.steam + dt * 25); movePlayer(dt); if (mouse.down) swing(true); else if (touchAtk || pad.atk || holding('attack')) swing(false); for (const f of foes) think(f, dt); friends(dt); hazards(dt);
 }
 function interact() { if (mode === 'hub' && hubSpot) { hubAt = { x: p.x, y: p.y }; hubSpot.act() } }

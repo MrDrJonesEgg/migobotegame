@@ -16,8 +16,8 @@ function tellGear(e) { const { hpp, ...rest } = e, a = hpp ? `Your max health is
 /* fewer things are rare than before, and rare things turn up less often */
 for (const k of ['corkc', 'crack', 'vent', 'platter', 'moth']) if (GEAR_BY[k]?.r === 2) GEAR_BY[k].r = 1;
 function rollGear(min = 0, not = []) {
-  const d = Math.min(depth(), 24), x = Math.random() - S.luck * .02, r = Math.max(min, x < .015 + d * .005 ? 2 : x < .27 + d * .012 ? 1 : 0), fits = o => o.r === r && o.no !== p.tool && !not.includes(o.id) && !uniq(o.id);
-  let pool = GEAR.filter(o => fits(o) && !p.seen.includes(o.id)); if (!pool.length) pool = GEAR.filter(fits); if (!pool.length) pool = GEAR.filter(o => o.no !== p.tool && !not.includes(o.id)); const o = pick(pool); p.seen.push(o.id); return o.id
+  const d = Math.min(depth(), 24), x = Math.random() - S.luck * .02, r = Math.max(min, x < .015 + d * .005 ? 2 : x < .27 + d * .012 ? 1 : 0), fits = o => o.r === r && !o.no?.includes(p.tool) && !not.includes(o.id) && !uniq(o.id);
+  let pool = GEAR.filter(o => fits(o) && !p.seen.includes(o.id)); if (!pool.length) pool = GEAR.filter(fits); if (!pool.length) pool = GEAR.filter(o => !o.no?.includes(p.tool) && !not.includes(o.id)); const o = pick(pool); p.seen.push(o.id); return o.id
 }
 const gearPower = () => (uniq('crybaby') && p.weep > T ? .25 : 0) + (uniq('wwide') ? .04 * (stage.st || 0) : 0);
 const gearHit = f => uniq('bfist') && (f.elite || isBoss(f)) ? .3 : 0;

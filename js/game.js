@@ -452,7 +452,7 @@ function checkCups() {
 function startRun(kind = 'main') {
   wakeAudio(); ready = 0; toasts = []; newCups = []; newUnl = []; p = newPlayer(); p.mode = kind; sprouts = []; stage = { type: '' }; if (kind !== 'main') p.steep = 0;
   if (kind === 'main' && pan('purse2')) p.pearls = p.gift = pan('purse2') * 15; if (pan('first') && kind === 'main') { const o = pick(CURIOS.filter(q => q.r === 0 && q.id !== 'seedl' && openCur(q.id))); p.cur.push(o.id); p.seenC.push(o.id); META.cur[o.id] = 1 }
-  if (pan('lunch')) { const r = pan('lunch') - 1; p.gear.spoon = pick(GEAR.filter(o => o.slot === 'spoon' && o.r === r && o.no !== p.tool)).id; p.seen.push(p.gear.spoon) }
+  if (pan('lunch')) { const r = pan('lunch') - 1; p.gear.spoon = pick(GEAR.filter(o => o.slot === 'spoon' && o.r === r && !o.no?.includes(p.tool))).id; p.seen.push(p.gear.spoon) }
   if (kind !== 'main') newLevel(); if (p.cup === 'silver') p.perks.close = 1; if (kp('leafk')) for (const n of pick(BLENDS.filter(b => !b.hero || b.hero === p.tool)).need) p.perks[n] = Math.max(1, pk(n)); if (kind === 'rush') { p.picks += 12; p.lv = 14 } if (kind === 'endless') p.picks += 3;
   recalc(); p.hp = S.hp; p.tea = S.tea; p.steam = 30 + pan('stove') * 20; beginUi(); if (kind === 'main' && META.dawn && NIGHT_OF.some(k => META.foes['x' + k])) p.nite = [1]; if (kind === 'main') loadStage(0); else loadArena();
 }

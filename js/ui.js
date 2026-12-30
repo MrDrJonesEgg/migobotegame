@@ -259,7 +259,7 @@ let last = performance.now(), hudT = 0;
 function frame(n) { requestAnimationFrame(frame); g = main; /* asked for first, so one bad frame cannot stop the game */ const dt = clamp((n - last) / 1000, 0, .033); last = n; pollPad(dt); if ((hintT -= dt) <= 0) { hintT = .08; padHints() } update(dt); render(); music(dt); toastTick(dt); if ((hudT -= dt) <= 0 && !$('hud').hidden) { hudT = .08; hud() } }
 function boot(d) {
   if (d?.meta && d.meta.rev >= META.rev) { META = Object.assign(freshMeta(), d.meta); cp = d.cp }
-  META.unl ??= {}; META.n ??= {}; META.beat ??= {}; openDoors(META); bondOf('spoon'); stage = { type: '' }; fillBoard(); newHeroes = []; checkCups(); lateNews = newHeroes; newCups = []; toasts = []; toTitle(); requestAnimationFrame(frame);
+  META.unl ??= {}; META.n ??= {}; META.beat ??= {}; openDoors(META); bondOf('spoon'); stage = { type: '' }; fillBoard(); newHeroes = []; checkCups(); newCups = []; toasts = []; toTitle(); requestAnimationFrame(frame);
 }
 window.claude?.hot?.snapshot?.(() => ({ meta: putAway?.meta || META, cp: putAway ? putAway.cp : cp }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
