@@ -60,7 +60,7 @@ const crocksIn = (x, y, R) => { for (const o of pots) if (Math.hypot(o.x - x, o.
 const dart = (x, y, a, v, o) => myShot({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 8, t: .8, src: 'steam', ...o });
 function burst(free, scale = 1) {
   if (!live() || p.lunge || p.leap || (p.spin > 0 && !free)) return; const H = tool(), full = p.steam >= 99.5;
-  if (!free) { if (p.steam < S.cost) { if (!toasts.length && toastT <= 0) say(`You need more ${H.res.toLowerCase()}. You get it by hitting foes.`, 1.2); return } if (uniq('watch') && ++p.sp % 4 === 0) num(p.x, p.y, 'Free', '#ffdc7e', 1); else if (Math.random() * 100 < nodeSum('freeSp')) num(p.x, p.y, 'Free', '#ffdc7e', 1); else p.steam -= S.cost; if (full) scale *= (1 + pk('surge') * .6) * (X.cuppa ? 1.6 : 1); aimNow(aimMouse) }
+  if (!free) { if (p.steam < S.cost && !bloodPay()) { if (!toasts.length && toastT <= 0) say(`You need more ${H.res.toLowerCase()}. You get it by hitting foes.`, 1.2); return } if (uniq('watch') && ++p.sp % 4 === 0) num(p.x, p.y, 'Free', '#ffdc7e', 1); else if (Math.random() * 100 < nodeSum('freeSp')) num(p.x, p.y, 'Free', '#ffdc7e', 1); else p.steam -= S.cost; if (full) scale *= (1 + pk('surge') * .6) * (X.cuppa ? 1.6 : 1); aimNow(aimMouse) }
   p.nHeal = 0; if (!free) { onSpecial(); if (NS.afterSp) p.nSp = 4; if (NS.spSlide && p.dashN < S.dashes) { if (NS.spSlide >= 100) p.dashN++; else p.dashR -= S.dashCd / 2 } if (pk('glow')) p.glow = S.b.kettle2 ? 8 : 4 }
   SPECIAL[H.id](free, scale, { seen: new Set(), gold: full && pk('surge') && !free });
   if (!free && pan('twin') && (p.fifth = (p.fifth || 0) + 1) % 5 === 0) after(.45, () => { if (live()) burst(true, 1.1) });

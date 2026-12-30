@@ -106,9 +106,11 @@ BLENDS.push(
 /* perks that only make sense once you have something for them to work on */
 for (const [id, req] of Object.entries({ critd: ['crit'], jelly: ['bee', 'leaf'], honey: ['bee', 'leaf', 'wave'], skid: ['trail'], tempo: ['trail', 'wake'] })) PERKS.find(k => k.id === id).req = req;
 const met = q => ({ pals: S.bees + S.leaves + S.pals.length, chill: S.chill, bee: S.bees, leaf: S.leaves, trail: S.trail, crit: S.crit >= 14 || C.metro }[q] ?? pk(q)) > 0 || (q === 'chill' && !!S.chill) || (q === 'crit' && S.crit >= 14);
-const available = k => pk(k.id) < k.max && !k.no?.includes(p.tool) && (!k.hero || k.hero === p.tool) && (!k.req || k.req.some(met));
+const available = k => pk(k.id) < k.max && !p.gone?.includes(k.id) && !k.no?.includes(p.tool) && (!k.only || k.only.includes(p.tool)) && (!k.ok || k.ok()) && (!k.hero || k.hero === p.tool) && (!k.req || k.req.some(met));
+/* how often a rare perk turns up, next to an ordinary one */
+const RARE_RATE = .24;
 /* a small lean towards what you already have, and a slightly bigger one towards finishing a blend */
-function perkWeight(k, have) { const lean = Math.min(.6, [...k.w].reduce((a, w) => a + (have[w] || 0) * .08, 0)), blend = !pk(k.id) && BLENDS.some(b => (!b.hero || b.hero === p.tool) && b.need.includes(k.id) && b.need.every(n => n === k.id || pk(n) || (n === 'bee' && S.bees))); return ((k.hero ? 1.25 : 1) + (k.w === 'f' ? lean / 2 : lean) + (blend ? .55 : 0) + (pk(k.id) ? .15 : 0)) * (k.w === 'f' ? .75 : 1) }
+function perkWeight(k, have) { const lean = Math.min(.35, [...k.w].reduce((a, w) => a + (have[w] || 0) * .05, 0)), blend = !pk(k.id) && BLENDS.some(b => (!b.hero || b.hero === p.tool) && b.need.includes(k.id) && b.need.every(n => n === k.id || pk(n) || (n === 'bee' && S.bees))); return (k.rare ? RARE_RATE * (1 + pan('rarep') * .25) : 1) * ((k.hero ? 1.4 : 1) + (k.w === 'f' ? lean / 2 : lean) + (blend ? .4 : 0) + (pk(k.id) ? .1 : 0)) * (k.w === 'f' ? .75 : 1) }
 
 function addChill(f, n) {
   if (!f.dead) spread(f, q => addChill(q, n));

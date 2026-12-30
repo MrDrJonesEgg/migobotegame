@@ -56,7 +56,7 @@ FAMILY.toy.d = 'Your shots are bigger and hit 60% harder, and everyone who follo
 
 /* ---------- plain numbers ---------- */
 function curioFx(s) {
-  let cd = 0, sh = 0; for (const o of CURIOS) { const f = o.fx; if (!f || !C[o.id]) continue; cd += f.dmgp || 0; sh += f.shot || 0; s.haste += f.haste || 0; s.crit += f.crit || 0; s.critx += (f.critx || 0) / 100; s.hp += f.hpf || 0; s.guard = Math.min(72, s.guard + (f.guard || 0)); s.spd += f.spd || 0; s.reach *= 1 + (f.reachp || 0) / 100; s.steam += f.steam || 0; s.regen += f.regen || 0; s.brew *= 1 + (f.brew || 0) / 100; s.tea += f.tea || 0; s.sip += f.sip || 0; s.luck += (f.luck || 0) * .8; s.pearl *= 1 + (f.pearl || 0) / 100; s.friend += (f.friend || 0) / 100; s.slide += (f.slide || 0) / 100; s.boil *= 1 + (f.boil || 0) / 100; s.dashCd *= 1 - (f.dash || 0) / 100 }
+  let cd = 0, sh = 0; for (const o of CURIOS) { const f = o.fx; if (!f || !C[o.id]) continue; cd += f.dmgp || 0; sh += f.shot || 0; s.haste += f.haste || 0; s.crit += f.crit || 0; s.critx += (f.critx || 0) / 100; s.hp += f.hpf || 0; s.guard = Math.min(72, s.guard + (f.guard || 0)); s.spd += f.spd || 0; s.reach *= 1 + (f.reachp || 0) / 100; s.steam += f.steam || 0; s.regen += f.regen || 0; s.brew *= 1 + (f.brew || 0) / 100; s.tea += f.tea || 0; s.sip += f.sip || 0; s.luck += (f.luck || 0) * .8; s.pearl += (f.pearl || 0) / 100; s.friend += (f.friend || 0) / 100; s.slide += (f.slide || 0) / 100; s.boil *= 1 + (f.boil || 0) / 100; s.dashCd *= 1 - (f.dash || 0) / 100 }
   s.hp = Math.max(20, s.hp); s.cd = cd / 100; s.shot = sh / 100; if (C.chipped) s.cd += .5; if (C.ride) s.dashT *= 1.25;
 }
 /* All of these are added together before they multiply anything, so a pile of them stays strong without getting out of hand. */
