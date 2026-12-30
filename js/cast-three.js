@@ -39,7 +39,7 @@ const mythWins = m => SQUADS[0][1].filter(id => (m.hero[id]?.wins || 0) > 0).len
 { const I = TOOLS.find(t => t.id === 'irys'), C1 = { shot: [1, 0], cd: [.96, .84], mul: [.5, 1.12], heavy: [1, 1.65], swingN: ['Crystals', 'Claws'] }; for (const k in C1) Object.defineProperty(I, k, { get: () => C1[k][p?.tool === 'irys' && p.form ? 1 : 0], set() { }, enumerable: true }) }
 for (const t of TOOLS) { t.n = t.who; t.res = 'Energy' }
 Object.assign(PLAYS, { kronii: 'Stopping time', fauna: 'Growing a garden', mumei: 'Throwing and calling back', bae: 'Luck', irys: 'Switching between two forms', medusa: 'Turning foes to stone', cat: 'Jumping from foe to foe', hood: 'Fighting next to a wolf', spider: 'Venom and webs', nun: 'Charging up big beams', sana: 'Being very big' });
-SQUADS.length = 2; SQUADS.push(['Council', ['kronii', 'fauna', 'mumei', 'bae', 'sana']], ['Halloween Council', ['medusa', 'cat', 'hood', 'spider']], ['IRyS', ['irys', 'nun']]);
+SQUADS.length = 2; SQUADS.push(['Promise', ['irys', 'kronii', 'fauna', 'mumei', 'bae']], ['Halloween Promise', ['nun', 'medusa', 'cat', 'hood', 'spider']], /* she has her own group so that nobody can guess who she is */ ['???', ['sana']]);
 /* a secret character's duets don't show up in the library either */
 const metDuet = b => !b.hero || !hero(b.hero).secret || !!META.tools[b.hero];
 
