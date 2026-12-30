@@ -47,7 +47,7 @@ const PERKS = [
   { id: 'hot', w: 'sb', n: 'Hot trident', d: 'Your swings burn foes, which keeps hurting them for a while.', max: 3 },
 
   { id: 'big', w: 'b', n: 'Rolling boil', d: '{S} is 15% bigger and 25% stronger.', max: 4 },
-  { id: 'cheap', w: 'b', n: 'Loose lid', d: '{S} costs 6 less energy.', max: 3 },
+  { id: 'cheap', w: 'b', n: 'Loose lid', d: '{S} costs 6 less energy.', max: 3, /* with Ame it's too easy to dash forever without being hurt */ no: ['fork'] },
   { id: 'simmer', w: 'b', n: 'Gentle simmer', d: 'You gain 3 more energy every second.', max: 3 },
   { id: 'fog', w: 'b', n: 'Lingering fog', d: 'Shark Geyser leaves a cloud of hot mist behind, which burns foes.', max: 3 },
   { id: 'surge', w: 'b', n: 'Pressure valve', d: 'Your special hits 60% harder when you use it with full energy.', max: 2 },

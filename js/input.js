@@ -71,7 +71,7 @@ function rumble(k) { if (via !== 'pad' || !SET.rumble) return; try { readPad()?.
 
 /* ---------- moving around menus with arrows or a stick ---------- */
 let lastAt = null;
-const FIRST = ['cont', 'titleCont', 'go', 'toHub', 'got'], LAST = ['out', 'shutBag', 'back', 'bye'];
+const FIRST = ['keepRun', 'cont', 'titleCont', 'go', 'toHub', 'got'], LAST = ['out', 'shutBag', 'back', 'bye'];
 /* after a screen is drawn: stay on the same button, or the closest one if it’s used up, or start somewhere useful */
 function settle2() {
   if (mode === 'level') { document.activeElement?.blur?.(); return } const all = stops(), el = lastAt && $(lastAt.id); if (!all.length) return;
@@ -116,7 +116,7 @@ function padHints() {
     if (q) add(padName(3), q.n); if (side) add(`${padName(4)} / ${padName(5)}`, side.n); if ($('board2')) add('Right stick', 'Look around'); else if (!$('modal').hidden && (box.scrollHeight > box.clientHeight + 8 || $('log')?.scrollHeight > $('log')?.clientHeight + 8)) add('Right stick', 'Scroll'); if (LAST.concat('got', 'go').some(id => $(id)?.offsetParent) && !$('modal').hidden) add(padName(1), 'Back') }
   if (h !== hintsNow) { hintsNow = h; el.innerHTML = h; el.hidden = !h }
 }
-function goBack() { if (waiting()) return; for (const id of ['back', 'out', 'shutBag', 'bye', 'got', 'go', 'toHub']) if ($(id) && !$('modal').hidden && $(id).offsetParent) { if (id === 'go' && mode !== 'pause' && !$('ctl')) continue; $(id).click(); return } }
+function goBack() { if (waiting()) return; for (const id of ['keepRun', 'back', 'out', 'shutBag', 'bye', 'got', 'go', 'toHub']) if ($(id) && !$('modal').hidden && $(id).offsetParent) { if (id === 'go' && mode !== 'pause' && !$('ctl')) continue; $(id).click(); return } }
 
 /* ---------- settings screen ---------- */
 let redraw = null;

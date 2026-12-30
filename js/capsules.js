@@ -1,8 +1,8 @@
 /* Penlight Knights: capsule toys, which are something to spend coins on late in the game. Aqua's shop is next to Cecilia's.
    META.toys remembers how many of each toy you have, by number. TOYS and TOY_SETS are in capsules-text.js.
    Every roll is separate: the odds never change, and nothing is guaranteed. That's on purpose, so please don't add a pity timer. */
-const TOY_TIERS = [null, { n: 'Common', c: '#c9d6dc', sell: 2, p: .56 }, { n: 'Uncommon', c: '#8fe0a0', sell: 4, p: .26 }, { n: 'Rare', c: '#7cc4ff', sell: 8, p: .13 }, { n: 'Super Rare', c: '#d79bff', sell: 15, p: .045 }, { n: 'SSR', c: '#ffd257', sell: 50, p: .005 }];
-const TOY_COST = 10, TOY_TEN = 90, toysOf = TOY_TIERS.map((_, r) => TOYS.map((t, i) => t[2] === r ? i : -1).filter(i => i >= 0));
+const TOY_TIERS = [null, { n: 'Common', c: '#c9d6dc', sell: 10, p: .56 }, { n: 'Uncommon', c: '#8fe0a0', sell: 20, p: .26 }, { n: 'Rare', c: '#7cc4ff', sell: 40, p: .13 }, { n: 'Super Rare', c: '#d79bff', sell: 75, p: .045 }, { n: 'SSR', c: '#ffd257', sell: 250, p: .005 }];
+const TOY_COST = 50, TOY_TEN = 450, toysOf = TOY_TIERS.map((_, r) => TOYS.map((t, i) => t[2] === r ? i : -1).filter(i => i >= 0));
 /* what a finished set gives you, by the rarest toy in it. The totals are close to what all of the trading cards give */
 const TOY_BUFFS = {
   h: [[0, 2, 3, 5, 6, 8], n => `${n} more max health`], d: [[0, .3, .4, .7, 1.2, 2], n => `${n}% more damage`], c: [[0, .5, .8, 1, 1.5, 2.5], n => `${n}% more coins`],
@@ -18,7 +18,7 @@ let lastToys = null, toyAt = null, toyTab = 'roll', toyShow = 1, toySure = '', s
 /* 'Press again' buttons ignore the first half second, so that clicking quickly can't go straight through the warning */
 const askSure = k => { toySure = k; sureAt = performance.now() }, isSure = k => toySure === k && performance.now() - sureAt > 500;
 function buyToys(n) {
-  const cost = n === 10 ? TOY_TEN : TOY_COST * n; if (META.pearls < cost) return; META.pearls -= cost; META.toys ??= {}; const full = new Set(TOY_SETS.filter(setFull)), got = [];
+  const cost = n === 10 ? TOY_TEN : TOY_COST * n; if (META.pearls < cost || runFirst(() => panel('toys'))) return false; META.pearls -= cost; META.toys ??= {}; const full = new Set(TOY_SETS.filter(setFull)), got = [];
   for (let i = 0; i < n; i++) { const t = rollToy(), fresh = !toyN(t); META.toys[t] = toyN(t) + 1; got.push([t, fresh]) }
   countUp('toys', n); lastToys = { got, done: TOY_SETS.filter(s => setFull(s) && !full.has(s)) }; const best = Math.max(...got.map(q => TOYS[q[0]][2])); recalcHub(); save(); refreshHub();
   if (best === 5) as('mad').tune(523, 659, 784, 1047, 1319, 1568); else if (best === 4) as('chest').tune(587, 740, 880, 1175); else as('gear').tune(440, 554, 659)
@@ -45,7 +45,7 @@ HUB_THINGS.push({ r: 74, ty: 50, build: 1, id: 'toys', place: 'toys', folk: 'aqu
 
 /* ---------- the menu ---------- */
 function toysView(on) {
-  const have = TOYS.filter((_, i) => toyN(i)).length, go = (id, f) => { on[id] = () => { toySure = ''; f(); panel('toys'); /* a button that has just turned off can't keep the focus */ [id, 'toy1', 'out'].map($).find(b => b && !b.disabled)?.focus({ preventScroll: true }) } }, all = TOYS.reduce((a, _, i) => a + toyN(i), 0);
+  const have = TOYS.filter((_, i) => toyN(i)).length, go = (id, f) => { on[id] = () => { toySure = ''; if (f() === false) return; panel('toys'); /* a button that has just turned off can't keep the focus */ [id, 'toy1', 'out'].map($).find(b => b && !b.disabled)?.focus({ preventScroll: true }) } }, all = TOYS.reduce((a, _, i) => a + toyN(i), 0);
   for (const [k] of [['roll'], ['list'], ['sets']]) go('tt-' + k, () => { toyTab = k; $('box').scrollTop = 0 });
   const top = greet('aqua') + `<div class="tabs" role="tablist">${[['roll', 'Capsule machine'], ['list', 'My toys'], ['sets', 'Sets']].map(([k, n]) => `<button id="tt-${k}" role="tab" aria-selected="${toyTab === k}">${n}</button>`).join('')}</div>`;
   if (toyTab === 'list') return top + toyList(on, go, have, all); if (toyTab === 'sets') return top + toySetsView();
@@ -60,7 +60,7 @@ function toysView(on) {
 function toyList(on, go, have, all) {
   for (let r = 0; r < 7; r++) go('tr-' + r, () => { toyShow = r; toyAt = null }); const ids = TOYS.map((_, i) => i).filter(i => toyShow === 6 ? toyN(i) > 1 : toyShow ? TOYS[i][2] === toyShow : toyN(i)), extra = extraToys(), i = toyAt !== null && toyN(toyAt) ? toyAt : null;
   for (const k of ids) if (toyN(k)) on['toy-' + k] = () => { if (toyAt === k && $('toysell')) return $('toysell').focus({ preventScroll: true }); /* pressing the same toy again goes to its sell button, which saves a lot of steps on a controller */ toyAt = k; toySure = ''; if ($('toyall')) $('toyall').textContent = 'Sell every duplicate'; showToy(1) };
-  on.toyall = () => { if (toySure !== 'all') { askSure('all'); panel('toys'); return $('toyall')?.focus({ preventScroll: true }) } if (!isSure('all')) return; toySure = ''; for (let k = 0; k < TOYS.length; k++) if (toyN(k) > 1) sellToy(k, toyN(k) - 1, 1); save(); refreshHub(); as('coin').snd(1100, .08, 'sine', .06, 1600); panel('toys') };
+  on.toyall = () => { if (runFirst(() => panel('toys'))) return; if (toySure !== 'all') { askSure('all'); panel('toys'); return $('toyall')?.focus({ preventScroll: true }) } if (!isSure('all')) return; toySure = ''; for (let k = 0; k < TOYS.length; k++) if (toyN(k) > 1) sellToy(k, toyN(k) - 1, 1); save(); refreshHub(); as('coin').snd(1100, .08, 'sine', .06, 1600); panel('toys') };
   after0(() => showToy());
   return `<p style="margin-top:14px">You’ve found ${have} of the ${TOYS.length} toys, and you own ${all} in total.${extra ? ` Your duplicates are worth ${extra} coins.` : ''}</p>${extra ? `<div class="row" style="margin-top:8px"><button id="toyall" class="quiet">${toySure === 'all' ? `Press again to sell them all for ${extra} coins` : 'Sell every duplicate'}</button></div>` : ''}
   <div class="toypick">${[[1], [2], [3], [4], [5]].map(([r]) => `<button id="tr-${r}" aria-pressed="${toyShow === r}">${TOY_TIERS[r].n}<small>${toysOf[r].filter(toyN).length} of ${toysOf[r].length}</small></button>`).join('')}<button id="tr-0" aria-pressed="${toyShow === 0}">All that I own<small>${have}</small></button><button id="tr-6" aria-pressed="${toyShow === 6}">Duplicates<small>${TOYS.filter((_, k) => toyN(k) > 1).length}</small></button></div>
@@ -70,7 +70,7 @@ function toyList(on, go, have, all) {
 function showToy(tap) {
   const el = $('toyinfo'), i = toyAt; if (!el || i === null || !toyN(i)) return; const [n, , r] = TOYS[i], t = TOY_TIERS[r], c = toyN(i), s = toySet(i); for (const e of $('toygrid').children) e.classList.toggle('sel', e.id === 'toy-' + i);
   el.innerHTML = `<div class="toybig" style="--c:${t.c}">${toyPic(i, 1.7)}</div><h2>${n}</h2><p>${toyStars(r)} ${t.n}</p><p>${toyText(i)}</p><p class="rstat">You have ${c}.</p><div class="row"><button id="toysell">${c === 1 && toySure === 'one' ? 'Press again to sell your last one' : `Sell 1 for ${t.sell} coins`}</button>${c > 1 ? `<button id="toybut" class="quiet">Sell all but 1 for ${(c - 1) * t.sell} coins</button>` : ''}</div>${c === 1 && toySure === 'one' && setFull(s) ? `<p style="color:#ffb09c">You’ll lose the bonus from “${s[0]}” until you find another one.</p>` : ''}<h3>${s[0]}</h3><p>${setHas(s)} of ${s[2].length} toys. ${setFull(s) ? 'You have' : 'Finishing this set gives you'} ${buffText(s)}.</p>`;
-  const done = id => { toySure = ''; panel('toys'); ($(id) || $('toy-' + i) || $('tt-list')).focus({ preventScroll: true }) }; $('toysell').onclick = () => { if (toyN(i) === 1 && toySure !== 'one') { askSure('one'); if ($('toyall')) $('toyall').textContent = 'Sell every duplicate'; showToy(); $('toysell').focus({ preventScroll: true }); return } if (toyN(i) === 1 && !isSure('one')) return; sellToy(i, 1); done('toysell') }; if ($('toybut')) $('toybut').onclick = () => { sellToy(i, toyN(i) - 1); done('toysell') };
+  const done = id => { toySure = ''; panel('toys'); ($(id) || $('toy-' + i) || $('tt-list')).focus({ preventScroll: true }) }; $('toysell').onclick = () => { if (runFirst(() => panel('toys'))) return; if (toyN(i) === 1 && toySure !== 'one') { askSure('one'); if ($('toyall')) $('toyall').textContent = 'Sell every duplicate'; showToy(); $('toysell').focus({ preventScroll: true }); return } if (toyN(i) === 1 && !isSure('one')) return; sellToy(i, 1); done('toysell') }; if ($('toybut')) $('toybut').onclick = () => { if (runFirst(() => panel('toys'))) return; sellToy(i, toyN(i) - 1); done('toysell') };
   if (tap && innerWidth < 860) el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
 }
 function toySetsView() {
