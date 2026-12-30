@@ -74,11 +74,13 @@ const SPRITE_AT = (f, o) => { shadow(o.x, o.y + 30, 44); at(o.x, o.y, () => { g.
 const SORA_KNOWS = ['jar', 'icebox', 'swan', 'scald', 'bell', 'polka', 'tallow'], signOf = f => f.kind === 'first' ? soraSign(f) : baseKind(f.kind) === 'scald2' || f.kind === 'scald2' ? 'scald' : baseKind(f.kind);
 let sig = null;
 function endSign(f, late) { const q = sig; if (!q) return; sig = null; for (const o of pots) if (o.sig) o.gone = 1; SIGN[q.id].end?.(q, f, late); rocks = rocks.filter(o => !o.sig); stage.wade = 1; if (wind?.ship) wind = null; f.sigT = Math.max(6, [11, 9.5, 8.5, 8][Math.min(3, f.phase || (f.mad ? 1 : 0))] - (stage.nite ? 1.5 : 0)) }
+/* takes everything that belongs to a trick off the stage, without anything else happening */
+const dropSign = () => { if (!sig) return; sig = null; for (const o of pots) if (o.sig) o.gone = 1; rocks = rocks.filter(o => !o.sig); stage.wade = 1; if (wind?.ship) wind = null };
 function signTick(dt) {
-  const f = boss; if (!f || f.dead) { if (sig) { sig = null; for (const o of pots) if (o.sig) o.gone = 1; rocks = rocks.filter(o => !o.sig); stage.wade = 1; if (wind?.ship) wind = null } return }
+  const f = boss; if (!f || f.dead) { dropSign(); return }
   if (f.forged && f.forged < T) { f.dmg = f.dmg0; f.forged = 0 } if (isMiko(f)) return;
   if (!sig) { if ((f.sigT = (f.sigT ?? 5.5) - dt) > 0) return; const k = signOf(f), D = SIGN[k]; if (!D || f.stun > 0) return; sig = { id: k, t: D.t, u: 1, f }; D.go(sig, f); if (D.line && !(f.told?.[k] > 1)) { say(f.kind === 'first' ? D.line.replace(/^(Bae|Lamy|Moona|Suisei|Nerissa)(?=\b)/, 'Sora').replace('Kanata’s choir', 'A choir').replace('to her', 'to her') : D.line, 2.8); toastT = Math.min(toastT, .05); (f.told ??= {})[k] = (f.told[k] || 0) + 1 } return }
-  if (sig.f !== f) { sig = null; return } sig.t -= dt; sig.u = clamp(sig.t / SIGN[sig.id].t, 0, 1); if (SIGN[sig.id].tick?.(sig, f, dt)) return endSign(f, false); if (sig && sig.t <= 0) endSign(f, true)
+  if (sig.f !== f) { dropSign(); return } sig.t -= dt; sig.u = clamp(sig.t / SIGN[sig.id].t, 0, 1); if (SIGN[sig.id].tick?.(sig, f, dt)) return endSign(f, false); if (sig && sig.t <= 0) endSign(f, true)
 }
 const bossExtras1 = bossExtras; bossExtras = function (dt) { if (boss) rollBalls(dt); signTick(dt); if (mode !== 'play') return; bossExtras1(dt) };
 const roomFloor2 = roomFloor; roomFloor = function () { roomFloor2(); if (sig && boss) SIGN[sig.id].floor?.(sig, boss) };

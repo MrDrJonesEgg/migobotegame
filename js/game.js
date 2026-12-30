@@ -103,7 +103,7 @@ function finishStage() {
   for (const f of foes) if (!f.dead) { f.dead = true; puff(f.x, f.y, '#fff6e4', 8) }
   for (const d of drops) d.pull = true;
   if (!p.touched) { META.flags.flawless = true; deed('flawless') } deed('stage'); bond(7); if (p.tool !== 'spoon') deed('friendstage'); if (p.twist) { deed('twist'); if (kp('ticket')) spill(p.x, p.y, 25) } checkCups();
-  const B = stage.type === 'boss'; as('clear').tune(523, 659, 784, 1047); heal(S.hp * ((B ? .35 : .12) + pan('bandage') * .03)); p.tea = B ? S.tea : Math.min(S.tea, p.tea + 1);
+  const B = stage.type === 'boss'; as('clear').tune(523, 659, 784, 1047); heal(S.hp * ((B ? .35 : .12) + pan('bandage') * .03)); B ? fillTea() : moreTea();
   const R = B ? 'boss' : p.reward, x = clamp(p.x + 40, 80, mapW - 200), y = p.y - 20;
   if (R === 'perk') { p.picks++; say('You cleared the room! Now you can choose a perk.', 1.6) }
   else if (R === 'gear') { offerGear(x, y, 3, 0); say('You cleared the room! You can take one of these items.', 1.8) }
@@ -185,7 +185,7 @@ function kill(f, src) {
   gain(f.xp * (f.called ? .4 * crowdPay(f) : 1));
   if (B) {
     boss = null; bump(20); shots = shots.filter(q => q.mine); zones = []; if (p.hp < S.hp * .25) META.flags.brink = true; if (f.kind === 'scald' && p.steep >= 2) META.flags.steep2 = true; if (f.kind === 'dregs' && p.mode === 'main' && p.steep >= SKY_STEEP && !META.flags.sky) { META.flags.sky = true; p.sky = true; say('A staircase has appeared in the clouds. You can take it after you beat Suisei at Holo Fes or bigger.', 4.5) } as('bossdown').tune(392, 494, 587, 784, 988); checkCups();
-    if (p.mode === 'main') finishStage(); else { p.picks += p.mode === 'rush' ? 3 : 1; offerCurio(f.x, f.y, 3, 1); heal(S.hp * .35, 1); p.tea = S.tea; for (const d of drops) if (d.pearl) d.pull = true; if (p.mode === 'rush') { p.tour++; META.rush = Math.max(META.rush, p.tour); stage.wait = 3.5; for (const e of foes) e.dead = true } else poi = { k: 'stall', x: clamp(f.x, 120, mapW - 120), y: clamp(f.y, 120, mapH - 120), stock: null, near: true } }
+    if (p.mode === 'main') finishStage(); else { p.picks += p.mode === 'rush' ? 3 : 1; offerCurio(f.x, f.y, 3, 1); heal(S.hp * .35, 1); fillTea(); for (const d of drops) if (d.pearl) d.pull = true; if (p.mode === 'rush') { p.tour++; META.rush = Math.max(META.rush, p.tour); stage.wait = 3.5; for (const e of foes) e.dead = true } else poi = { k: 'stall', x: clamp(f.x, 120, mapW - 120), y: clamp(f.y, 120, mapH - 120), stock: null, near: true } }
     return;
   }
   if (stage.done) return;
@@ -259,6 +259,8 @@ function slideStart() {
   p.dhit = new Set(); p.dodged = false; STYLE[p.tool]?.slide?.(); if (pk('rush')) p.rush = 1; p.linked = pk('chain') && T - (p.lastDash || -9) < 1.15 ? 1 + .25 * pk('chain') : 1; p.lastDash = T; onSlide(); p.nHit = 1; if (NS.slideHaste) p.nSlide = 2; if (NS.slideSt) p.steam = Math.min(100, p.steam + NS.slideSt);
   if (S.b.loco) { p.steam = Math.min(100, p.steam + 6); for (let i = 0; i < 3; i++) after(i * .07, () => clouds.push({ x: p.x, y: p.y, r: 46, t: 2, m: 2, tick: 0, k: .7 })) }
 }
+/* Red Hood Mumei can start a level with more boba than she can normally carry, so nothing that gives you boba may ever lower the amount */
+const fillTea = () => { p.tea = Math.max(p.tea, S.tea) }, moreTea = (over = 0) => { p.tea = Math.max(p.tea, Math.min(S.tea + over, p.tea + 1)) };
 function sip() {
   if (mode !== 'play') return; if (!p.tea) { say('You don’t have any boba left.', 1.2); return } if (p.hp >= S.hp && !(NS.kTea || NS.teaDmg || pk('splash') || pk('warm') || S.b.cream || C.cosy || C.thermos)) return;
   if (Math.random() >= .2 * pk('second') + pan('again') * .1) p.tea--; if (C.cosy) { p.inv = Math.max(p.inv, 2); p.boost = X.keepw ? 14 : 8 } if (C.thermos) p.steam = 100; deed('sip'); heal(S.hp * S.brew * (1 + .15 * pk('strong')) * (X.keepw ? 1.5 : 1), 1); if (pk('strong')) p.steam = Math.min(100, p.steam + 20 * pk('strong')); if (S.b.bottom2) p.lid = true; puff(p.x, p.y, '#a9e6cd', 14, 110); as('drink').tune(523, 659); if (pk('warm')) p.warm = 10;
