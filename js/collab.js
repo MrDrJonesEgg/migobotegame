@@ -6,7 +6,7 @@ const partnerList = () => rosterIds().filter(id => id !== META.tool && canCollab
 let collab = null, plan = null, lastTold = '';
 
 /* ---------- when she turns up ----------
-   In an ordinary room she comes at most once, and in about half of the rooms that have foes in them. She never stays away for more than two of those in a row.
+   In an ordinary room she comes at most once, and there's about an even chance of that if there are foes in it. She never stays away for more than two of those in a row.
    In a boss fight she always comes once the fight has got going, and again every 40 seconds or so if it lasts that long. */
 const COLLAB_AGAIN = 40;
 function planCollab() {
@@ -38,7 +38,7 @@ const smooth = u => u * u * (3 - 2 * u), hopU = u => Math.sin(clamp(u, 0, 1) * M
 const onStage = v => foes.filter(f => !f.dead && f.kind !== 'dummy' && (isBoss(f) || (Math.abs(f.x - v.x) < v.w / 2 + 50 && Math.abs(f.y - v.y) < v.H / 2 + 50)));
 /* Hits a foe once for each `key`, and the `m` of a whole visit adds up to about 12.
    It's based on how much health the foe has, so it's worth about the same with any build at any point in a run. Your own bonuses don't change it, apart from a floor of 12 ordinary hits. */
-const collabShare = f => f.kind === 'migo2' ? .012 : isBoss(f) ? .025 : f.elite || f.kind === 'tap' ? .25 : .75;
+const collabShare = f => f.kind === 'migo2' ? .012 : isBoss(f) ? .025 : /* the guest star has a room to herself */ f.star ? .15 : f.elite || f.kind === 'tap' ? .25 : .75;
 function smack(s, f, m, key, o = {}) {
   const q = s.hit[key] ??= new Set(); if (f.dead || q.has(f)) return false; q.add(f); if (f.kind === 'dummy') return true;
   const a = o.ang ?? Math.atan2(f.y - s.v.y, f.x - s.v.x), kb = (o.kb ?? 500) * (isBoss(f) || f.kind === 'tap' ? 0 : f.elite ? .5 : 1); f.kx += Math.cos(a) * kb; f.ky += Math.sin(a) * kb; if (o.slow) f.slow = Math.max(f.slow, 1.6); wake(f);
@@ -48,23 +48,26 @@ const smackAll = (s, m, key, o) => { for (const f of onStage(s.v)) smack(s, f, m
 const freeze1 = (f, t) => { if (!f.dead && (isBoss(f) || canHold(f, 'stun', t))) stun(f, t) };
 /* a character, H tall, with her feet at x, y */
 const DOLL = id => MYTH[id] || 'h_' + id;
-function doll(id, x, y, H, o = {}) { g.save(); g.translate(x, y); if (o.rot) spinAt(o.rot, -H * (o.mid ?? .5)); g.scale((o.face || 1) * (o.sx || 1), o.sy || 1); if (o.fx) g.filter = o.fx; pic(DOLL(id), H, H * .03, o.still ? { still: 0 } : { t: collab?.a ?? T, pace: o.pace || .04 }); g.restore() }
+function doll(id, x, y, H, o = {}) { g.save(); g.translate(x, y); if (o.rot) spinAt(o.rot, -H * (o.mid ?? .5)); g.scale(o.face || 1, 1); pic(DOLL(id), H, H * .03, o.still ? { still: 0 } : { t: collab?.a ?? T, pace: o.pace || .04 }); g.restore() }
 function shout(s, x, y, size, c = '#fff', rot = 0, edge = '#1d1733') { g.save(); g.translate(x, y); g.rotate(rot); g.font = `900 ${size}px Grandstander,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * .17; g.strokeStyle = edge; g.strokeText(s, 0, 0); g.fillStyle = c; g.fillText(s, 0, 0); g.textBaseline = 'alphabetic'; g.restore() }
 const thud = (n = 12) => { bump(n); as('slam').snd(110, .35, 'sawtooth', .12, 40) };
 
 /* ---------- running it ---------- */
 const updCollab = update; update = function (dt) {
-  if (mode === 'play' && !(ready > 0) && !(stop > 0) && p?.hp > 0) { if (p.tstop > 0 && p.tool !== 'kronii' && (p.tstop -= dt) < 0) p.tstop = 0; if (collab) { const s = collab; s.a += dt; s.v = collabView(); s.M.step?.(s, s.a, dt, s.v); if (s.a >= s.M.t && collab === s) { s.M.end?.(s, s.v); collab = null } } else watchCollab(dt) }
+  /* she leaves if you fall over, or if a boss changes into her second form */ if (collab && (mode === 'encore' || mode === 'dying')) collab = null;
+  if (mode === 'play' && !(ready > 0) && !(stop > 0) && p?.hp > 0) { if (p.tstop > 0 && p.tool !== 'kronii' && (p.tstop -= dt) < 0) p.tstop = 0; if (collab) { const s = collab; s.a += dt; s.v = collabView(); s.M.step?.(s, s.a, dt, s.v); if (s.a >= s.M.t && collab === s) collab = null } else watchCollab(dt) }
   updCollab(dt)
 };
 const loadCollab = loadStage; loadStage = function (i) { if (plan && !plan.boss && plan.any) p.lonely = plan.came ? 0 : (p.lonely || 0) + 1; const n = p.lonely; loadCollab(i); p.lonely = n; if (cp?.p) cp.p.lonely = n; planCollab() };
-const wipeCollab = wipe; wipe = function () { collab = null; wipeCollab() };
+const wipeCollab = wipe; wipe = function () { collab = null; wipeCollab(); /* going back to the plaza doesn't count as a room that she stayed away from */ if (mode === 'hub') plan = null };
 const startCollabRun = startRun; startRun = function (m) { plan = collab = null; startCollabRun(m); if (p.mode !== 'main') planCollab() };
 /* some of it is on the floor. The rest goes over everybody, but always under enemy shots, so you can still see those */
 const floorCollab = vfxFloor; vfxFloor = function () { floorCollab(); if (collab?.M.floor) { g.save(); collab.M.floor(collab, collab.a, collabView()); g.restore(); g.globalAlpha = 1 } };
-const topCollab = vfxTop; vfxTop = function () { topCollab(); if (collab?.M.art) { g.save(); collab.M.art(collab, collab.a, collabView()); g.restore(); g.globalAlpha = 1 } };
+const topCollab = vfxTop; vfxTop = function () { topCollab(); if (collab?.M.art) { g.save(); collab.M.art(collab, collab.a, collabView()); g.restore(); g.globalAlpha = 1; if (mode === 'play') findMe() } };
+/* a ring around your face, since that's the part that can get hit and her move may be covering you */
+const findMe = () => { const y = p.y + (p.hy || 0); g.globalAlpha = .9; for (const [w, c] of [[6, '#1d1733'], [3, '#fff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(p.x, y, 19, 0, TAU); g.stroke() } g.globalAlpha = 1 };
 /* foes that have been turned into frogs. It wears off, and a boss can still do everything as a frog */
-const drawUnfrogged = drawFoe; drawFoe = function (f) { if (!(f.frog > T)) return drawUnfrogged(f); const j = Math.abs(Math.sin(T * 7 + f.x)) * f.r * .5; shadow(f.x, f.y + f.r * .75, f.r); g.save(); g.translate(f.x, f.y - j); g.scale(f.face, 1); if (f.hit > 0) g.filter = 'brightness(1.5)'; pic('frog', f.r * 2.5, f.r); g.restore(); if (isBoss(f)) crown(f.x, f.y - f.r * 1.6 - j, '#ffdc7e') };
+const drawUnfrogged = drawFoe; drawFoe = function (f) { if (!(f.frog > T)) return drawUnfrogged(f); const j = Math.abs(Math.sin(T * 7 + f.x)) * f.r * .5; shadow(f.x, f.y + f.r * .75, f.r); g.save(); g.translate(f.x, f.y - j); g.scale(f.face, 1); if (f.hit > 0) g.filter = 'brightness(1.5)'; pic('frog', f.r * 2.5, f.r); g.restore(); if (isBoss(f) || f.elite) crown(f.x, f.y - f.r * 1.6 - j, '#ffdc7e') };
 
 /* ---------- what she says ---------- */
 function collabLine(id, to) {
