@@ -9,7 +9,7 @@ LEVELS.push(
   { name: 'The Ancient Depths', base: '#25343a', alt: '#2b3e44', bush: '#0f191d', top: '#4f6f63', bloom: ['#c5e36b', '#7fd0c0', '#e8f7d0'], ground: 'grass', patch: 'swirl', root: 175, dark: .6,
     kinds: ['shade', 'cork', 'mug', 'berry', 'whisk', 'puff'], stages: ['gather', 'survive', 'boss'], boss: 'dregs' }
 );
-GOALS.gather = 'Stand next to each lost sapling until it trusts you'; GOALS.endless = 'Survive for as long as you can';
+GOALS.gather = 'Find the lost saplings and lead them back to the garden. They run off if you get hit'; GOALS.endless = 'Survive for as long as you can';
 const HUB = { name: 'Holo Plaza', base: '#3f7f63', alt: '#4a8d6d', bush: '#22543f', top: '#6db384', bloom: ['#ffdc7e', '#f7a9a0', '#fff6e4'], ground: 'grass', root: 262 };
 
 Object.assign(FOES, {
