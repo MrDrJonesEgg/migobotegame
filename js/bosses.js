@@ -134,10 +134,10 @@ Object.assign(SCORES, {
     [1, [['stars', { n: 9, k: 2 }], ['ring', { n: 16, k: 3 }], ['charge', { k: 3, v: 760 }], ['falls', { k: 3 }], ['call', { kinds: ['cube', 'tin'], n: 2 }]]],
     [.6, [['stars', { n: 12, k: 3, g: .8 }], ['flower', { n: 14, k: 5 }], ['cage', { k: 2 }], ['falls', { k: 4, v: 220 }], ['charge', { k: 4, v: 860, end: 10 }]], 'Sir Frostwell drops the temperature!', .82],
     [.28, [['stars', { n: 14, k: 4, g: .65 }], ['jets', { n: 3, k: 5, c: '#c9f2ff' }], ['spiral', { m: 5, k: 44, v: 175 }], ['cage', { k: 2, v: 105 }]], 'No more manners!', .7]] },
-  can: { rest: .75, near: 170, poke: .8, phases: [
-    [1, [['rain', { k: 46 }], ['whip', { k: 44 }], ['lob', { n: 4, k: 2 }], ['charge', { k: 3, v: 760, trail: 1 }], ['flower', { n: 12, k: 5 }]]],
-    [.66, [['whip', { k: 54, two: 1 }], ['falls', { k: 4, v: 215 }], ['stars', { n: 12, k: 2 }], ['flower', { n: 16, k: 6, g: .38 }], ['call', { kinds: ['snap', 'drip'], n: 2 }]], 'Fauna is pouring it on!', .8, ['rain', { n: 1, v: 200 }, .34]],
-    [.33, [['hands', { m: 2, turn: .75, dur: 4.4, c: '#8fd6ee', with: 1 }], ['lob', { n: 5, k: 3, p: 14 }], ['whip', { k: 62, two: 1, v: 290 }], ['cage', { k: 2 }], ['curtain', { k: 4, v: 235 }]], 'The whole Glasshouse is flooding!', .68, ['rain', { n: 1, v: 215 }, .22]]] },
+  can: { rest: .58, near: 170, poke: .55, phases: [
+    [1, [['rain', { k: 54, n: 3 }], ['whip', { k: 52, two: 1 }], ['lob', { n: 5, k: 3, g: .7 }], ['charge', { k: 4, v: 880, w: .34, trail: 1, end: 10 }], ['flower', { n: 14, k: 6, g: .38 }], ['snake', { n: 3, k: 15 }]], '', .95, ['rain', { n: 1, v: 190 }, .5]],
+    [.66, [['whip', { k: 62, two: 1, v: 285 }], ['falls', { k: 5, v: 225, g: .92 }], ['stars', { n: 14, k: 3, g: .82 }], ['flower', { n: 18, k: 7, g: .35 }], ['snake', { n: 4, k: 17 }], ['orbit', { n: 14, hold: 2.3, aim: 1 }], ['call', { kinds: ['snap', 'drip'], n: 3 }]], 'Fauna is pouring it on!', .78, ['rain', { n: 1, v: 205 }, .28]],
+    [.33, [['hands', { m: 3, turn: .62, dur: 4.6, c: '#8fd6ee', with: 1 }], ['lob', { n: 6, k: 4, p: 14, g: .65 }], ['whip', { k: 70, two: 1, v: 295 }], ['cage', { k: 3, g: 1.35 }], ['curtain', { k: 5, v: 245, g: .88 }], ['snake', { n: 4, k: 18 }], ['charge', { k: 5, v: 920, w: .3, trail: 1, end: 10 }]], 'The whole Glasshouse is flooding!', .66, ['rain', { n: 1, v: 220 }, .19]]] },
   clock: { rest: .7, near: 200, poke: .9, phases: [
     [1, [['hands', { m: 2, turn: .7, dur: 4.2 }], ['ring', { n: 12, k: 5, g: .5 }], ['stars', { n: 12, k: 2 }], ['flower', { n: 12, k: 5 }], ['blink', {}]]],
     [.66, [['hands', { m: 3, turn: .62, dur: 4.6, with: 1 }], ['cage', { k: 3, g: 1.5 }], ['jets', { n: 3, k: 4 }], ['spiral', { m: 4, k: 48 }], ['call', { kinds: ['cog', 'jackbox'], n: 2 }]], 'Madam Cuckoo is running fast!', .8],
