@@ -80,7 +80,7 @@ function perkKill(f, src) {
   if (pk('xfire') && src === 'steam') pop(f.x, f.y, 90, 1.3); if (pk('xkindle') && f.sc > 0) pop(f.x, f.y, 85 * (S.b.bonf ? 1.6 : 1), .9 * pk('xkindle')); if (pk('xice') && f.ice > 0) { ring(f.x, f.y, 130, '#c9f2ff'); for (const q of around(f.x, f.y, 130)) if (q !== f) addChill(q, 99) }
 }
 /* the damage that you're about to take */
-function perkTake(d) { if (pk('xbribe') && p.pearls >= 8 && d > 1) { p.pearls -= 8; num(p.x, p.y - 44, '-8 coins', '#ffdc7e', 1); return Math.max(1, Math.round(d / 2)) } return d }
+function perkTake(d) { if (pk('xbribe') && p.coins >= 8 && d > 1) { p.coins -= 8; num(p.x, p.y - 44, '-8 coins', '#ffdc7e', 1); return Math.max(1, Math.round(d / 2)) } return d }
 function bloodPay() { if (!pk('xblood') || p.hp <= S.hp * .12 + 1) return false; const c = S.hp * .12; p.hp -= c; num(p.x, p.y - 26, '-' + Math.round(c), '#ff9db0'); p.steam = S.cost; return true }
 /* healing that didn't fit. It can't come from more than one place in a way that loops, because energy never heals */
 function perkOver(n) { if (pk('xover') && n > 0) p.steam = Math.min(100, p.steam + n / S.hp * 50 * pk('xover')) }

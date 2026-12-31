@@ -29,7 +29,7 @@ let newUnl = [];
 function checkUnlocks(quiet) { const got = []; for (const id in UNLOCK) if (!META.unl[id]) { const [a, b] = canDo(id); if (a >= b) { META.unl[id] = 1; got.push(id); newUnl.push(id) } } if (got.length && !quiet) { say(got.length > 2 ? `You unlocked ${got.length} new curios! You can read about them with Mumei in the plaza.` : `You unlocked ${got.map(id => CUR_BY[id].n).join(' and ')}! ${got.length > 1 ? 'They can' : 'It can'} turn up on your runs from now on.`, 3.6); as('unlock').tune(523, 659, 784, 1047, 1319) } return got }
 
 /* ---------- where things get counted ---------- */
-const deed1 = deed; deed = function (k, n = 1) { if (p?.mode && META.n) { if (k === 'lv') countUp('lv', n, 1); else if (!['none', 'blend', 'surv', 'pearl'].includes(k)) countUp('d_' + k, n) } deed1(k, n) };
+const deed1 = deed; deed = function (k, n = 1) { if (p?.mode && META.n) { if (k === 'lv') countUp('lv', n, 1); else if (!['none', 'blend', 'surv', 'coin'].includes(k)) countUp('d_' + k, n) } deed1(k, n) };
 const kill2 = kill; kill = function (f, src) { const was = f.dead; kill2(f, src); if (!was && f.dead && !isBoss(f)) countUp('kills') };
 const hit2 = onHit; onHit = function (f, d, crit, o) { if (crit && f.kind !== 'dummy') countUp('crits'); hit2(f, d, crit, o) };
 const spec2 = onSpecial; onSpecial = function () { if (mode === 'play') countUp('spec'); spec2() };

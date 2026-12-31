@@ -17,7 +17,7 @@ const ROOM = {
   shop: { n: 'Shop', calm: 1 }, rest: { n: 'Break room', calm: 1 }, boss: { n: 'Boss' }
 };
 Object.assign(GOALS, { spot: 'Stay inside the spotlight until the bar is full', ticks: 'Hit each alarm clock three times to switch it off before it rings. They roll away when you hit them', whack: 'Hit as many takos as you can before the time runs out. You get more XP and coins for a higher score, but every angry tako that you hit takes 5 points away', duel: 'Beat the guest star', dodge: 'Dodge everything until the rehearsal is over', eggs: 'Break the eggs to find the five golden ones', guard: 'Protect the merch stand. If a thief takes a box, catch them before they get out', rain: 'Catch as many coins as you can and stay out of the red circles', dance: 'Be on the green tile when the beat lands. The yellow tile is the one after it', fives: 'Give every fan a high five. Being quick makes you faster and earns you more coins', shop: 'Have a look around, and leave whenever you’re ready', rest: 'You can do one thing here before you move on' });
-const REWARD = { perk: ['Perk', 'Perk next'], gear: ['Gear', 'Gear next'], curio: ['Curio', 'Curio next'], pearls: ['Coins', 'Coins next'], shop: ['Shop', 'Shop next'], rest: ['Break room', 'Break room next'], boss: ['Boss', 'Boss next'] };
+const REWARD = { perk: ['Perk', 'Perk next'], gear: ['Gear', 'Gear next'], curio: ['Curio', 'Curio next'], coins: ['Coins', 'Coins next'], shop: ['Shop', 'Shop next'], rest: ['Break room', 'Break room next'], boss: ['Boss', 'Boss next'] };
 const FIGHTS = Object.keys(ROOM).filter(k => ROOM[k].w);
 const weighted = (list, w) => { let r = Math.random() * list.reduce((a, k) => a + w(k), 0); for (const k of list) if ((r -= w(k)) <= 0) return k; return list[list.length - 1] };
 const shuffle = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[l[i], l[j]] = [l[j], l[i]] } return l };
@@ -31,14 +31,14 @@ const goesTo = (M, c, l, any) => c >= STG - 2 ? [MID] : nextLanes(l, any).filter
 const CROWNED = new Set(['clear', 'hunt', 'duel', 'survive', 'pass', 'guards', 'trio']);
 function makeMap(lv = p.route[p.idx / STG | 0]) {
   const spots = []; for (let c = 1; c < STG - 1; c++) for (const l of c === 1 ? nextLanes(MID) : ALL_LANES) spots.push([c, l]); let best = null, score = -1e9; const at = (d, c, l) => { const i = spots.findIndex(q => q[0] === c && q[1] === l); return i < 0 ? null : d[i] };
-  const deck0 = ['perk', 'perk', 'perk', Math.random() < .5 ? 'perk' : 'gear', 'shop', 'shop', 'shop', 'rest', 'rest', 'rest', Math.random() < .68 ? 'curio' : 'pearls', 'gear', 'gear', 'gear', 'gear', 'gear']; while (deck0.length < spots.length) deck0.push('pearls');
+  const deck0 = ['perk', 'perk', 'perk', Math.random() < .5 ? 'perk' : 'gear', 'shop', 'shop', 'shop', 'rest', 'rest', 'rest', Math.random() < .68 ? 'curio' : 'coins', 'gear', 'gear', 'gear', 'gear', 'gear']; while (deck0.length < spots.length) deck0.push('coins');
   for (let k = 0; k < 60; k++) {
     const d = shuffle([...deck0]); let s = 0; for (let c = 1; c < STG - 1; c++) { const q = ALL_LANES.map(l => at(d, c, l)).filter(Boolean); s -= Math.max(0, q.filter(o => o === 'perk').length - 1) * 3 + Math.max(0, q.filter(o => ROOM[o]?.calm).length - 2) * 6 + (c === 1 && q.includes('rest') ? 5 : 0) }
     spots.forEach(([c, l], i) => { if (c < 2) return; for (const j of nextLanes(l)) { const o = at(d, c - 1, j); if (ROOM[d[i]]?.calm && ROOM[o]?.calm) s -= 4; if (d[i] === 'perk' && o === 'perk') s -= 1 } }); if (s > score) { score = s; best = d }
   }
   const cols = Array.from({ length: STG }, () => ALL_LANES.map(() => null)), used = {}; cols[0][MID] = { t: weighted(['clear', 'taps', 'gather', 'eggs', 'fives'], k => ({ clear: 3, taps: 1.3 })[k] || 1), k: p.reward, tw: null }; cols[STG - 1][MID] = { t: 'boss', k: 'boss', tw: null };
   spots.forEach(([c, l], i) => {
-    const k = best[i]; if (ROOM[k]?.calm) { cols[c][l] = { t: k, k, tw: null }; return } const near = new Set([...cols[c].map(q => q?.t), ...nextLanes(l).map(j => cols[c - 1][j]?.t)]), t = weighted(FIGHTS, o => ROOM[o].w * (near.has(o) ? .01 : 1) / (1 + (used[o] || 0) * 2.5) * (o === 'rain' && k !== 'pearls' ? .5 : 1)); used[t] = (used[t] || 0) + 1;
+    const k = best[i]; if (ROOM[k]?.calm) { cols[c][l] = { t: k, k, tw: null }; return } const near = new Set([...cols[c].map(q => q?.t), ...nextLanes(l).map(j => cols[c - 1][j]?.t)]), t = weighted(FIGHTS, o => ROOM[o].w * (near.has(o) ? .01 : 1) / (1 + (used[o] || 0) * 2.5) * (o === 'rain' && k !== 'coins' ? .5 : 1)); used[t] = (used[t] || 0) + 1;
     cols[c][l] = { t, k, tw: TWIST_OK().includes(t) && (kp('ticket') || Math.random() < .3) ? pick(Object.keys(TWISTS)) : null }
   });
   /* this level's own rooms: at most one in each column, so there is always a way around them */
@@ -59,7 +59,7 @@ function mapArt(w, h, full, fade = 1) {
   for (let c = c0; c <= c1; c++) for (const l of ALL_LANES) {
     const q = M.cols[c][l]; if (!q) continue; const here = c === st && l === M.lane, can = c === st + 1 && open.includes(l), hot = nearGate && nearGate.lane === l && c === st + 1, bw = Math.min(cw * .88, 158), bh = Math.min(rh * .86, 58), x = X(c), y = Y(l), dim = !here && !reach[c + ',' + l]; g.globalAlpha = (dim ? .32 : 1) * fade;
     box(here ? '#ffdc7e' : hot ? '#fff6e4' : can ? '#8fd6ee' : '#4c6c78', x - bw / 2 - 2.5, y - bh / 2 - 2.5, bw + 5, bh + 5, 13); box(here ? '#3d3560' : '#12303a', x - bw / 2, y - bh / 2, bw, bh, 11);
-    g.save(); g.translate(x - bw / 2 + bh * .42, y); g.scale(bh / 52, bh / 52); (ROOM_ICON[q.k] || ICON[q.k] || ICON.pearls)(); g.restore(); g.textAlign = 'left'; const tx0 = x - bw / 2 + bh * .8, fs = Math.min(15, bw * .1), wide = bw - bh * .8 - 5;
+    g.save(); g.translate(x - bw / 2 + bh * .42, y); g.scale(bh / 52, bh / 52); (ROOM_ICON[q.k] || ICON[q.k] || ICON.coins)(); g.restore(); g.textAlign = 'left'; const tx0 = x - bw / 2 + bh * .8, fs = Math.min(15, bw * .1), wide = bw - bh * .8 - 5;
     g.fillStyle = '#fff6e4'; g.font = `900 ${fs}px Grandstander,sans-serif`; g.fillText(here ? 'You’re here' : REWARD[q.k]?.[0] || 'Coins', tx0, y - (ROOM[q.t].calm || q.t === 'boss' ? -fs * .35 : fs * .28), wide); if (!ROOM[q.t].calm && q.t !== 'boss') { g.fillStyle = ROOM[q.t].lv !== undefined ? '#ffdc7e' : '#cfe5e0'; g.font = `700 ${fs * .84}px Grandstander,sans-serif`; g.fillText(ROOM[q.t].n, tx0, y + fs * .82, wide); if (c > 0 && CROWNED.has(q.t)) crown(x - bw / 2 + 7, y - bh / 2 + 6, '#ffdc7e'); if (q.tw) { ell(x + bw / 2 - 5, y - bh / 2 + 5, 6, 6, '#ff8263'); ell(x + bw / 2 - 5, y - bh / 2 + 5, 2.6, 2.6, '#fff6e4') } }
     g.globalAlpha = 1
   }
@@ -178,7 +178,7 @@ const RULES = {
   },
   rain: {
     init(R) { R.t = 14; R.c = .6; R.b = 1.6 },
-    tick(R, dt) { R.t -= dt; if ((R.c -= dt) <= 0) { R.c = .36; const q = inBox(80); drops.push({ ...q, pearl: Math.random() < .12 ? 5 : 1, t: 0, fell: 1, vx: 0 }); puff(q.x, q.y, '#ffdc7e', 3) } if ((R.b -= dt) <= 0) { R.b = Math.max(.45, 1 - stage.lv * .07) * ease(1, .75); zone(p.x + p.mx * rnd(0, 160), p.y + p.my * rnd(0, 160), rnd(56, 78), ease(1, .88), roomDmg(), { hold: .35 }); for (let i = 0, m = Math.random() < ease(.6, 1) ? easeN(1, 2) : 0; i < m; i++) { const q = inBox(80); zone(q.x, q.y, rnd(60, 90), 1.1, roomDmg(), { hold: .35 }) } } drops = drops.filter(d => !(d.fell && d.t > 4.2)); if (R.t <= 0) { drops = drops.filter(d => !d.fell); finishStage() } },
+    tick(R, dt) { R.t -= dt; if ((R.c -= dt) <= 0) { R.c = .36; const q = inBox(80); drops.push({ ...q, coin: Math.random() < .12 ? 5 : 1, t: 0, fell: 1, vx: 0 }); puff(q.x, q.y, '#ffdc7e', 3) } if ((R.b -= dt) <= 0) { R.b = Math.max(.45, 1 - stage.lv * .07) * ease(1, .75); zone(p.x + p.mx * rnd(0, 160), p.y + p.my * rnd(0, 160), rnd(56, 78), ease(1, .88), roomDmg(), { hold: .35 }); for (let i = 0, m = Math.random() < ease(.6, 1) ? easeN(1, 2) : 0; i < m; i++) { const q = inBox(80); zone(q.x, q.y, rnd(60, 90), 1.1, roomDmg(), { hold: .35 }) } } drops = drops.filter(d => !(d.fell && d.t > 4.2)); if (R.t <= 0) { drops = drops.filter(d => !d.fell); finishStage() } },
     goal: R => `${Math.max(0, Math.ceil(R.t))} seconds left`, points: () => []
   },
   /* a small floor and a quick beat. The green tile is where you have to be when the beat lands, and the outlined one is where to go after that.

@@ -15,9 +15,9 @@ SIDE.vesper = { n: 'Watame’s Hive', lv: 9 };
 
 /* ---------- foes that go with them ---------- */
 Object.assign(FOES, {
-  ebi: { n: 'Jumping Shrimp', hp: 36, dmg: 11, r: 19, spd: 105, xp: 11, pearl: 1, d: 'It crouches down before it jumps at you, so move as soon as you see it crouch. It would rather not be cooked.' },
-  orep: { n: 'Cheering Pebble', hp: 40, dmg: 11, r: 20, spd: 95, xp: 12, pearl: 1, d: 'It hops after you while it waves its penlights. Bijou’s fans are very hard workers.' },
-  jbird: { n: 'Singing Jailbird', hp: 46, dmg: 13, r: 20, spd: 95, xp: 16, pearl: 1, d: 'It keeps its distance and sings notes at you, three at a time.' }
+  ebi: { n: 'Jumping Shrimp', hp: 36, dmg: 11, r: 19, spd: 105, xp: 11, coin: 1, d: 'It crouches down before it jumps at you, so move as soon as you see it crouch. It would rather not be cooked.' },
+  orep: { n: 'Cheering Pebble', hp: 40, dmg: 11, r: 20, spd: 95, xp: 12, coin: 1, d: 'It hops after you while it waves its penlights. Bijou’s fans are very hard workers.' },
+  jbird: { n: 'Singing Jailbird', hp: 46, dmg: 13, r: 20, spd: 95, xp: 16, coin: 1, d: 'It keeps its distance and sings notes at you, three at a time.' }
 });
 AI.ebi = AI.orep = AI.cube; AI.jbird = AI.lemon; const jumpy = k => ['cube', 'duke', 'ebi', 'orep'].includes(k);
 Object.assign(SPRITE, { ebi: foeArt('ebi', 50, (f, foot) => { if (f.st === 'wind') squash(1.25, .68, foot); else hop(f) }), orep: foeArt('c_pebble', 52, (f, foot) => { if (f.st === 'wind') squash(1.25, .68, foot); else hop(f) }), jbird: foeArt('jbird', 52, f => { g.translate(0, Math.sin(f.ph * 5) * 4) }) });
@@ -25,7 +25,7 @@ Object.assign(SPRITE, { ebi: foeArt('ebi', 50, (f, foot) => { if (f.st === 'wind
 /* ---------- words ---------- */
 FOES.brew.d = 'She never loses at any game in the arcade, and she’s not going to let you be the first.'; FOES.vane.n = 'Houshou Marine, the Pirate Captain'; FOES.vane.d = 'She’s been looking for her treasure for years, and she’s sure that you’ve got it.'; FOES.jar.d = 'She lets her dice make all of the decisions, and she doesn’t check them first.';
 for (const [k, l] of Object.entries({ xbrew: 'brew', xvane: 'vane', xjar: 'jar' })) if (FOES[k]?.n) FOES[k].n = FOES[k].n.replace('Captain of the Rooftops', 'the Pirate Captain');
-const LINES2 = { brew: ['Towa has started playing seriously!', 'She’s on her last life, and she’s furious!'], juicer: ['Kaela is grinding even harder!'], icebox: ['Lamy has opened all of the windows!', 'She isn’t being polite any more!'], first: ['Sora is starting her second song!', 'She’s been doing this longer than anybody!', 'This is her encore, so don’t let up!'], migo: ['Miko is calling the whole shrine to help her!'] };
+const LINES2 = { brew: ['Towa has started playing seriously!', 'She’s on her last life, and she’s furious!'], juicer: ['Kaela is grinding even harder!'], icebox: ['Lamy has opened all of the windows!', 'She isn’t being polite any more!'], first: ['Sora is starting her second song!', 'Now she’s singing everybody else’s songs!', 'This is her encore, so don’t let up!'], migo: ['Miko is calling the whole shrine to help her!'] };
 for (const k in LINES2) LINES2[k].forEach((s, i) => { if (SCORES[k]?.phases[i + 1]) SCORES[k].phases[i + 1][2] = s });
 FRIENDS.tallow[2] = 'It got very lonely down in that opera house.';
 for (const l of [KEEPSAKES, CUPS]) for (const o of l) if (typeof o.how === 'string') o.how = o.how.replace('on the Watamelon Terrace', 'in the Glasshouse');

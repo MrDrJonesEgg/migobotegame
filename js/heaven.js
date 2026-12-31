@@ -1,24 +1,24 @@
-/* Penlight Knights: the way up. Two more levels above the garden, what lives there, and Migo at the very top. */
+/* Penlight Knights: the way up. Two more levels above the plaza, what lives there, and Migo at the very top. */
 const HEAVEN = 12, ARK = 13, CUR_CAP = 35;
 LEVELS.push(
-  { name: 'The Blossom Stairs', base: '#cf86a8', alt: '#dc9dba', bush: '#8f4468', top: '#ffe6ef', bloom: ['#ffffff', '#ffd257', '#ff5c86'], ground: 'grass', patch: null, wind: 1, root: 392, kinds: ['halo', 'plume', 'chime', 'mochi', 'gust'], stages: ['clear', 'gather', 'taps', 'hunt', 'boss'], boss: 'bell', road: 'Harder than the opera house' },
-  { name: 'The High Harbor', base: '#c993bb', alt: '#d6a8c9', bush: '#7d3f6d', top: '#fff3f8', bloom: ['#ffffff', '#ffd257', '#ff8fb8'], ground: 'grass', patch: 'stream', root: 440, kinds: ['harp', 'halo', 'mochi', 'chime', 'plume'], stages: ['survive', 'clear', 'taps', 'hunt', 'boss'], boss: 'migo' }
+  { name: 'The Angel Stairs', base: '#cf86a8', alt: '#dc9dba', bush: '#8f4468', top: '#ffe6ef', bloom: ['#ffffff', '#ffd257', '#ff5c86'], ground: 'grass', patch: null, wind: 1, root: 392, kinds: ['halo', 'plume', 'chime', 'mochi', 'gust'], stages: ['clear', 'gather', 'taps', 'hunt', 'boss'], boss: 'bell', road: 'Harder than the opera house' },
+  { name: 'The Sakura Shrine', base: '#c993bb', alt: '#d6a8c9', bush: '#7d3f6d', top: '#fff3f8', bloom: ['#ffffff', '#ffd257', '#ff8fb8'], ground: 'grass', patch: 'stream', root: 440, kinds: ['harp', 'halo', 'mochi', 'chime', 'plume'], stages: ['survive', 'clear', 'taps', 'hunt', 'boss'], boss: 'migo' }
 );
 Object.assign(FOES, {
-  halo:  { n: 'Halo Saucer', hp: 78, dmg: 15, r: 20, spd: 95, xp: 25, pearl: 2, d: 'It floats in circles around you and lets go of rings of light.' },
-  plume: { n: 'Flying Duster', hp: 66, dmg: 15, r: 18, spd: 120, xp: 24, pearl: 2, d: 'It darts past you and leaves feathers hanging in the air, which then fly at you.' },
-  chime: { n: 'Little Chime', hp: 74, dmg: 16, r: 18, spd: 85, xp: 24, pearl: 2, d: 'It jumps from place to place, and it rings every time it lands.' },
-  mochi: { n: 'Sakura Mochi', hp: 118, dmg: 17, r: 23, spd: 88, xp: 22, pearl: 2, d: 'It’s soft and very slow, and it splits in two when you beat it.' },
-  harp:  { n: 'Golden Harp', hp: 84, dmg: 15, r: 22, spd: 45, xp: 27, pearl: 3, d: 'It stays where it is and plucks its strings, which shoot straight across the room.' },
-  bell:  { n: 'Sister Carillon, the Choir Bell', r: 56, spd: 85, xp: 420, pearl: 150, boss: 1, at: 23, hard: 1.35, bite: 1.45, deep: 7.5, d: 'She rings in every morning up here, and she’s very strict about visitors.' },
-  migo:  { n: 'Miko the Ark of Heavens', r: 66, spd: 95, xp: 600, pearl: 600, boss: 1, at: 27, hard: 16, bite: 3.6, d: 'She has looked after the shrine in the sky since long before the first stream, and nobody has ever beaten her.' }
+  halo:  { n: 'Snow Tako', hp: 78, dmg: 15, r: 20, spd: 95, xp: 25, coin: 2, d: 'It floats in circles around you and lets go of rings of light.' },
+  plume: { n: 'Flying Mofu', hp: 66, dmg: 15, r: 18, spd: 120, xp: 24, coin: 2, d: 'It darts past you and leaves feathers hanging in the air, which then fly at you.' },
+  chime: { n: 'Cheering 35P', hp: 74, dmg: 16, r: 18, spd: 85, xp: 24, coin: 2, d: 'It jumps from place to place, and it cheers every time it lands.' },
+  mochi: { n: 'Hungry 35P', hp: 118, dmg: 17, r: 23, spd: 88, xp: 22, coin: 2, d: 'It’s soft and very slow, and it splits in two when you beat it.' },
+  harp:  { n: 'Little Luna', hp: 84, dmg: 15, r: 22, spd: 45, xp: 27, coin: 3, d: 'She won’t leave her piano, and every note she plays shoots straight across the room.' },
+  bell:  { n: 'Amane Kanata, the Choir Angel', r: 56, spd: 85, xp: 420, coin: 150, boss: 1, at: 23, hard: 1.35, bite: 1.45, deep: 7.5, d: 'She sings in every morning up here, and she’s very strict about visitors.' },
+  migo:  { n: 'Sakura Miko, the Ark of Heavens', r: 66, spd: 95, xp: 600, coin: 600, boss: 1, at: 27, hard: 16, bite: 3.6, d: 'She has looked after the shrine in the sky since long before the first stream, and nobody has ever beaten her.' }
 });
-CARDS.push(['Pressed Petal', 'It has stayed pink for longer than anyone can remember.'], ['Lost Halo', 'It fits on a tako almost perfectly.'], ['Cloud in a Jar', 'It rains a little whenever you open the lid.'], ['Harbor Ticket', 'It’s good for one trip, but it doesn’t say where to.'], ['Golden Bell', 'You can hear it from the plaza on a quiet day.'], ['Tiny Anchor', 'Nobody knows what it could possibly be holding down.']);
-CUPS.push({ id: 'ark', n: 'Heavenly Ark', a: '#ffb3cf', b: '#ff8fb8', rim: '#ffffff', bonus: 'You have 35 more max health, and your critical chance is 3.5% higher.', how: 'Beat Miko the Ark of Heavens.', ok: m => m.foes.migo > 0 });
+CARDS.push(['Dancing Kanata', 'She practices this in front of the clouds.'], ['Padoru Kanata', 'She can crush the presents with one hand, but she’s trying not to.'], ['Kobo Calling for Help', 'Her umbrella is broken.'], ['Smol Miko', 'She gave you a thumbs up, and she meant it.'], ['Elite 35P', 'He has been a fan since the first stream.'], ['Miko in Glasses', 'She’s much more elite with these on.']);
+CUPS.push({ id: 'ark', n: 'Elite Pink', a: '#ffb3cf', b: '#ff8fb8', rim: '#ffffff', bonus: 'You have 35 more max health, and your critical chance is 3.5% higher.', how: 'Beat Miko the Ark of Heavens.', ok: m => m.foes.migo > 0 });
 PATTERN.ark = () => { for (const [x, y, s] of [[-14, -8, 1], [2, -10, .7], [-4, 1, .8]]) { g.save(); g.translate(x, y); g.scale(s, s); blossom(0, 0, 5); g.restore() } stroke('#e0344f', 1.8, 'M-24 -14 Q-7 -9 11 -14') };
 Object.assign(FRIENDS, {
-  bell: ['You may stay, as long as you wipe your feet.', 'I still ring every morning, but I do it more quietly now.', 'Your posture has improved a great deal.'],
-  migo: ['Would you like to visit the shrine? There’s room for everyone.', 'I’ve looked down at this plaza so many times, and I never once came to see it.', 'Nobody has ever beaten me before. I’m still thinking about it.']
+  bell: ['You may stay, as long as you wipe your feet.', 'I still sing every morning, but I do it more quietly now.', 'I shook somebody’s hand and I had to say sorry afterwards.'],
+  migo: ['Would you like to visit the shrine? There’s room for everyone.', 'I’ve looked down at this plaza so many times, and I never once came to see it.', 'Nobody has ever beaten me before, because I’m elite. I’m still thinking about it.']
 });
 
 /* ---------- foes ---------- */
@@ -53,7 +53,7 @@ Object.assign(SCORES, {
     [.25, [['toll', { k: 8, g: .4, v: 238, n: 32 }], ['hands', { m: 4, turn: .48, dur: 5, c: '#ffe7a0', with: 1 }], ['charge', { k: 6, v: 990, end: 12, w: .25 }], ['stars', { n: 15, k: 4, g: .7 }], ['oars', { k: 10, g: .22 }], ['flower', { n: 20, k: 7, g: .33, c: 1.1 }], ['wings', { k: 34, m: 4, g: .055 }]], 'She’s ringing every bell in the sky!', .61, ['ring', { n: 8, v: 135 }, 1.1]]] },
   migo: { rest: .62, near: 210, poke: .6, phases: [
     [1, [['charge', { k: 3, v: 900, w: .36, end: 12, trail: 1 }], ['wings', { k: 26, m: 3 }], ['twin', { m: 3, k: 38 }], ['toll', { k: 5, g: .55 }], ['oars', { k: 8 }], ['hop', { k: 3, r: 115, n: 14, w: .32 }]]],
-    [.8002, [['curtain', { k: 5, v: 250, g: .88 }], ['stars', { n: 14, k: 3, g: .8 }], ['charge', { k: 4, v: 960, w: .3, end: 14, trail: 1 }], ['flower', { n: 18, k: 6, g: .36 }], ['oars', { k: 9, g: .24 }], ['homing', { n: 7, k: 2, v: 170 }]], 'Miko has raised her sails!', .82],
+    [.8002, [['curtain', { k: 5, v: 250, g: .88 }], ['stars', { n: 14, k: 3, g: .8 }], ['charge', { k: 4, v: 960, w: .3, end: 14, trail: 1 }], ['flower', { n: 18, k: 6, g: .36 }], ['oars', { k: 9, g: .24 }], ['homing', { n: 7, k: 2, v: 170 }]], 'Miko is calling the whole shrine to help her!', .82],
     [.6002, [['toll', { k: 7, g: .44, v: 235, n: 30 }], ['cage', { k: 3, g: 1.35, v: 104 }], ['twin', { m: 4, k: 46 }], ['jets', { n: 4, k: 5, g: .62 }], ['wings', { k: 30, m: 4, g: .055 }], ['hop', { k: 5, r: 118, n: 14, w: .24 }]], 'The whole sky is moving with her!', .74, ['rain', { n: 1, v: 200 }, .42]],
     [.4002, [['hands', { m: 3, turn: .55, dur: 5, with: 1 }], ['falls', { k: 6, v: 240, g: .85 }], ['charge', { k: 6, v: 1020, w: .24, end: 14, trail: 1 }], ['flower', { n: 22, k: 7, g: .32, c: 1.1 }], ['oars', { k: 10, g: .2 }], ['homing', { n: 9, k: 3, v: 180 }]], 'Miko is angry, and the light is getting brighter!', .66, ['rain', { n: 1, v: 215 }, .32]],
     [.2002, [['hands', { m: 4, turn: .48, dur: 5.5, with: 1 }], ['twin', { m: 5, k: 60, v: 195 }], ['cage', { k: 4, g: 1.1, v: 112 }], ['toll', { k: 9, g: .36, v: 250, n: 32 }], ['curtain', { k: 7, v: 270, g: .74 }], ['wings', { k: 36, m: 4, g: .05 }], ['charge', { k: 7, v: 1080, w: .2, end: 14, trail: 1 }]], 'This is everything she has left!', .55, ['rain', { n: 1, v: 235 }, .22]]] }

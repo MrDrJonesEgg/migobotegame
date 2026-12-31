@@ -18,14 +18,14 @@ let lastToys = null, toyAt = null, toyTab = 'roll', toyShow = 1, toySure = '', s
 /* 'Press again' buttons ignore the first half second, so that clicking quickly can't go straight through the warning */
 const askSure = k => { toySure = k; sureAt = performance.now() }, isSure = k => toySure === k && performance.now() - sureAt > 500;
 function buyToys(n) {
-  const cost = n === 10 ? TOY_TEN : TOY_COST * n; if (META.pearls < cost || runFirst(() => panel('toys'))) return false; META.pearls -= cost; META.toys ??= {}; const full = new Set(TOY_SETS.filter(setFull)), got = [];
+  const cost = n === 10 ? TOY_TEN : TOY_COST * n; if (META.coins < cost || runFirst(() => panel('toys'))) return false; META.coins -= cost; META.toys ??= {}; const full = new Set(TOY_SETS.filter(setFull)), got = [];
   for (let i = 0; i < n; i++) { const t = rollToy(), fresh = !toyN(t); META.toys[t] = toyN(t) + 1; got.push([t, fresh]) }
   countUp('toys', n); lastToys = { got, done: TOY_SETS.filter(s => setFull(s) && !full.has(s)) }; const best = Math.max(...got.map(q => TOYS[q[0]][2])); recalcHub(); save(); refreshHub();
   if (best === 5) as('mad').tune(523, 659, 784, 1047, 1319, 1568); else if (best === 4) as('chest').tune(587, 740, 880, 1175); else as('gear').tune(440, 554, 659)
 }
 /* buffs count right away, even while you're still in the plaza */
 const recalcHub = () => { if (p && stage.type === 'hub') { recalc(); p.hp = S.hp } };
-function sellToy(i, n, more) { n = Math.min(n, toyN(i)); if (n <= 0) return 0; const v = n * TOY_TIERS[TOYS[i][2]].sell; META.toys[i] -= n; if (!META.toys[i]) delete META.toys[i]; META.pearls += v; if (more) return v; recalcHub(); save(); refreshHub(); as('coin').snd(1100, .08, 'sine', .06, 1600); return v }
+function sellToy(i, n, more) { n = Math.min(n, toyN(i)); if (n <= 0) return 0; const v = n * TOY_TIERS[TOYS[i][2]].sell; META.toys[i] -= n; if (!META.toys[i]) delete META.toys[i]; META.coins += v; if (more) return v; recalcHub(); save(); refreshHub(); as('coin').snd(1100, .08, 'sine', .06, 1600); return v }
 const extraToys = () => TOYS.reduce((a, t, i) => a + Math.max(0, toyN(i) - 1) * TOY_TIERS[t[2]].sell, 0);
 
 /* ---------- pictures ---------- */
@@ -51,7 +51,7 @@ function toysView(on) {
   if (toyTab === 'list') return top + toyList(on, go, have, all); if (toyTab === 'sets') return top + toySetsView();
   go('toy1', () => buyToys(1)); go('toy10', () => buyToys(10)); const L = lastToys;
   return top + `<p class="toynote"><b>This is meant for late in the game.</b> The toys only give very small bonuses, so early on it’s a waste of coins. Buy everything that you want from Korone first.</p>
-  <div class="row"><button id="toy1" ${META.pearls < TOY_COST ? 'disabled' : ''}>1 capsule for ${TOY_COST} coins</button><button id="toy10" ${META.pearls < TOY_TEN ? 'disabled' : ''}>10 capsules for ${TOY_TEN} coins</button></div>
+  <div class="row"><button id="toy1" ${META.coins < TOY_COST ? 'disabled' : ''}>1 capsule for ${TOY_COST} coins</button><button id="toy10" ${META.coins < TOY_TEN ? 'disabled' : ''}>10 capsules for ${TOY_TEN} coins</button></div>
   <div class="toygot${L?.got.length === 1 ? ' one' : ''}" aria-live="polite">${L ? L.got.map(([i, fresh], k) => { const [n, , r] = TOYS[i]; return `<div class="toycard t${r}" style="--c:${TOY_TIERS[r].c};animation-delay:${k * 70}ms">${fresh ? '<u>New</u>' : ''}<span>${toyPic(i, L.got.length === 1 ? 1.5 : 1)}</span><b>${n}</b>${toyStars(r)}<small>${fresh ? (L.got.length === 1 ? toyText(i) : TOY_TIERS[r].n) : `You have ${toyN(i)}`}</small></div>` }).join('') : ''}</div>
   ${L ? L.done.map(s => `<p class="toydone">You finished the set “${s[0]}”! You have ${buffText(s)} while you own all of it.</p>`).join('') : ''}
   <h3>What’s in the machine</h3><div class="toyodds">${TOY_TIERS.map((t, r) => r ? `<div style="--c:${t.c}">${toyStars(r)}<b>${t.n}</b><small>${+(t.p * 100).toFixed(1)}% chance</small><small>${toysOf[r].filter(toyN).length} of ${toysOf[r].length} found</small><small>Sells for ${t.sell}</small></div>` : '').join('')}</div>

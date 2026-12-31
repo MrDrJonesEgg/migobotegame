@@ -1,6 +1,6 @@
 /* Penlight Knights: later foes, and a shared set of attack patterns that the later bosses are composed from. */
 Object.assign(AI, {
-  dummy() { }, /* the Straw Knight only stands there */
+  dummy() { }, /* the practice dummy only stands there */
   bubble(f, d, a, go, dt, to) { go(f.spd * (d < 160 ? 1.5 : 1), a + Math.sin(f.ph * 1.7) * .6); if (d < f.r + p.r + 2) { bonk(f, a); f.popped = 1; kill(f, 'self') } },
   skip(f, d, a, go, dt, to) {
     if (f.st === 'chase') { go(f.spd); if (d < 280 && f.t <= 0) { to('wind', .45); f.n = 0; f.tell = { x: p.x, y: p.y, r: 44 } } }
@@ -51,8 +51,8 @@ const SCORES = {
     [.34, [['charge', { k: 5, v: 900, w: .28, trail: 1, end: 10 }], ['spiral', { m: 4, k: 36, v: 195 }], ['curtain', { k: 5, v: 255, g: .85 }], ['hop', { k: 5, r: 92, n: 10, w: .26 }], ['fan', { n: 11, k: 5, g: .32 }]], 'She’s not holding back any more!', .68]] },
   brew: { rest: .65, near: 145, poke: .7, phases: [
     [1, [['hop', { k: 4, r: 88, n: 8, w: .32 }], ['spiral', { m: 3, k: 34 }], ['charge', { k: 4, dur: .35, v: 920, w: .3 }], ['pools', { n: 4, k: 3, z: { coffee: 1 } }], ['fan', { n: 7, k: 4, g: .38 }]]],
-    [.68, [['hop', { k: 5, r: 88, n: 10, w: .26 }], ['spiral', { m: 4, k: 40, v: 205 }], ['charge', { k: 5, dur: .35, v: 980, w: .26, end: 6 }], ['fan', { n: 9, k: 5, g: .32 }], ['curtain', { k: 4, v: 240, g: .95 }], ['call', { kinds: ['bean'], n: 4 }]], 'The Baroness had another espresso!', .78],
-    [.34, [['charge', { k: 7, dur: .32, v: 1040, w: .22, end: 6 }], ['spiral', { m: 5, k: 44, v: 210 }], ['ring', { n: 22, k: 5, g: .36 }], ['homing', { n: 6, k: 3 }], ['hop', { k: 6, r: 88, n: 10, w: .22 }]], 'Way too much caffeine!', .6]] },
+    [.68, [['hop', { k: 5, r: 88, n: 10, w: .26 }], ['spiral', { m: 4, k: 40, v: 205 }], ['charge', { k: 5, dur: .35, v: 980, w: .26, end: 6 }], ['fan', { n: 9, k: 5, g: .32 }], ['curtain', { k: 4, v: 240, g: .95 }], ['call', { kinds: ['bean'], n: 4 }]], 'Towa has started playing seriously!', .78],
+    [.34, [['charge', { k: 7, dur: .32, v: 1040, w: .22, end: 6 }], ['spiral', { m: 5, k: 44, v: 210 }], ['ring', { n: 22, k: 5, g: .36 }], ['homing', { n: 6, k: 3 }], ['hop', { k: 6, r: 88, n: 10, w: .22 }]], 'She’s on her last life, and she’s furious!', .6]] },
   /* the first of the bosses after Suisei. She is about as hard as Suisei's second form one show higher */
   tallow: { rest: .55, poke: .65, near: 180, phases: [
     [1, [['staff', { k: 32, lines: 7, v: 255 }], ['homing', { n: 6, k: 2 }], ['pulse', { k: 3, gaps: 3 }], ['waves', { n: 5, k: 13 }], ['toll', { k: 4 }], ['hands', { m: 2, turn: .65, dur: 4, c: '#cdbcf5' }]]],
@@ -78,9 +78,9 @@ const SCORES = {
     [.25, [['charge', { k: 7, dur: .34, v: 1030, w: .22, end: 12 }], ['flower', { n: 20, k: 7, g: .33, c: 1.1 }], ['homing', { n: 9, k: 3 }], ['curtain', { k: 6, v: 258, g: .78 }], ['orbit', { n: 16, rings: 3, hold: 2.2, aim: 1 }], ['hands', { m: 4, turn: .52, dur: 5, c: '#ffd257', with: 1 }]], 'She’s going all out!', .63, ['ring', { n: 8, v: 130 }, 1.15]]] },
   first: { rest: .7, poke: .8, near: 180, phases: [
     [1, [['hop', { k: 3, r: 105, n: 10 }], ['curtain', { k: 4 }], ['nova', { r: 170, k: 3 }], ['homing', { n: 6, k: 2 }]]],
-    [.75, [['spiral', { m: 5, k: 42 }], ['charge', { k: 4, v: 900, end: 10, w: .32 }], ['rows', { k: 9 }], ['pools', { n: 6, k: 3 }], ['ring', { n: 22, k: 4 }]], 'It’s starting to crack open!', .85],
-    [.5, [['pull', { k: 9, n: 14 }], ['curtain', { k: 5, v: 245, g: .9 }], ['hop', { k: 5, r: 105, n: 12, w: .28 }], ['homing', { n: 8, k: 3 }], ['blink', {}]], 'The cracks are glowing!', .72],
-    [.22, [['spiral', { m: 8, k: 60, turn: .1, v: 170 }], ['charge', { k: 6, v: 1000, end: 12, w: .22 }], ['nova', { r: 170, k: 4 }], ['curtain', { k: 6, v: 255, g: .78 }], ['rows', { k: 9, g: .32 }]], 'Almost there, don’t let up!', .6]] }
+    [.75, [['spiral', { m: 5, k: 42 }], ['charge', { k: 4, v: 900, end: 10, w: .32 }], ['rows', { k: 9 }], ['pools', { n: 6, k: 3 }], ['ring', { n: 22, k: 4 }]], 'Sora is starting her second song!', .85],
+    [.5, [['pull', { k: 9, n: 14 }], ['curtain', { k: 5, v: 245, g: .9 }], ['hop', { k: 5, r: 105, n: 12, w: .28 }], ['homing', { n: 8, k: 3 }], ['blink', {}]], 'Now she’s singing everybody else’s songs!', .72],
+    [.22, [['spiral', { m: 8, k: 60, turn: .1, v: 170 }], ['charge', { k: 6, v: 1000, end: 12, w: .22 }], ['nova', { r: 170, k: 4 }], ['curtain', { k: 6, v: 255, g: .78 }], ['rows', { k: 9, g: .32 }]], 'This one is a slow song, but it isn’t an easy one.', .6]] }
 };
 function perform(f, d, a, go, dt, to) {
   const C = SCORES[f.kind], ph = C.phases; let i = f.phase || 0; while (i + 1 < ph.length && f.hp < f.max * ph[i + 1][0]) i++;
@@ -125,22 +125,22 @@ let beams = [], wind = null;
 Object.assign(SCORES, {
   juicer: { rest: 1.05, near: 150, poke: 1, phases: [
     [1, [['lob', { n: 3, k: 2 }], ['whip', { k: 34 }], ['hop', { k: 3, r: 90, n: 8 }], ['fan', { n: 7, k: 3 }]]],
-    [.6, [['lob', { n: 4, k: 3, p: 12 }], ['whip', { k: 44, two: 1 }], ['flower', { n: 10, k: 4 }], ['hop', { k: 4, r: 95, n: 10, w: .32 }], ['call', { kinds: ['lemon'], n: 3 }]], 'Big Squeeze is pressing harder!', .82]] },
+    [.6, [['lob', { n: 4, k: 3, p: 12 }], ['whip', { k: 44, two: 1 }], ['flower', { n: 10, k: 4 }], ['hop', { k: 4, r: 95, n: 10, w: .32 }], ['call', { kinds: ['lemon'], n: 3 }]], 'Kaela is grinding even harder!', .82]] },
   jar: { rest: .85, near: 200, poke: 1.1, phases: [
     [1, [['pools', { n: 4, k: 3, z: { jam: 1, hold: .3 } }], ['spiral', { m: 2, k: 36 }], ['fan', { n: 7, k: 3 }], ['lob', { n: 3, k: 2 }], ['call', { kinds: ['berry'], n: 3 }]]],
     [.6, [['pools', { n: 5, k: 3, z: { jam: 1, hold: .3 } }], ['flower', { n: 12, k: 5 }], ['spiral', { m: 3, k: 42 }], ['cage', { k: 1 }], ['stars', { n: 9, k: 2 }], ['call', { kinds: ['berry', 'puff'], n: 4 }]], 'Bae is rolling the dice!', .82],
     [.28, [['spiral', { m: 4, k: 46, v: 175 }], ['flower', { n: 14, k: 6 }], ['cage', { k: 2 }], ['fan', { n: 11, k: 4, g: .4 }]], 'She’s losing her patience!', .7]] },
   icebox: { rest: .8, near: 170, poke: .9, phases: [
     [1, [['stars', { n: 9, k: 2 }], ['ring', { n: 16, k: 3 }], ['charge', { k: 3, v: 760 }], ['falls', { k: 3 }], ['call', { kinds: ['cube', 'tin'], n: 2 }]]],
-    [.6, [['stars', { n: 12, k: 3, g: .8 }], ['flower', { n: 14, k: 5 }], ['cage', { k: 2 }], ['falls', { k: 4, v: 220 }], ['charge', { k: 4, v: 860, end: 10 }]], 'Sir Frostwell drops the temperature!', .82],
-    [.28, [['stars', { n: 14, k: 4, g: .65 }], ['jets', { n: 3, k: 5, c: '#c9f2ff' }], ['spiral', { m: 5, k: 44, v: 175 }], ['cage', { k: 2, v: 105 }]], 'No more manners!', .7]] },
+    [.6, [['stars', { n: 12, k: 3, g: .8 }], ['flower', { n: 14, k: 5 }], ['cage', { k: 2 }], ['falls', { k: 4, v: 220 }], ['charge', { k: 4, v: 860, end: 10 }]], 'Lamy has opened all of the windows!', .82],
+    [.28, [['stars', { n: 14, k: 4, g: .65 }], ['jets', { n: 3, k: 5, c: '#c9f2ff' }], ['spiral', { m: 5, k: 44, v: 175 }], ['cage', { k: 2, v: 105 }]], 'She isn’t being polite any more!', .7]] },
   can: { rest: .58, near: 170, poke: .55, phases: [
     [1, [['rain', { k: 54, n: 3 }], ['whip', { k: 52, two: 1 }], ['lob', { n: 5, k: 3, g: .7 }], ['charge', { k: 4, v: 880, w: .34, trail: 1, end: 10 }], ['flower', { n: 14, k: 6, g: .38 }], ['snake', { n: 3, k: 15 }]], '', .95, ['rain', { n: 1, v: 190 }, .5]],
     [.66, [['whip', { k: 62, two: 1, v: 285 }], ['falls', { k: 5, v: 225, g: .92 }], ['stars', { n: 14, k: 3, g: .82 }], ['flower', { n: 18, k: 7, g: .35 }], ['snake', { n: 4, k: 17 }], ['orbit', { n: 14, hold: 2.3, aim: 1 }], ['call', { kinds: ['snap', 'drip'], n: 3 }]], 'Fauna is pouring it on!', .78, ['rain', { n: 1, v: 205 }, .28]],
     [.33, [['hands', { m: 3, turn: .62, dur: 4.6, c: '#8fd6ee', with: 1 }], ['lob', { n: 6, k: 4, p: 14, g: .65 }], ['whip', { k: 70, two: 1, v: 295 }], ['cage', { k: 3, g: 1.35 }], ['curtain', { k: 5, v: 245, g: .88 }], ['snake', { n: 4, k: 18 }], ['charge', { k: 5, v: 920, w: .3, trail: 1, end: 10 }]], 'The whole Glasshouse is flooding!', .66, ['rain', { n: 1, v: 220 }, .19]]] },
   clock: { rest: .7, near: 200, poke: .9, phases: [
     [1, [['hands', { m: 2, turn: .7, dur: 4.2 }], ['ring', { n: 12, k: 5, g: .5 }], ['stars', { n: 12, k: 2 }], ['flower', { n: 12, k: 5 }], ['blink', {}]]],
-    [.66, [['hands', { m: 3, turn: .62, dur: 4.6, with: 1 }], ['cage', { k: 3, g: 1.5 }], ['jets', { n: 3, k: 4 }], ['spiral', { m: 4, k: 48 }], ['call', { kinds: ['cog', 'jackbox'], n: 2 }]], 'Madam Cuckoo is running fast!', .8],
+    [.66, [['hands', { m: 3, turn: .62, dur: 4.6, with: 1 }], ['cage', { k: 3, g: 1.5 }], ['jets', { n: 3, k: 4 }], ['spiral', { m: 4, k: 48 }], ['call', { kinds: ['cog', 'jackbox'], n: 2 }]], 'Kronii is speeding up!', .8],
     [.33, [['hands', { m: 4, turn: .55, dur: 5, with: 1 }], ['stars', { n: 12, k: 4, g: .7 }], ['flower', { n: 18, k: 7, g: .34 }], ['cage', { k: 3, g: 1.25, v: 104 }], ['blink', {}]], 'Time’s nearly up!', .66, ['ring', { n: 6, v: 120 }, 1.3]]] },
   vane: { rest: .65, near: 230, poke: .7, phases: [
     [1, [['charge', { k: 4, v: 900, w: .36, end: 6 }], ['curtain', { k: 4, v: 240, g: .95 }], ['whip', { k: 46 }], ['windup', {}], ['stars', { n: 10, k: 2 }]]],

@@ -16,7 +16,7 @@ const touches = (o, r) => Math.hypot(o.x - p.x, o.y - p.y) < r, walkS = () => 20
 /* a prop is an entry in `pots` with `on`, which runs when you hit it, and `look`, which draws it */
 const prop = o => { const q = { r: 20, ...o }; pots.push(q); return q };
 const smashPlain = smash; smash = function (o) { if (!o.on) return smashPlain(o); if (o.gone || o.cdT > T) return; o.cdT = T + .2; o.shake = .2; o.on(o) };
-const crockPlain = crock; crock = o => o.look ? o.look(o) : crockPlain(o);
+const eggPlain = eggArt; eggArt = o => o.look ? o.look(o) : eggPlain(o);
 /* balls are props that you knock around. A swing sends them the way you’re aiming, and they bend a little towards whatever they are meant to hit. Anything else pushes them away from you */
 let kickWay = null; const ballGoals = () => stage.type === 'cook' ? [stage.R] : stage.type === 'bombs' ? stage.R.p : stage.type === 'bowl' ? foes : boss && !boss.dead && pots.some(o => o.fuse) ? [boss] : [];
 function ballWay(o, a) { let b = a, m = via === 'key' && aimMouse ? .2 : .42; for (const q of ballGoals()) { const c = Math.atan2(q.y - o.y, q.x - o.x), d = Math.abs(Math.atan2(Math.sin(c - a), Math.cos(c - a))); if (d < m) { m = d; b = c } } return b }
@@ -236,11 +236,11 @@ theme('echoes', 7, 'Sing it back', 'Watch the lights, and then step on them in t
 });
 
 /* ---------- 8: The Ancient Depths ---------- */
-theme('sleeper', 8, 'Don’t wake it up', 'Collect the pearls, and stand still whenever the eye is open', 'The Ancient Tako saw you move.', { size: [1180, 900] }, {
+theme('sleeper', 8, 'Don’t wake it up', 'Collect the bubbles, and stand still whenever the eye is open', 'The Ancient Tako saw you move.', { size: [1180, 900] }, {
   init(R) { Object.assign(R, { x: mapW / 2, y: mapH / 2, e: 0, t: 2.4, got: 0, need: easeN(9, 12), l: [], glow: [{ x: mapW / 2, y: mapH / 2, r: 330 }] }) },
   tick(R, dt) { const h = hardness(); while (R.l.length < 3) { const a = rnd(0, TAU), d = rnd(190, 400), q = { x: R.x + Math.cos(a) * d * 1.2, y: R.y + Math.sin(a) * d * .9 }; if (q.x > 60 && q.x < mapW - 60 && q.y > 80 && q.y < mapH - 60 && !touches(q, 150)) R.l.push(q) } if ((R.t -= dt) <= 0) { R.e = (R.e + 1) % 3; R.t = R.e === 0 ? (rnd(1.5, 3) - h * .05) * ease(1, .8) : R.e === 1 ? Math.max(.5, .8 - h * .03) * ease(1, .84) : 1.35; if (R.e === 1) as('eblink').snd(160, .6, 'sine', .09, 240); if (R.e === 2) { R.seen = 0; as('alarm').snd(620, .2, 'sawtooth', .05, 300) } } if (R.e === 2 && R.t < 1.15 && !R.seen && (p.walk || p.dash > 0 || p.lunge)) { R.seen = 1; bump(12); burn(1.1); if (mode !== 'play') return; const f = trapAt(R.x, R.y, .8), a = Math.atan2(p.y - R.y, p.x - R.x); for (let i = 0; i < 9 + (h | 0); i++) shoot(f, a + (i - 4) * .16, 230, 10) } if (Math.hypot(p.x - R.x, p.y - R.y) < 120) { const a = Math.atan2(p.y - R.y, p.x - R.x); p.x = R.x + Math.cos(a) * 121; p.y = R.y + Math.sin(a) * 121 } R.l = R.l.filter(q => { if (!touches(q, 36)) return true; R.got++; as('coin').tune(988, 1319); puff(q.x, q.y, '#e8f7d0', 10); return false }); if (R.got >= R.need) finishStage() },
   draw: R => [[R.y + 60, () => { shadow(R.x, R.y + 74, 120); pic('dregs', 220, R.y + 92 + Math.sin(T * 1.6) * 5, { x: R.x, still: R.e < 2 ? 1 : 0 }); at(R.x, R.y - 40, () => { const o = R.e === 2 ? 1 : R.e === 1 ? .25 + Math.sin(T * 30) * .08 : .06; ell(0, 0, 50, 32 * o + 6, '#12080f'); if (o > .1) { ell(0, 0, 44, 32 * o, '#fff'); ell(clamp((p.x - R.x) / 12, -16, 16), 0, 15, 28 * o, DANGER); ell(clamp((p.x - R.x) / 12, -16, 16), 0, 6, 18 * o, '#12080f') } }); if (R.e === 0) label('Asleep', R.x, R.y - 120, '#a9e6cd'); else label(R.e === 1 ? 'It’s waking up!' : 'Don’t move!', R.x, R.y - 120, '#ff8f9f') }], ...R.l.map(q => [q.y, () => { glowAt(q.x, q.y, 50, '#e8f7d0', .9); ell(q.x, q.y, 13, 13, '#f7fbea'); ell(q.x - 4, q.y - 5, 4, 4, '#fff') }])],
-  goal: R => `${R.got} of ${R.need} pearls collected`, points: R => R.l
+  goal: R => `${R.got} of ${R.need} bubbles collected`, points: R => R.l
 });
 
 /* ---------- 9: The Glasshouse ---------- */

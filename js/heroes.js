@@ -1,9 +1,9 @@
 /* Penlight Knights: the five friends. Each has a tool, a special, three perks and two blends of their own, and a small lasting tree. */
-Object.assign(TOOLS[0], { who: 'Gura', kind: 'the snail', tool: 'Teaspoon', hp: 100, spd: 0, guard: 0, special: 'Shark Geyser', short: 'Burst', res: 'Steam', cost: 40, sd: 'You let out a blast of steam that pushes foes back and clears away nearby shots. It can only clear shots about once a second.', bio: 'Gura is good at a bit of everything, which makes her a great place to start.', lid: [-7, -24] });
-Object.assign(TOOLS[1], { who: 'Ame', kind: 'the cricket', tool: 'Pastry Fork', hp: 90, spd: 8, guard: 0, special: 'Needle Dash', short: 'Needle', res: 'Nerve', cost: 34, sd: 'You dash in a straight line and hit everyone in your way. Nothing can hurt you while you’re dashing.', bio: 'Ame is quick and hits hard, but he can’t take many hits himself.', lid: [4, -38] });
-Object.assign(TOOLS[2], { who: 'Mori', kind: 'the tortoise', tool: 'Rolling Pin', hp: 130, spd: -10, guard: 6, special: 'Grave Slam', short: 'Slam', res: 'Grit', cost: 44, sd: 'You jump up and slam into the ground, which clears away nearby shots about once a second. You also get a barrier that soaks up damage and slowly wears off.', bio: 'Mori is slow but very hard to beat, so he’s a good choice if you like to take your time.', lid: [-6, -28] });
-Object.assign(TOOLS[3], { who: 'Kiara', kind: 'the hermit crab', tool: 'Butter Knives', hp: 92, spd: 5, guard: 0, special: 'Phoenix Whirl', short: 'Whirl', res: 'Fizz', cost: 40, sd: 'You spin around with both knives out and knock away any shots you touch for the first 1.5 seconds. You can still move while you spin.', bio: 'Kiara never stops moving, and does best when landing a lot of quick hits.', lid: [-14, -30] });
-Object.assign(TOOLS[4], { who: 'Ina', kind: 'the goldfish', tool: 'Pea Straw', hp: 82, spd: 3, guard: 0, special: 'Summon Tako', short: 'Fountain', res: 'Dew', cost: 38, sd: 'You place a fountain that squirts water at nearby foes for a while. You can have up to three at once.', bio: 'Ina fights from far away and gets hurt easily, so it’s best to keep your distance.', lid: [-2, -40] });
+Object.assign(TOOLS[0], { who: 'Gura', kind: 'the shark', tool: 'Trident', hp: 100, spd: 0, guard: 0, special: 'Shark Geyser', short: 'Burst', res: 'Energy', cost: 40, sd: 'You set off a huge geyser that pushes foes back and clears away nearby shots. It can only clear shots about once a second.', bio: 'Gura is good at a bit of everything, which makes her a great place to start.', lid: [-7, -24] });
+Object.assign(TOOLS[1], { who: 'Ame', kind: 'the detective', tool: 'Syringe', hp: 90, spd: 8, guard: 0, special: 'Needle Dash', short: 'Needle', res: 'Energy', cost: 34, sd: 'You dash in a straight line and hit everyone in your way. Nothing can hurt you while you’re dashing.', bio: 'Ame is quick and hits hard, but she can’t take many hits herself.', lid: [4, -38] });
+Object.assign(TOOLS[2], { who: 'Mori', kind: 'the reaper', tool: 'Scythe', hp: 130, spd: -10, guard: 6, special: 'Grave Slam', short: 'Slam', res: 'Energy', cost: 44, sd: 'You jump up and slam into the ground, which clears away nearby shots about once a second. You also get a barrier that soaks up damage and slowly wears off.', bio: 'Mori is slow but very hard to beat, so she’s a good choice if you like to take your time.', lid: [-6, -28] });
+Object.assign(TOOLS[3], { who: 'Kiara', kind: 'the phoenix', tool: 'Carving Knives', hp: 92, spd: 5, guard: 0, special: 'Phoenix Whirl', short: 'Whirl', res: 'Energy', cost: 40, sd: 'You spin around with both knives out and knock away any shots you touch for the first 1.5 seconds. You can still move while you spin.', bio: 'Kiara never stops moving, and does best when landing a lot of quick hits.', lid: [-14, -30] });
+Object.assign(TOOLS[4], { who: 'Ina', kind: 'the priestess', tool: 'Ink Brush', hp: 82, spd: 3, guard: 0, special: 'Summon Tako', short: 'Tako', res: 'Energy', cost: 38, sd: 'You call a tako that shoots ink at nearby foes for a while. You can have up to three at once.', bio: 'Ina fights from far away and gets hurt easily, so it’s best to keep your distance.', lid: [-2, -40] });
 for (const t of TOOLS) t.n = t.who;
 
 const HAND = { spoon: [22, 8], fork: [25, 7], pin: [44, 8], knives: [32, 6], straw: [24, 6] };
@@ -13,19 +13,19 @@ const tx = (s, H = hero(p?.tool || META.tool)) => s.replaceAll('{S}', H.special)
 
 PERKS.find(k => k.id === 'fog').hero = 'spoon';
 PERKS.push(
-  { id: 'echo', w: 'b', hero: 'spoon', n: 'Second whistle', d: 'Shark Geyser goes off again a moment later, at 35% of its strength.', max: 2 },
+  { id: 'echo', w: 'b', hero: 'spoon', n: 'Echo', d: 'Shark Geyser goes off again a moment later, at 35% of its strength.', max: 2 },
   { id: 'air', w: 'b', hero: 'spoon', n: 'Clear the air', d: 'Shark Geyser sends any shots it catches back at your foes.', max: 1 },
-  { id: 'thread', w: 'b', hero: 'fork', n: 'Running stitch', d: 'Every foe you pass in a Needle Dash gives you 4 energy and makes the dash hit the next one 15% harder.', max: 3 },
-  { id: 'tack', w: 'b', hero: 'fork', n: 'Dropped pins', d: 'Needle Dash drops needles behind you that hurt foes for 3 seconds.', max: 3 },
+  { id: 'thread', w: 'b', hero: 'fork', n: 'Chain reaction', d: 'Every foe you pass in a Needle Dash gives you 4 energy and makes the dash hit the next one 15% harder.', max: 3 },
+  { id: 'tack', w: 'b', hero: 'fork', n: 'Dropped needles', d: 'Needle Dash drops needles behind you that hurt foes for 3 seconds.', max: 3 },
   { id: 'again', w: 'b', hero: 'fork', n: 'And back again', d: 'After a Needle Dash you dash back to where you started, and hit for 60% as much on the way.', max: 1 },
   { id: 'quake', w: 'b', hero: 'pin', n: 'Aftershock', d: 'A wider, weaker tremor follows each Grave Slam.', max: 3 },
-  { id: 'dough', w: 'b', hero: 'pin', n: 'Extra padding', d: 'The barrier you get from Grave Slam is bigger by 5% of your max health.', max: 3 },
+  { id: 'dough', w: 'b', hero: 'pin', n: 'Thicker barrier', d: 'The barrier you get from Grave Slam is bigger by 5% of your max health.', max: 3 },
   { id: 'flour', w: 'b', hero: 'pin', n: 'Grave dust', d: 'Grave Slam leaves a cloud of grave dust that slows foes and slowly hurts them.', max: 2 },
   { id: 'long', w: 'b', hero: 'knives', n: 'Long spin', d: 'Phoenix Whirl lasts 0.4 seconds longer.', max: 3 },
   { id: 'blade', w: 'b', hero: 'knives', n: 'Loose blades', d: 'Phoenix Whirl throws knives in every direction while you spin.', max: 3 },
   { id: 'eddy', w: 'b', hero: 'knives', n: 'Undertow', d: 'Phoenix Whirl pulls foes in towards you.', max: 1 },
-  { id: 'pod', w: 'b', hero: 'straw', n: 'Second spout', d: 'Your takos fire one more shot of ink at a time.', max: 2 },
-  { id: 'root', w: 'b', hero: 'straw', n: 'Overflow', d: 'Your takos last 2.5 seconds longer, and the ink around them slows foes down.', max: 3 },
+  { id: 'pod', w: 'b', hero: 'straw', n: 'Double ink', d: 'Your takos fire one more shot of ink at a time.', max: 2 },
+  { id: 'root', w: 'b', hero: 'straw', n: 'Spreading ink', d: 'Your takos last 2.5 seconds longer, and the ink around them slows foes down.', max: 3 },
   { id: 'bloom', w: 'b', hero: 'straw', n: 'Last splash', d: 'Your takos burst when they run out, which hurts any foes nearby.', max: 3 }
 );
 BLENDS.find(b => b.id === 'loco').hero = 'spoon';
@@ -92,7 +92,7 @@ function plant(x, y, scale = 1, life = 1) {
 function wilt(o) { if (o.gone) return; o.gone = true; puff(o.x, o.y, '#a48be0', 10); const R = 105 * S.size, u = { seen: new Set() }; if (NS.spoutPop) { ring(o.x, o.y, R, '#8fd6ee'); for (const f of around(o.x, o.y, R)) specialHit(f, NS.spoutPop / 100, u, { ang: Math.atan2(f.y - o.y, f.x - o.x), kb: 220 }) } if (!pk('bloom')) return; ring(o.x, o.y, R, S.b.cracker ? '#ff9d6b' : '#8fd6ee'); puff(o.x, o.y, '#dff6fb', 18, 260, 7); as('takogone').snd(260, .25, 'triangle', .1, 90); for (const f of around(o.x, o.y, R)) specialHit(f, S.boil * .5 * pk('bloom') * o.k, u, { ang: Math.atan2(f.y - o.y, f.x - o.x), kb: 260, scald: S.b.cracker ? 1.2 : 0 }); if (S.b.cracker) for (let i = 0; i < 8; i++) dart(o.x, o.y, i / 8 * TAU, 480, { m: S.boil * .25 * o.k, dart: '#ffb08a', t: .6 }) }
 const pins = (x, y) => clouds.push({ x, y, r: 26, t: 3, m: 3, tick: 0, k: Math.max(1, pk('tack')) * (S.b.cushion ? 1.7 : 1.1), look: 'pins' });
 
-/* returns true while a special is moving Tansy and friends about */
+/* returns true while a special is moving the player and her friends about */
 function specialMove(dt) {
   if (p.lunge) {
     const L = p.lunge, v = 1150; L.t -= dt; p.x += L.dx * v * dt; p.y += L.dy * v * dt; L.gap += v * dt; fx.push({ x: p.x, y: p.y, vx: 0, vy: 0, c: '#dfe8f2', r: 11, t: .25, m: .25 });

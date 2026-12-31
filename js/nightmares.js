@@ -20,7 +20,7 @@ const NIGHT_OF = LEVELS.map((l, i) => canNight(i) ? l.boss : null).filter(Boolea
 EYES.vesper = [[.583, .517, .783, .522, .042]];
 /* Watame's hive can be reached from the Nightmare Glasshouse. She isn't in NIGHT_OF, because that list is about levels */
 for (const k of [...NIGHT_OF, 'vesper']) {
-  const o = FOES[k], x = 'x' + k; FOES[x] = { ...o, n: 'Nightmare ' + o.n, of: k, secret: 1, night: 1, xp: o.xp * 2, pearl: o.pearl * 2, hard: (o.hard || 1) * 2.775, bite: (o.bite || 1) * 1.35, d: `This is what ${o.n.split(',')[0]} turns into when the nightmare gets hold of her. She’s much faster and far less friendly. The Nightmare Haze shoots at you too, and it protects her for a few seconds every time she gets angrier.` };
+  const o = FOES[k], x = 'x' + k; FOES[x] = { ...o, n: 'Nightmare ' + o.n, of: k, secret: 1, night: 1, xp: o.xp * 2, coin: o.coin * 2, hard: (o.hard || 1) * 2.775, bite: (o.bite || 1) * 1.35, d: `This is what ${o.n.split(',')[0]} turns into when the nightmare gets hold of her. She’s much faster and far less friendly. The Nightmare Haze shoots at you too, and it protects her for a few seconds every time she gets angrier.` };
   const base = SPRITE[k]; SPRITE[x] = f => { const a = g.globalAlpha; for (let i = 0; i < 3; i++) { g.globalAlpha = a * (.2 - i * .05); ell(Math.sin(f.ph * 1.7 + i * 2) * 8, o.r * .2 + i * 4, o.r * (1.25 + i * .22), o.r * (1.15 + i * .2), '#5c0a22') } g.globalAlpha = a; inNight(.7, base)({ ...f, mad: false }) }
 }
 /* Suisei's second form: the same chainsaw with every colour running over it */

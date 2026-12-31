@@ -115,7 +115,7 @@ const summonPlain = summonBoss; summonBoss = (k, t) => summonPlain(p.prac?.k ===
 const LOOK_AT = { dark: 2.3, peek: 3.2, words: 4.9, end: 8 };
 function fakeWin(f) {
   shots = shots.filter(s => s.mine); zones = []; beams = []; flood = null; f.safe = 0; f.voy = 0; f.hp = 1; stage.lime = null; for (const q of foes) if (q !== f && !q.dead) { q.dead = true; puff(q.x, q.y, '#fff6e4', 6) } const again = !!META.flags.elite;
-  if (!inPractice()) { /* this is where the run is won. Nothing after this can take it away */ p.won = true; p.elite = 1; META.flags.elite = true; META.foes.migo = (META.foes.migo || 0) + 1; (META.beat ??= {}).migo = Math.max(META.beat.migo || 0, p.steep + 1); deed('boss'); bond(40); if (p.tool !== 'spoon') deed('friendboss'); const n = Math.round(FOES.migo.pearl * (p.loop ? .4 * loopPay() : .5) * S.pearl); p.pearls += n; p.earned += n; deed('pearl', n); openDoors(META); checkCups(); checkUnlocks(); save() }
+  if (!inPractice()) { /* this is where the run is won. Nothing after this can take it away */ p.won = true; p.elite = 1; META.flags.elite = true; META.foes.migo = (META.foes.migo || 0) + 1; (META.beat ??= {}).migo = Math.max(META.beat.migo || 0, p.steep + 1); deed('boss'); bond(40); if (p.tool !== 'spoon') deed('friendboss'); const n = Math.round(FOES.migo.coin * (p.loop ? .4 * loopPay() : .5) * S.coin); p.coins += n; p.earned += n; deed('coin', n); openDoors(META); checkCups(); checkUnlocks(); save() }
   toasts = []; $('toast').style.opacity = 0; encore = { miko: 1, f, m: LOOK_AT.end, t: again ? LOOK_AT.end - LOOK_AT.dark + .5 : LOOK_AT.end }; mode = 'encore'; $('hud').hidden = true; if (!again) as('clear').tune(523, 659, 784, 1047, 1319, 1568)
 }
 const killElite = kill; kill = function (f, src) {

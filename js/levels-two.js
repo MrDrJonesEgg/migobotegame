@@ -7,29 +7,29 @@ LEVELS.push(
   { name: 'Oni Summer Festival', base: '#7c3038', alt: '#8a3a42', bush: '#3a1218', top: '#ff9d5c', bloom: ['#ffcf5c', '#ff6b6b', '#fff6e4'], ground: 'tile', patch: 'vent', root: 262, kinds: ['frog', 'neko', 'wick', 'whisk', 'gust'], boss: 'ayame' }
 );
 Object.assign(FOES, {
-  carrot: { n: 'Runaway Carrot', hp: 34, dmg: 11, r: 19, spd: 95, xp: 13, pearl: 1, d: 'It digs underground and comes up right below you, so keep an eye on the dirt.' },
-  robo: { n: 'Ame Bot', hp: 46, dmg: 11, r: 20, spd: 62, xp: 15, pearl: 2, d: 'It rolls around on its treads and takes its time to aim before it fires three quick shots.' },
-  clown: { n: 'Clown Gigi', hp: 44, dmg: 12, r: 20, spd: 80, xp: 15, pearl: 2, d: 'The balls that she juggles bounce off the walls a few times.' },
-  hatter: { n: 'Magic Tako', hp: 40, dmg: 12, r: 18, spd: 70, xp: 16, pearl: 2, d: 'It vanishes and reappears somewhere else, and then it throws a handful of cards at you.' },
-  ssrb: { n: 'Breakdancing SSRB', hp: 60, dmg: 13, r: 20, spd: 105, xp: 18, pearl: 2, d: 'It spins on its head and shots fly out in every direction. It gets dizzy afterwards.' },
-  loaf: { n: 'Sleepy Raora', hp: 48, dmg: 15, r: 19, spd: 40, xp: 18, pearl: 2, d: 'She lines up one very fast shot from far away, so get out of the way when you see the red line.' },
-  tome: { n: 'Ao-chan', hp: 62, dmg: 13, r: 20, spd: 72, xp: 20, pearl: 2, d: 'This book rips out its own pages. They hang in the air for a moment before they fly at you.' },
-  spook: { n: 'Bedsheet Mumei', hp: 52, dmg: 14, r: 18, spd: 118, xp: 18, pearl: 2, d: 'She drifts from side to side while she comes for you, and she takes some of your energy if she touches you.' },
-  frog: { n: 'Kiara Frog', hp: 72, dmg: 15, r: 21, spd: 70, xp: 21, pearl: 2, d: 'It takes one enormous jump and splashes everything around the place where it lands.' },
-  neko: { n: 'Kiara Cat', hp: 58, dmg: 14, r: 19, spd: 150, xp: 20, pearl: 2, d: 'It walks in circles around you until it suddenly runs through you twice.' },
-  thief: { n: 'Scheming Otomo', hp: 26, dmg: 9, r: 18, spd: 112, xp: 9, pearl: 1, d: 'It only cares about the merch, and it runs straight for it.' },
-  speaker: { n: 'Rehearsal Speaker', hp: 1, dmg: 10, r: 30, spd: 0, xp: 0, pearl: 0, hidden: 1, d: '' },
-  peko: { n: 'Usada Pekora, the Construction Boss', r: 54, spd: 95, xp: 130, pearl: 40, boss: 1, at: 5, bite: .8, hard: .84, d: 'She’s building an amusement park here, and she doesn’t have a permit for any of it.' },
-  polka: { n: 'Omaru Polka, the Ringmaster', r: 54, spd: 95, xp: 180, pearl: 50, boss: 1, at: 8, hard: .95, d: 'She sold a ticket to everybody in the plaza, and now she has to put on a show for them.' },
-  botan: { n: 'Shishiro Botan, the Lioness', r: 54, spd: 100, xp: 230, pearl: 60, boss: 1, at: 11, hard: .98, d: 'She is very relaxed about all of this, and she almost never misses.' },
-  shiori: { n: 'Shiori Novella, the Archivist', r: 54, spd: 80, xp: 290, pearl: 90, boss: 1, at: 14, hard: 1, d: 'She collects everything that somebody would like to forget, and she’d like to add you to the shelf.' },
-  ayame: { n: 'Nakiri Ayame, the Festival Oni', r: 54, spd: 125, xp: 340, pearl: 110, boss: 1, at: 17, hard: 1, bite: 1.05, d: 'She only comes out once in a while, and everybody lines up to see her when she does.' }
+  carrot: { n: 'Runaway Carrot', hp: 34, dmg: 11, r: 19, spd: 95, xp: 13, coin: 1, d: 'It digs underground and comes up right below you, so keep an eye on the dirt.' },
+  robo: { n: 'Ame Bot', hp: 46, dmg: 11, r: 20, spd: 62, xp: 15, coin: 2, d: 'It rolls around on its treads and takes its time to aim before it fires three quick shots.' },
+  clown: { n: 'Clown Gigi', hp: 44, dmg: 12, r: 20, spd: 80, xp: 15, coin: 2, d: 'The balls that she juggles bounce off the walls a few times.' },
+  hatter: { n: 'Magic Tako', hp: 40, dmg: 12, r: 18, spd: 70, xp: 16, coin: 2, d: 'It vanishes and reappears somewhere else, and then it throws a handful of cards at you.' },
+  ssrb: { n: 'Breakdancing SSRB', hp: 60, dmg: 13, r: 20, spd: 105, xp: 18, coin: 2, d: 'It spins on its head and shots fly out in every direction. It gets dizzy afterwards.' },
+  loaf: { n: 'Sleepy Raora', hp: 48, dmg: 15, r: 19, spd: 40, xp: 18, coin: 2, d: 'She lines up one very fast shot from far away, so get out of the way when you see the red line.' },
+  tome: { n: 'Ao-chan', hp: 62, dmg: 13, r: 20, spd: 72, xp: 20, coin: 2, d: 'This book rips out its own pages. They hang in the air for a moment before they fly at you.' },
+  spook: { n: 'Bedsheet Mumei', hp: 52, dmg: 14, r: 18, spd: 118, xp: 18, coin: 2, d: 'She drifts from side to side while she comes for you, and she takes some of your energy if she touches you.' },
+  frog: { n: 'Kiara Frog', hp: 72, dmg: 15, r: 21, spd: 70, xp: 21, coin: 2, d: 'It takes one enormous jump and splashes everything around the place where it lands.' },
+  neko: { n: 'Kiara Cat', hp: 58, dmg: 14, r: 19, spd: 150, xp: 20, coin: 2, d: 'It walks in circles around you until it suddenly runs through you twice.' },
+  thief: { n: 'Scheming Otomo', hp: 26, dmg: 9, r: 18, spd: 112, xp: 9, coin: 1, d: 'It only cares about the merch, and it runs straight for it.' },
+  speaker: { n: 'Rehearsal Speaker', hp: 1, dmg: 10, r: 30, spd: 0, xp: 0, coin: 0, hidden: 1, d: '' },
+  peko: { n: 'Usada Pekora, the Construction Boss', r: 54, spd: 95, xp: 130, coin: 40, boss: 1, at: 5, bite: .8, hard: .84, d: 'She’s building an amusement park here, and she doesn’t have a permit for any of it.' },
+  polka: { n: 'Omaru Polka, the Ringmaster', r: 54, spd: 95, xp: 180, coin: 50, boss: 1, at: 8, hard: .95, d: 'She sold a ticket to everybody in the plaza, and now she has to put on a show for them.' },
+  botan: { n: 'Shishiro Botan, the Lioness', r: 54, spd: 100, xp: 230, coin: 60, boss: 1, at: 11, hard: .98, d: 'She is very relaxed about all of this, and she almost never misses.' },
+  shiori: { n: 'Shiori Novella, the Archivist', r: 54, spd: 80, xp: 290, coin: 90, boss: 1, at: 14, hard: 1, d: 'She collects everything that somebody would like to forget, and she’d like to add you to the shelf.' },
+  ayame: { n: 'Nakiri Ayame, the Festival Oni', r: 54, spd: 125, xp: 340, coin: 110, boss: 1, at: 17, hard: 1, bite: 1.05, d: 'She only comes out once in a while, and everybody lines up to see her when she does.' }
 });
-CARDS.push(['Pekora’s Blueprint', 'It’s a drawing of a very large carrot with a door in it.'], ['Pickled Carrot', 'Somebody has already taken a bite.'], ['Safety Helmet', 'There are two holes in it for the ears.'],
-  ['Circus Ticket', 'It’s good for one person, and the seat is behind a pole.'], ['Juggling Ball', 'It has been dropped many times.'], ['Tiny Top Hat', 'It fits a tako perfectly.'],
-  ['Lion Plush', 'It’s soft, but it looks at you like it knows something.'], ['Bowl of Ramen', 'Botan eats this almost every day.'], ['Target Practice', 'Every single hole is in the middle.'],
-  ['Overdue Book', 'It should have been returned forty years ago.'], ['Bookmark', 'Somebody stopped reading right before the ending.'], ['Library Card', 'It’s for a library that doesn’t exist any more.'],
-  ['Goldfish Bag', 'The goldfish seems to be happy with how things turned out.'], ['Oni Mask', 'It’s only scary for the first few seconds.'], ['Paper Fan', 'It smells a little bit like grilled squid.']);
+CARDS.push(['Baby Pekora', 'She can’t talk yet, but she already laughs at people.'], ['Padoru Pekora', 'There’s something ticking inside her sack.'], ['Sorry Pekora', 'She’s apologizing for the holes. She’ll dig some more tomorrow.'],
+  ['Polka’s Pajamas', 'She’s dressed as a bear, and she’s ready for bed.'], ['Worn-out Polka', 'She gave everybody a show, and now she needs a minute.'], ['Tea Break Polka', 'Please don’t talk to her until the cup is empty.'],
+  ['Running Botan', 'The ramen shop closes in five minutes.'], ['Padoru Botan', 'She found out what everybody wanted without asking them.'], ['Night Vision Botan', 'She can see you, even with the lights off.'],
+  ['Winking Shiori', 'She knows something about you, and she isn’t going to say what it is.'], ['Padoru Shiori', 'All of her presents are books, and all of them are overdue.'], ['Shiori in Uniform', 'She says that this is the official uniform of the archive.'],
+  ['Ayame at the Festival', 'She stayed for the whole evening, which almost never happens.'], ['Padoru Ayame', 'She’s a few weeks late, but nobody minds.'], ['Dizzy Ayame', 'She played too many games in a row.']);
 Object.assign(FRIENDS, {
   peko: ['I’m not cleaning up any of those holes, peko.', 'You should invest in my amusement park.', 'I laughed so hard that I scared the saplings.'],
   polka: ['Did you like the show? You can tell me the truth.', 'I still have about two hundred tickets left over.', 'I can juggle five things, but four of them have to be the same.'],
@@ -158,7 +158,7 @@ Object.assign(SCORES, {
     [.38, [['charge', { k: 6, v: 960, w: .23, trail: 1, end: 12 }], ['spiral', { m: 5, k: 44, v: 200 }], ['curtain', { k: 6, v: 262, g: .78 }], ['waves', { n: 5, k: 14 }], ['pulse', { k: 4, g: .8 }], ['fan', { n: 13, k: 5, g: .3 }]], 'She’s not holding back any more!', .62, ['ring', { n: 6, v: 125 }, 1.5]]] },
   brew: { rest: .5, near: 145, poke: .55, phases: [
     [1, [['hop', { k: 5, r: 88, n: 10, w: .27 }], ['spiral', { m: 4, k: 38 }], ['charge', { k: 5, dur: .35, v: 960, w: .26, end: 6 }], ['pools', { n: 5, k: 3, z: { coffee: 1 } }], ['juggle', { n: 4, k: 3, v: 260 }]]],
-    [.7, [['hop', { k: 6, r: 88, n: 12, w: .22 }], ['twin', { m: 3, k: 38 }], ['charge', { k: 7, dur: .33, v: 1020, w: .22, end: 8 }], ['steps', { t: 5 }], ['curtain', { k: 5, v: 255, g: .85 }], ['call', { kinds: ['bean'], n: 5 }]], 'Towa had another espresso!', .7],
+    [.7, [['hop', { k: 6, r: 88, n: 12, w: .22 }], ['twin', { m: 3, k: 38 }], ['charge', { k: 7, dur: .33, v: 1020, w: .22, end: 8 }], ['steps', { t: 5 }], ['curtain', { k: 5, v: 255, g: .85 }], ['call', { kinds: ['bean'], n: 5 }]], 'Towa has started playing seriously!', .7],
     [.38, [['charge', { k: 9, dur: .3, v: 1080, w: .18, end: 8 }], ['spiral', { m: 6, k: 50, v: 215 }], ['ring', { n: 26, k: 6, g: .32 }], ['steps', { t: 7, g0: .14 }], ['homing', { n: 7, k: 3 }], ['hop', { k: 7, r: 88, n: 12, w: .18 }]], 'Way too much caffeine!', .54]] },
   clock: { rest: .55, near: 200, poke: .7, phases: [
     [1, [['hands', { m: 3, turn: .66, dur: 4.4 }], ['ring', { n: 16, k: 5, g: .45 }], ['stars', { n: 14, k: 3, g: .9 }], ['flower', { n: 14, k: 6 }], ['freeze', { n: 24 }], ['blink', {}]]],

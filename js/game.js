@@ -8,11 +8,15 @@ let saveBroken = false, warnSave = 0; /* set when the browser refuses to save, s
 /* difficulty is named after the size of the show. The first secret boss needs a win at CELLAR_STEEP, and Miko needs that boss beaten at SKY_STEEP */
 const SHOWS = ['Karaoke Stream', 'Debut Stream', '3D Showcase', 'Solo Live', 'Holo Fes', 'World Tour'], show = n => SHOWS[n] || SHOWS[0], CELLAR_STEEP = 2, SKY_STEEP = 4, /* nightmares start at the second show, and the places off the usual path start at the third */ NIGHT_STEEP = 1, SIDE_STEEP = 2, /* Sora. The way up to Kanata and Miko needs SKY_STEEP in every run, not just once */ FIRST_STEEP = 3;
 const openDoors = m => { m.flags.cellar = !!(m.flags.steep2 || m.steepMax > CELLAR_STEEP || m.foes.dregs || m.foes.migo); m.flags.sky = !!(m.flags.sky || m.foes.migo) };
-const freshMeta = () => ({ rev: 0, life: 0, pearls: 0, pantry: {}, cards: {}, toys: {}, blends: {}, foes: {}, cups: { mint: 1 }, cup: 'mint', steamKills: 0, runs: 0, wins: 0, best: null, steepMax: 0, steep: 0, flags: {}, deep: 0, tool: 'spoon', tools: { spoon: 1 }, keep: 'button', plots: {}, bounty: [], bountyDone: 0, surv: 0, rush: 0, hero: {}, gear: {}, cur: {}, combos: {}, unl: {}, n: {}, beat: {}, v: 5 });
-let META = Object.assign(freshMeta(), store.get('meta') || {}), cp = store.get('run2');
+const freshMeta = () => ({ rev: 0, life: 0, coins: 0, pantry: {}, cards: {}, toys: {}, blends: {}, foes: {}, cups: { mint: 1 }, cup: 'mint', steamKills: 0, runs: 0, wins: 0, best: null, steepMax: 0, steep: 0, flags: {}, deep: 0, tool: 'spoon', tools: { spoon: 1 }, keep: 'button', plots: {}, bounty: [], bountyDone: 0, surv: 0, rush: 0, hero: {}, gear: {}, cur: {}, combos: {}, unl: {}, n: {}, beat: {}, v: 5 });
+const coinText = n => `${n} coin${n === 1 ? '' : 's'}`;
+/* coins were called pearls in saves until December 31. This moves them over, both in the saved progress and in a run that's waiting */
+function coinsFrom(o) { if (o && o.pearls !== undefined) { o.coins = o.pearls; delete o.pearls } return o }
+function runCoins(c) { const q = coinsFrom(c?.p); if (!q) return c; if (q.reward === 'pearls') q.reward = 'coins'; for (const col of q.map?.cols || []) for (const r of col) if (r?.k === 'pearls') r.k = 'coins'; return c }
+let META = Object.assign(freshMeta(), coinsFrom(store.get('meta')) || {}), cp = runCoins(store.get('run2'));
 function save() { META.rev++; store.set('meta', META); store.set('run2', cp) }
-/* pearls are scarcer now that there is more to buy: everything spent on the old Pantry comes back, and the total is halved to match */
-function movePantry(m) { let n = 0; for (const k in OLD_PANTRY) for (let i = 0; i < (m.pantry[k] || 0); i++) n += OLD_PANTRY[k][i] || 0; m.moved = n > 0; m.pearls = Math.round((m.pearls + n) / 2); m.pantry = {}; m.v = 3 }
+/* coins are scarcer now that there is more to buy: everything spent on the first set of upgrades comes back, and the total is halved to match */
+function movePantry(m) { let n = 0; for (const k in OLD_PANTRY) for (let i = 0; i < (m.pantry[k] || 0); i++) n += OLD_PANTRY[k][i] || 0; m.moved = n > 0; m.coins = Math.round((m.coins + n) / 2); m.pantry = {}; m.v = 3 }
 const canBuy = u => !u.need || u.need.some(pan);
 const pan = id => META.pantry[id] || 0;
 const depth = () => p.mode === 'endless' ? p.clock / 24 * (1 + p.clock / 900) : p.mode === 'rush' ? 2 + p.tour * 2.3  : p.loop ? 20 + (p.loop - 1) * 13 + (p.idx + 1) * 1.85 / STG : Math.max(0, (p.idx + 1) * 3 / STG - 1), kp = id => p.keep === id, tool = () => TOOLS.find(t => t.id === p.tool) || TOOLS[0], live = () => mode === 'play' || mode === 'hub';
@@ -23,7 +27,7 @@ const keys = {}, mouse = { x: 0, y: 0, down: false }, joy = { id: null, x: 0, y:
 const after = (t, f) => later.push({ t, f });
 const say = (s, t = 2) => { toasts.push([s, t]); if (toasts.length > 3) toasts.splice(1, toasts.length - 3) };
 
-const newPlayer = () => ({ mode: 'main', v: 2, route: [0], nite: [0], map: null, side: null, cur: [], seenC: [], combos: {}, loan: null, star: starred(META.tool), jaw: 0, spent: 0, grow: 0, stamps: 0, bakes: 0, redo: 0, die: null, baked: false, twist: null, hives: 0, won: false, clock: 0, tour: 0, tool: META.tool, keep: META.keep, thumb: -1,  x: 0, y: 0, r: 17, face: 1, hp: 1, steam: 30, lv: 1, xp: 0, tea: 0, perks: {}, gear: { spoon: null, saucer: null, charm: null }, seen: [], cup: META.cup, steep: META.steep, idx: 0, reward: 'curio', pearls: 0, earned: 0, frac: 0, rerolls: pan('reroll') + pan('reroll2') * 2 + (META.keep === 'button' ? 1 : 0), banish: pan('nope'), gone: [], glue: pan('glue'), pact: 0, picks: pan('head') + (META.cup === 'deepc' ? 1 : 0), kills: 0, time: 0, kc: 0, blends: {} });
+const newPlayer = () => ({ mode: 'main', v: 2, route: [0], nite: [0], map: null, side: null, cur: [], seenC: [], combos: {}, loan: null, star: starred(META.tool), jaw: 0, spent: 0, grow: 0, stamps: 0, bakes: 0, redo: 0, die: null, baked: false, twist: null, hives: 0, won: false, clock: 0, tour: 0, tool: META.tool, keep: META.keep, thumb: -1,  x: 0, y: 0, r: 17, face: 1, hp: 1, steam: 30, lv: 1, xp: 0, tea: 0, perks: {}, gear: { spoon: null, saucer: null, charm: null }, seen: [], cup: META.cup, steep: META.steep, idx: 0, reward: 'curio', coins: 0, earned: 0, frac: 0, rerolls: pan('reroll') + pan('reroll2') * 2 + (META.keep === 'button' ? 1 : 0), banish: pan('nope'), gone: [], glue: pan('glue'), pact: 0, picks: pan('head') + (META.cup === 'deepc' ? 1 : 0), kills: 0, time: 0, kc: 0, blends: {} });
 const transient = () => ({ cd: 0, combo: 0, comboT: 0, sw: 0, swMax: .2, swA: 0, dash: 0, dashN: S.dashes, dashR: 0, inv: 1, vx: 0, vy: 0, mx: 0, my: 0, rush: 0, sure: false, warm: 0, zip: 0, rh: 0, rhT: 0, tp: 0, tpT: 0, daze: 0, sting: 0, lid: S.lid > 0 || S.lid === true || kp('ribbon'), bell: false, sp: 0, lidT: 0, cream: Math.max(S.hp * nodeSum('padStart') / 100, uniq('stand') ? S.hp * .15 : 0), rush2: 0, sewn: 0, boost: 0, shock: false, glow: 0, dust: 0, recoil: 0, rageN: 0, pals: [], lunge: null, leap: null, spin: 0, ram: 0, ramK: 0, shade: 0, shadeN: 0, tstop: 0, chg: 0, rollK: 1, form: p.form || 0, z: 0, bees: [], leafA: 0, focus: null, touched: false });
 const pk = id => p.perks[id] || 0;
 
@@ -44,7 +48,7 @@ function recalc() {
   s.boil = 2.2 * (1 + N('boil') / 100 + pk('big') * .25 + (G('boil') + pan('flame') * 6) / 100 + (cup('copper') ? .2 : 0)); s.size = 1 + pk('big') * .15 + N('size') / 100; s.burstR = ({ spoon: 125, fork: 190, pin: 150, knives: 80, straw: 260 }[H.id] || H.burst) * s.size;
   /* what makes followers hit harder is added up, never multiplied, and settled at the end of curioCalc */ s.friend = 1 + pk('jelly') * .25 + N('friendN') / 100 + pan('company') * .08; s.dmg0 = 14 + (p.lv - 1) * 1.1 + pan('dmg'); s.slide = 1; s.trail = pk('trail') + (uniq('wheel') ? 1 : 0) + N('trail'); s.chill = pk('frost') || pk('snap') || pk('sleet') || uniq('salt') || uniq('globe'); s.lid = pk('lid') || uniq('butter'); s.sip = pk('sip') * 2 + G('sip') + N('sip'); s.brew = .4 * (cup('berry') ? 1.25 : 1) * (kp('roast') ? .6 : 1) * (1 + (N('brew') + G('brew') + pan('leaves') * 8) / 100);
   s.tea = 2 + N('tea') + G('tea') + pk('tea') + pan('pot'); s.dashes = 1 + pk('slick'); s.dashCd = .85 * (1 - pk('glide') * .15) * (1 - pan('wax') * .07) * (cup('lily') ? .85 : 1) * (1 - N('dash') / 100) * (1 - G('dash') / 100); s.dashT = .19 * (1 + pk('glide') * .2);
-  s.luck = pk('luck') + pan('keen') * .7; /* everything that gets you more coins is added up and never multiplied, and that includes the show and what a foe drops (see kill) */ s.pearl = 1 + pk('luck') * .12 + pan('sieve') * .06 + G('pearl') / 100 + (cardGive(2) + toyGive('c')) / 100 + (cup('damask') ? .25 : 0) + p.steep * .2 + (tw === 'gold' ? 1 : 0); s.magnet = 85 + pan('magnet') * 60 + G('magnet');
+  s.luck = pk('luck') + pan('keen') * .7; /* everything that gets you more coins is added up and never multiplied, and that includes the show and what a foe drops (see kill) */ s.coin = 1 + pk('luck') * .12 + pan('sieve') * .06 + G('coin') / 100 + (cardGive(2) + toyGive('c')) / 100 + (cup('damask') ? .25 : 0) + p.steep * .2 + (tw === 'gold' ? 1 : 0); s.magnet = 85 + pan('magnet') * 60 + G('magnet');
   s.bees = pk('bee') + (cup('comb') ? 1 : 0) + (uniq('beepin') ? 1 : 0); s.leaves = pk('leaf') * 2 + (uniq('leafpin') ? 2 : 0); s.lidT = Math.min(uniq('butter') ? 15 : 99, pk('lid') ? 17 - pk('lid') * 3 : 99);
   curioCalc(s); perkCalc(s);
   if (p.more) { s.dmg *= 1 + more('pow') * .1; s.hp = Math.round(s.hp * (1 + more('vit') * .1)); s.haste += more('swi') * 8 }
@@ -54,7 +58,7 @@ function recalc() {
 }
 /* followers only get a part of the bonuses that you collect for your own attacks */
 const followPower = () => { const P = power(); return P > S.dmg0 ? S.dmg0 + (P - S.dmg0) * .65 : P };
-const power = () => S.dmg * (1 + (S.cardD || 0)) * (1 + p.rh * .03) * (p.warm > 0 ? 1 + pk('warm') * .35 : 1) * (p.cup === 'seam' && p.hp < S.hp / 3 ? 1.3 : 1) * (S.b.crust && p.cream > 0 ? 1.2 : 1) * (1 + Math.min(pk('purse') * .15, pk('purse') ? (p.pearls + (X.spender ? p.spent : 0)) / 1000 : 0) + (uniq('gilded') ? Math.min(.4, (p.pearls + (X.spender ? p.spent : 0)) / 500) : 0)) * (uniq('timer') && p.time - stage.t0 < 12 ? 1.45 : 1) * curioPower() * nodePower() * (p.glow > 0 ? 1 + .1 * pk('glow') : 1) * (1 + Math.min(.25 * pk('crowd'), .03 * pk('crowd') * (S.bees + S.leaves / 2 + S.pals.length)));
+const power = () => S.dmg * (1 + (S.cardD || 0)) * (1 + p.rh * .03) * (p.warm > 0 ? 1 + pk('warm') * .35 : 1) * (p.cup === 'seam' && p.hp < S.hp / 3 ? 1.3 : 1) * (S.b.crust && p.cream > 0 ? 1.2 : 1) * (1 + Math.min(pk('purse') * .15, pk('purse') ? (p.coins + (X.spender ? p.spent : 0)) / 1000 : 0) + (uniq('gilded') ? Math.min(.4, (p.coins + (X.spender ? p.spent : 0)) / 500) : 0)) * (uniq('timer') && p.time - stage.t0 < 12 ? 1.45 : 1) * curioPower() * nodePower() * (p.glow > 0 ? 1 + .1 * pk('glow') : 1) * (1 + Math.min(.25 * pk('crowd'), .03 * pk('crowd') * (S.bees + S.leaves / 2 + S.pals.length)));
 const need = () => (p.mode === 'main' ? 74 + p.lv * 64 : 38 + p.lv * 25) + (p.mode === 'endless' ? Math.max(0, p.lv - 22) ** 2 * 14 : 0) + (p.loop ? Math.max(0, p.lv - 28) ** 2 * 22 : 0);
 function heal(n, show) { if (C.plaster) n *= 1.5; const room = S.hp - p.hp; p.hp = Math.min(S.hp, p.hp + n); if (n > room) perkOver(n - Math.max(0, room)); if (S.b.cream && n > room) p.cream = Math.min(Math.max(60, p.cream), p.cream + n - Math.max(0, room)); if (show) num(p.x, p.y, '+' + Math.round(n), '#a9e6cd', 1) }
 
@@ -81,8 +85,8 @@ function sow() { if (!A.patch) return; const few = { toad: 9, stream: 6, swirl: 
 const swarm = () => { for (let i = 0; i < S.bees; i++) p.bees.push({ x: p.x, y: p.y - 30, cd: rnd(.3, 1), a: i }) };
 function summonBoss(kind, delay = 1.6) { after(delay, () => { boss = foe(kind, mapW * .7, mapH / 2, 'b'); boss.st = 'rest'; boss.t = 1.4; foes.push(boss); say(FOES[kind].n, 2.4); as(SET.posts && POSTS['b_' + baseKind(kind)] ? 'none' : 'boss').snd(150, .8, 'sawtooth', .13, 420); bump(12) }) }
 
-const SIDE = { mirror: { n: 'The Still Pool', lv: 5 }, vesper: { n: 'The Paper Palace', lv: 1 }, first: { n: 'The First Stage', lv: 4 } };
-/* the Bottomless Cup and the Rematch share one round arena that keeps changing */
+const SIDE = { mirror: { n: 'The Still Pool', lv: 5 }, vesper: { n: 'Watame’s Hive', lv: 1 }, first: { n: 'The First Stage', lv: 4 } };
+/* the Endurance Stream and the Rematch share one round arena that keeps changing */
 function loadArena() {
   A = LEVELS[p.mode === 'rush' ? tourLevel() : 0]; [mapW, mapH] = [1400, 1020]; wipe(); boss = null; stage = { type: p.mode, lv: 0, st: 0, done: false, t: 0, spawn: 2, bossAt: 100, turn: 60, chestAt: 40, fights: 0, t0: p.time };
   recalc(); Object.assign(p, transient(), { x: mapW / 2, y: mapH / 2 }); paintGround(); hedge(9, (x, y) => Math.hypot(x - mapW / 2, y - mapH / 2) > 260); sow(); swarm(); for (let i = 0; i < 8; i++) pots.push({ ...openSpot(24, 0) }); cam.x = p.x; cam.y = p.y; mode = 'play'; offerGear(p.x, p.y - 120, 3, p.mode === 'rush' ? 1 : 0); onStageStart(); if (p.mode === 'rush') offerCurio(p.x, p.y + 130, 3, 1); else offerCurio(p.x, p.y + 130, 3, 0); curioRow();
@@ -110,13 +114,13 @@ function finishStage() {
   if (R === 'perk') { p.picks++; say('You cleared the room! Now you can choose a perk.', 1.6) }
   else if (R === 'gear') { offerGear(x, y, 3, 0); say('You cleared the room! You can take or sell one of these items.', 1.8) }
   else if (R === 'curio') { offerCurio(x, y, 2, 0); say('You cleared the room! You can take one of these items.', 1.8) }
-  else if (R === 'pearls') { spill(x, y, 20 + stage.lv * 4); say('You cleared the room and found some coins!', 1.6) }
+  else if (R === 'coins') { spill(x, y, 20 + stage.lv * 4); say('You cleared the room and found some coins!', 1.6) }
   else { const N = stage.nite ? 2 : 1; p.picks += ((p.side ? 2 : 1) + (uniq('candle') ? 1 : 0)) * N; for (let i = 0; i < N; i++) offerCurio(x, y, 3 + pan('display'), p.side ? 2 : 1); if (p.side) offerGear(x, y, 3, 1); if (stage.nite) offerGear(x, y, 2, 1); if (pan('open') && !p.side && [2, 5].includes(stage.lv)) p.picks++; if (LEVELS[stage.level].road && !p.side) p.picks += N }
-  if (p.loop && ![1, 3].includes(stage.st)) p.picks++; if (p.twist === 'crowd') drop(x, y, 1); if (uniq('picnic')) heal(S.hp * .12, 1); if (pk('save')) { const n = Math.round(Math.min(12 * pk('save'), p.pearls * .1 | 0) * loopPay()); if (n) { p.pearls += n; p.earned += n; num(p.x, p.y - 20, `+${n} coins`, '#ffc4d6', 1) } }
+  if (p.loop && ![1, 3].includes(stage.st)) p.picks++; if (p.twist === 'crowd') drop(x, y, 1); if (uniq('picnic')) heal(S.hp * .12, 1); if (pk('save')) { const n = Math.round(Math.min(12 * pk('save'), p.coins * .1 | 0) * loopPay()); if (n) { p.coins += n; p.earned += n; num(p.x, p.y - 20, `+${coinText(n)}`, '#ffc4d6', 1) } }
   roomPay(R); if (B && !p.side && stage.level === 4 && !p.won) crowned();
   gates = nextGates();
 }
-/* the first time Old Scald falls in a run, the run counts as won, whatever happens after */
+/* the first time Suisei falls in a run, the run counts as won, whatever happens after */
 function roomPay(R) { const n = ROOM[stage.type]?.pay; const n2 = RULES[stage.type]?.pay?.(stage.R) ?? n; if (n && p.mode === 'main') gain(n2 * 13 * (1 + depth() * .11)) } /* rooms without many foes in them still teach you something */
 function crowned() { p.won = true; META.wins++; bondOf(p.tool).wins++; if (p.steep >= CAP_STEEP && !bondOf(p.tool).crown) { bondOf(p.tool).crown = 1; say(`${tool().who} has unlocked their final skills! You can find them at the bottom of their tree.`, 4.5) } p.first = META.wins === 1; p.rec = !META.best || p.time < META.best; if (p.rec) META.best = Math.round(p.time); if (p.steep >= META.steepMax && META.steepMax < 5) META.steepMax = p.steep + 1; if (p.steep >= CELLAR_STEEP && !META.flags.cellar) { META.flags.cellar = true; p.opened = true; say('A trapdoor has opened under Comet Court. There’s a new gate leading down.', 4) } }
 let nearGate = null;
@@ -124,7 +128,7 @@ let nearGate = null;
 function useThing() { if (mode !== 'play') return; if (nearItem) { nearItem.cur ? takeCurio(nearItem) : takeGear(nearItem) } else if (nearGate) throughGate(nearGate) }
 /* gear can be sold on the spot. Better gear sells for more, but even the best is worth less than what a coin room gives you, and less than it costs at the stall */
 const gearPrice = id => Math.max(1, Math.round(([5, 10, 16][GEAR_BY[id].r] + Math.min(8, stage.lv || 0) * 2) * loopPay()));
-function sellGear() { const d = nearItem; if (mode !== 'play' || !d?.item || d.got) return; const n = gearPrice(d.item); d.got = true; if (d.set) for (const q of drops) if (q.set === d.set) q.got = true; p.pearls += n; p.earned += n; deed('pearl', n); as('coin').tune(784, 988, 1319); puff(d.x, d.y, '#ffdc7e', 16); num(d.x, d.y - 10, `+${n} coins`, '#ffdc7e', 1); nearItem = null; drops = drops.filter(q => !q.got) }
+function sellGear() { const d = nearItem; if (mode !== 'play' || !d?.item || d.got) return; const n = gearPrice(d.item); d.got = true; if (d.set) for (const q of drops) if (q.set === d.set) q.got = true; p.coins += n; p.earned += n; deed('coin', n); as('coin').tune(784, 988, 1319); puff(d.x, d.y, '#ffdc7e', 16); num(d.x, d.y - 10, `+${coinText(n)}`, '#ffdc7e', 1); nearItem = null; drops = drops.filter(q => !q.got) }
 /* Pinch's moving box: swap a set of items for different ones, once per level */
 function reroll() { const d = nearItem; if (mode !== 'play' || !d?.set || !(p.redo > 0)) return; p.redo--; const old = drops.filter(q => q.set === d.set), got = []; for (const q of old) { const id = q.cur ? rollCurio(q.min || 0, got) : rollGear(q.min || 0, got); if (id) { got.push(id); if (q.cur) q.cur = id; else q.item = id } puff(q.x, q.y, '#d9b08a', 10) } as('gear').tune(392, 494, 587); nearItem = null }
 
@@ -135,7 +139,7 @@ function ring(x, y, R, c = '#e6fbff') { fx.push({ ring: R, x, y, t: .4, m: .4, c
 function num(x, y, s, c, big) { if (typeof s === 'number' && c !== '#ff9d84' && (SET.nums === 'off' || (SET.nums === 'crit' && !big))) return;
   /* quick hits on the same foe add up into one number instead of making a pile */ if (typeof s === 'number' && !big) { const o = nums.find(q => q.y0 !== undefined && q.c === c && T - q.at < .4 && Math.abs(q.x0 - x) < 22 && Math.abs(q.y0 - y) < 22); if (o) { o.s += s; o.t = Math.max(o.t, .6); return } }
   if (nums.length < (boss ? (big ? 34 : 18) : 60)) nums.push({ x: x + rnd(-8, 8), y: y - 26, x0: x, y0: typeof s === 'number' ? y : undefined, at: T, s, c, t: .8, big }) }
-function spill(x, y, n, whole) { if (loopN() && !whole) { n *= loopPay(); n = (n | 0) + (Math.random() < n % 1 ? 1 : 0) } while (n > 0) { const v = n >= 10 ? 5 : 1; n -= v; const a = rnd(0, TAU), s = rnd(40, 150); drops.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, pearl: v, t: 0 }) } }
+function spill(x, y, n, whole) { if (loopN() && !whole) { n *= loopPay(); n = (n | 0) + (Math.random() < n % 1 ? 1 : 0) } while (n > 0) { const v = n >= 10 ? 5 : 1; n -= v; const a = rnd(0, TAU), s = rnd(40, 150); drops.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, coin: v, t: 0 }) } }
 function gain(n) { n *= 1 + .1 * pk('xlearn'); if (p.mode === 'main') n *= .74; p.xp += n / (1 + LATE() * .16) * (p.twist === 'mist' ? 1.35 : 1); while (p.xp >= need()) { p.xp -= need(); p.lv++; deed('lv', p.lv); p.picks++; recalc(); heal(S.hp * .1) } }
 
 /* ---------- clearing away enemy shots ----------
@@ -184,13 +188,13 @@ function kill(f, src) {
   const B = isBoss(f), D = FOES[f.kind]; if (S.sip) heal(S.sip); if (uniq('hum') && p.dashN < S.dashes) p.dashN++;
   refill(1);
   onKill(f); nodeKill(f, src); if (f.rival) beatRival(f); puff(f.x, f.y, B ? '#ffdc7e' : f.kind === 'berry' ? '#c43d6d' : '#fff1d0', B ? 70 : 14, B ? 380 : 190, 8); as((TAKOS.includes(f.kind) ? 'takokill' : 'kill')).snd(200, .2, 'triangle', .13, 70);
-  const more1 = (uniq('moth') ? 1 : 0) + (f.elite && kp('crown') ? 1 : 0) + (f.elite && C.agent ? 1 : 0) + (B || f.elite ? .5 * pk('tax') : 0); let v = D.pearl * (f.elite ? 6.25 : 1) * (1 + more1 / Math.max(.2, S.pearl)); /* S.pearl comes in when you pick the coins up, so this adds to it */ if (f.called && !B) v *= .4 * crowdPay(f); if (p.mode === 'main') v *= p.loop ? .2 : .5; /* spill() takes more off in loops */ v = (v | 0) + (Math.random() < v % 1 ? 1 : 0); if (v) spill(f.x, f.y, v);
+  const more1 = (uniq('moth') ? 1 : 0) + (f.elite && kp('crown') ? 1 : 0) + (f.elite && C.agent ? 1 : 0) + (B || f.elite ? .5 * pk('tax') : 0); let v = D.coin * (f.elite ? 6.25 : 1) * (1 + more1 / Math.max(.2, S.coin)); /* S.coin comes in when you pick the coins up, so this adds to it */ if (f.called && !B) v *= .4 * crowdPay(f); if (p.mode === 'main') v *= p.loop ? .2 : .5; /* spill() takes more off in loops */ v = (v | 0) + (Math.random() < v % 1 ? 1 : 0); if (v) spill(f.x, f.y, v);
   if (f.camp === 'duel') { if (!foes.some(q => !q.dead && q.camp === 'duel')) offerGear(f.x, f.y, 2, 2) } else if (Math.random() < ((uniq('cookie') ? .16 : .07) + (C.kit ? .07 : 0)) * (f.called ? (comeK() * stageK()) ** -.6 : 1) + (f.elite ? .4 : 0)) drops.push({ x: f.x, y: f.y, heal: 1, t: 0 });
   if (f.mod === 'fizzy') for (let i = 0; i < 10; i++) shoot(f, i / 10 * TAU, 170, 8, f.dmg * .7);
   gain(f.xp * (f.called ? .4 * crowdPay(f) : 1));
   if (B) {
     boss = null; bump(20); shots = shots.filter(q => q.mine); zones = []; if (p.hp < S.hp * .25) META.flags.brink = true; if (f.kind === 'scald' && p.steep >= 2) META.flags.steep2 = true; if (f.kind === 'dregs' && p.mode === 'main' && p.steep >= SKY_STEEP && !META.flags.sky) { META.flags.sky = true; p.sky = true; say('A staircase has appeared in the clouds. You can take it after you beat Suisei at Holo Fes or bigger.', 4.5) } as('bossdown').tune(392, 494, 587, 784, 988); checkCups();
-    if (p.mode === 'main') finishStage(); else { p.picks += p.mode === 'rush' ? 3 : 1; offerCurio(f.x, f.y, 3, 1); heal(S.hp * .35, 1); fillTea(); for (const d of drops) if (d.pearl) d.pull = true; if (p.mode === 'rush') { p.tour++; META.rush = Math.max(META.rush, p.tour); stage.wait = 3.5; for (const e of foes) e.dead = true } else poi = { k: 'stall', x: clamp(f.x, 120, mapW - 120), y: clamp(f.y, 120, mapH - 120), stock: null, near: true } }
+    if (p.mode === 'main') finishStage(); else { p.picks += p.mode === 'rush' ? 3 : 1; offerCurio(f.x, f.y, 3, 1); heal(S.hp * .35, 1); fillTea(); for (const d of drops) if (d.coin) d.pull = true; if (p.mode === 'rush') { p.tour++; META.rush = Math.max(META.rush, p.tour); stage.wait = 3.5; for (const e of foes) e.dead = true } else poi = { k: 'stall', x: clamp(f.x, 120, mapW - 120), y: clamp(f.y, 120, mapH - 120), stock: null, near: true } }
     return;
   }
   if (stage.done) return;
@@ -199,7 +203,7 @@ function kill(f, src) {
   if (stage.type === 'hunt' && !foes.some(o => !o.dead && o.elite)) finishStage();
 }
 
-/* ---------- hurting Tansy ---------- */
+/* ---------- hurting the player ---------- */
 function ouch(d, ang, by, how) {
   if (mode !== 'play' || (stage.done && !foes.some(f => !f.dead))) return; if (p.twist === 'thin') d *= 1.5; if (uniq('carve')) d *= 1.15; if (by && pk('numb') && (by.ch > 0 || by.ice > 0)) d *= 1 - .15 * pk('numb');
   if (p.dash > 0 || (p.lunge && NS.kSlide)) { if (pk('close') && !p.dodged) { p.dodged = true; p.steam = Math.min(100, p.steam + 20); p.zip = 2; if (S.b.pour) p.sure = true; num(p.x, p.y, 'Close call', '#c9f2ff', 1); as('dodge').snd(880, .12, 'sine', .1, 1200) } return }
@@ -208,7 +212,7 @@ function ouch(d, ang, by, how) {
   if (uniq('chip') && by && !by.dead) hurt(by, 1.5, { src: 'thorn', kb: 260 }); if (pk('thorn') && by && !by.dead) hurt(by, 1.7 * pk('thorn') * (S.b.crust && p.cream > 0 ? 2 : 1), { src: 'thorn', flat: S.guard * .6, kb: 260 });
   if (by && C.onion && dist(by, p) < 150 + by.r) d *= .7; if (C.quilt && (X.immov || p.still > .35)) d *= .65; if (p.dust > 0) d *= 1 - .15 * pk('dust'); if (pk('huddle') && foes.filter(f => !f.dead && dist(f, p) < 190).length > 2) d *= 1 - .12 * pk('huddle');
   if (p.lid) { p.lid = false; p.lidT = S.lidT; p.inv = .7; ring(p.x, p.y, 50, '#fff3d6'); puff(p.x, p.y, '#fff3d6', 14); as('block').snd(700, .2, 'triangle', .12, 300); jolt(ang, .5); if (S.b.gold) burst(true, 1); return }
-  d = Math.max(1, Math.round(d * (1 - Math.min(78, S.guard + (uniq('gravy') && p.hp < S.hp * .35 ? 35 : 0) + (S.b.vault ? Math.min(15, p.pearls / 15) : 0) + (C.rind && p.hp < S.hp * .35 ? 25 : 0) + (uniq('redhood') && p.hp < S.hp * .5 ? 15 : 0)) / 100))); if (p.cream > 0) { const c = Math.min(p.cream, d); p.cream -= c; d -= c }
+  d = Math.max(1, Math.round(d * (1 - Math.min(78, S.guard + (uniq('gravy') && p.hp < S.hp * .35 ? 35 : 0) + (S.b.vault ? Math.min(15, p.coins / 15) : 0) + (C.rind && p.hp < S.hp * .35 ? 25 : 0) + (uniq('redhood') && p.hp < S.hp * .5 ? 15 : 0)) / 100))); if (p.cream > 0) { const c = Math.min(p.cream, d); p.cream -= c; d -= c }
   d = perkTake(d); p.hp -= d; noteHurt(d, by, how); rumble(Math.min(1, .35 + d / S.hp * 2)); p.inv = .75; p.rh = 0; num(p.x, p.y - 20, d, '#ff9d84', 1); puff(p.x, p.y, '#a9e6cd', 8); bump(9); as('hurt').snd(170, .2, 'sawtooth', .1); as('hurt').snd(75, .16, 'sine', .22, 38); jolt(ang, 1);
   if (pk('recoil')) p.recoil = 1; if (S.b.rage) p.rageN = 3; onHurt(d); nodeHurtBy(by);
   if (p.hp <= 0 && (STYLE[p.tool]?.save?.() || lastChance())) return; if (p.hp <= 0 && uniq('cloche') && !p.bell) { p.bell = true; p.hp = 1; p.inv = 1.6; say('The Rare Tako Halo saved you!', 1.6); as('saved').tune(1047, 784) }
@@ -221,7 +225,7 @@ function ouch(d, ang, by, how) {
 /* a hit lands: a beat of stillness, a small shove, and a moment where steering is weak so the shove reads */
 function jolt(ang, k) { p.vx = Math.cos(ang) * 190 * k; p.vy = Math.sin(ang) * 190 * k; p.daze = .13 * k; p.sting = .32 * k; stop = Math.max(stop, .06 * k) }
 
-/* ---------- Tansy's moves ---------- */
+/* ---------- the player's moves ---------- */
 const near = (R, from = p) => { let b = null, m = R; for (const f of foes) { const d = dist(f, from) - f.r; if (!f.dead && !f.grd && d < m) { m = d; b = f } } return b };
 /* where a swing would go right now. When there is something to knock around within reach, that comes first and not the closest foe. A controller’s stick decides which way it goes. On a keyboard or a touch screen it goes away from you */
 function aimWay(useMouse) { let aim = aimLast; if (useMouse) { const w = toWorld(mouse); aim = { x: w.x - p.x, y: w.y - p.y } } else if (via === 'pad' && Math.hypot(pad.rx, pad.ry) > .25) aim = { x: pad.rx, y: pad.ry }; else { const b = ballNear(), m = moveDir(); if (b) aim = via === 'pad' && (m[0] || m[1]) ? { x: m[0], y: m[1] } : { x: b.x - p.x, y: b.y - p.y }; else { const n = near(tool().shot ? 430 : 220) || pots.find(o => dist(o, p) < 90); const q = thingNear(n ? dist(n, p) - n.r : 1e9); if (q) aim = { x: q.x - p.x, y: q.y - p.y }; else if (n) aim = { x: n.x - p.x, y: n.y - p.y }; else if (p.mx || p.my) aim = { x: p.mx, y: p.my } } } const l = Math.hypot(aim.x, aim.y) || 1; return { x: aim.x / l, y: aim.y / l } }
@@ -276,7 +280,7 @@ function moveDir() { let x = holding('right') - holding('left'), y = holding('do
 function settle(o, r) { for (const k of rocks) { const d = Math.hypot(o.x - k.x, o.y - k.y), m = k.r * .8 + r; if (d < m) { const a = d ? Math.atan2(o.y - k.y, o.x - k.x) : 0; o.x = k.x + Math.cos(a) * m; o.y = k.y + Math.sin(a) * m } } o.x = clamp(o.x, r + 8, mapW - r - 8); o.y = clamp(o.y, r + 30, mapH - r - 8) }
 
 /* ---------- each frame ---------- */
-function tickTansy(dt) {
+function tickPlayer(dt) {
   if (p.tp && (p.tpT -= dt) <= 0) p.tp = 0; for (const k of ['cd', 'comboT', 'sw', 'inv', 'warm', 'zip', 'daze', 'sting', 'glow', 'dust']) p[k] = Math.max(0, p[k] - dt);
   p.steam = Math.min(100, p.steam + dt * S.regen); if (p.rh && (p.rhT -= dt) <= 0) p.rh = 0; if (S.lid && !p.lid && (p.lidT -= dt) <= 0) { p.lid = true; as('block').snd(900, .1, 'sine', .06, 1100) }
   nodeTick(dt); if (p.tool === 'pin' && !NS.kPad && p.cream > S.hp * .12) p.cream = Math.max(S.hp * .12, p.cream - S.hp * .035 * (1 - nodeSum('padSlow') / 100) * dt);
@@ -291,9 +295,9 @@ function update(dt) {
   if (mode !== 'play' && mode !== 'dying') return;
   if (ready > 0 && mode === 'play') { ready -= dt; return } if (stop > 0) { stop -= dt; return }
   const due = later; later = []; for (const l of due) { l.t -= dt; if (l.t <= 0) l.f(); else later.push(l) } if (mode !== 'play') { foes = foes.filter(f => !f.dead); return }
-  if (p.picks > 0 && !(stage.done && drops.some(d => d.pull && d.pearl && d.t < .6))) { p.picks--; levelUp(); return }
+  if (p.picks > 0 && !(stage.done && drops.some(d => d.pull && d.coin && d.t < .6))) { p.picks--; levelUp(); return }
 
-  p.time += dt; tickTansy(dt); movePlayer(dt); if (mouse.down) swing(true); else if (touchAtk || pad.atk || holding('attack')) swing(false);
+  p.time += dt; tickPlayer(dt); movePlayer(dt); if (mouse.down) swing(true); else if (touchAtk || pad.atk || holding('attack')) swing(false);
 
   lastDt = dt; for (const f of foes) if (!f.dead) { const k = foeTime(f), x0 = f.x, y0 = f.y; if (k > 0) think(f, dt * k); else { f.hit = Math.max(0, f.hit - dt); if (f.stun > 0) f.stun = Math.max(0, f.stun - dt) } if (f.root > T) { const q = isBoss(f) ? .55 : 0; f.x = x0 + (f.x - x0) * q; f.y = y0 + (f.y - y0) * q } if (mode !== 'play') return }
   for (let i = 0; i < foes.length; i++) for (let j = i + 1; j < foes.length; j++) { const a = foes[i], b = foes[j], d = dist(a, b), m = (a.r + b.r) * .9; if (d < m && d > 0 && !(a.run && b.run)) { const u = (m - d) / 2 / d, x = (a.x - b.x) * u, y = (a.y - b.y) * u; if (a !== boss && a.kind !== 'tap') { a.x += x; a.y += y } if (b !== boss && b.kind !== 'tap') { b.x -= x; b.y -= y } } }
@@ -326,7 +330,7 @@ function movePlayer(dt) {
 }
 function slideStop() { onSlideEnd(); if (pk('dust')) p.dust = 1.5; if (pk('wake')) splashdown() }
 function slideTouch(dt) {
-  if (S.b.cushion && (p.pinGap = (p.pinGap || 0) - dt) <= 0) { p.pinGap = .07; pins(p.x, p.y) } if ((C.duster || uniq('platter')) && (clearAt.sweep > T || canClear('slide'))) { /* the first shot that a slide touches starts it, and it lasts until that slide is over */ let n = 0; for (const s of shots) if (!s.mine && dist(s, p) < 58) { n++; if (uniq('platter')) Object.assign(s, { mine: true, m: 1.1, src: 'toss', dart: '#dfe8f2', hit: new Set(), vx: -s.vx * 1.6, vy: -s.vy * 1.6, home: 0, t: 1.5 }); else { s.t = 0; puff(s.x, s.y, '#cdbcf5', 3) } } if (n && !(clearAt.sweep > T)) { clearAt.sweep = T + S.dashT; clearAt.slide = T + CLEAR_REST.slide } }
+  if (S.b.cushion && (p.pinGap = (p.pinGap || 0) - dt) <= 0) { p.pinGap = .07; pins(p.x, p.y) } if ((C.duster || uniq('platter')) && (clearAt.sweep > T || canClear('slide'))) { /* the first shot that a slide touches starts it, and it lasts until that slide is over */ let n = 0; for (const s of shots) if (!s.mine && dist(s, p) < 58) { n++; if (uniq('platter')) Object.assign(s, { mine: true, look: 0, m: 1.1, src: 'toss', dart: '#dfe8f2', hit: new Set(), vx: -s.vx * 1.6, vy: -s.vy * 1.6, home: 0, t: 1.5 }); else { s.t = 0; puff(s.x, s.y, '#cdbcf5', 3) } } if (n && !(clearAt.sweep > T)) { clearAt.sweep = T + S.dashT; clearAt.slide = T + CLEAR_REST.slide } }
   if (pk('sleet') && (p.iceGap = (p.iceGap || 0) - dt) <= 0) { p.iceGap = .06; clouds.push({ x: p.x, y: p.y, r: 30, t: 1.6 + pk('sleet') * .6, m: 2, tick: 0, k: 0, look: 'frost' }) }
   if (C.jig) for (const f of foes) if (dist(f, p) < f.r + 32) slidMark(f); if (S.trail || S.b.black) for (const f of foes) if (!f.dead && !p.dhit.has(f) && dist(f, p) < f.r + 32) { p.dhit.add(f); if (S.b.china) stun(f, .8); if (p.dhit.size === 1) { stop = Math.max(stop, .025); if (pk('tempo')) { p.tp = Math.min(10, p.tp + 1); p.tpT = 5 } if (pk('skid')) { p.dashR -= S.dashCd * .22 * pk('skid') } } if (!S.trail && !(f.ice > 0)) continue; hurt(f, (S.trail ? .7 + S.trail * .85 : 0) * slideMul() + (S.b.black && f.ice > 0 ? 3 : 0), { src: 'slide', slow: !!C.marma, ang: Math.atan2(p.dy, p.dx), kb: S.b.china ? 520 : 140, flat: S.b.china ? S.hp * .15 : 0 }) }
 }
@@ -367,11 +371,11 @@ function pickups(dt) {
   nearItem = null; let best = 64;
   for (const d of drops) {
     d.t += dt; if (d.vx) { d.x = clamp(d.x + d.vx * dt, 30, mapW - 30); d.y = clamp(d.y + d.vy * dt, 40, mapH - 30); d.vx *= .9; d.vy *= .9 } const q = dist(d, p);
-    if (d.pearl && d.t > .35 && (d.pull || q < S.magnet)) { const v = Math.min(q, 520 * dt); d.x += (p.x - d.x) / (q || 1) * v; d.y += (p.y - d.y) / (q || 1) * v }
+    if (d.coin && d.t > .35 && (d.pull || q < S.magnet)) { const v = Math.min(q, 520 * dt); d.x += (p.x - d.x) / (q || 1) * v; d.y += (p.y - d.y) / (q || 1) * v }
     if (d.sweet && q < 40 && d.t > .3) { d.got = true; p.steam = Math.min(100, p.steam + 15); num(p.x, p.y, '+15', '#ffa2c0'); continue }
     if (d.cur) { if (d.t > .3 && q < best) { best = q; nearItem = d } continue }
     if (d.item) { if (d.t > .3 && q < best) { best = q; nearItem = d } continue }
-    if (d.t > .35 && q < (d.pearl ? 26 : 44)) { d.got = true; if (d.pearl) { p.frac += d.pearl * S.pearl; const n = p.frac | 0; p.frac -= n; p.pearls += n; p.earned += n; if (n) deed('pearl', n); if (pk('shine')) { p.hp = Math.min(S.hp, p.hp + pk('shine')); p.steam = Math.min(100, p.steam + 2 * pk('shine')) } as('coin').snd(1200 + rnd(0, 300), .05, 'sine', .04, 1700) } else if (d.heal) { p.ate = (p.ate || 0) + 1; const h = S.hp * (uniq('cookie') ? .3 : .1), over = p.hp + h - S.hp; countUp('burgers'); heal(h, 1); if (C.kit && over > 0) cushion(over); as('eat').snd(700, .1, 'sine', .1, 900) } else if (d.card !== undefined) foundCard(d.card) }
+    if (d.t > .35 && q < (d.coin ? 26 : 44)) { d.got = true; if (d.coin) { p.frac += d.coin * S.coin; const n = p.frac | 0; p.frac -= n; p.coins += n; p.earned += n; if (n) deed('coin', n); if (pk('shine')) { p.hp = Math.min(S.hp, p.hp + pk('shine')); p.steam = Math.min(100, p.steam + 2 * pk('shine')) } as('coin').snd(1200 + rnd(0, 300), .05, 'sine', .04, 1700) } else if (d.heal) { p.ate = (p.ate || 0) + 1; const h = S.hp * (uniq('cookie') ? .3 : .1), over = p.hp + h - S.hp; countUp('burgers'); heal(h, 1); if (C.kit && over > 0) cushion(over); as('eat').snd(700, .1, 'sine', .1, 900) } else if (d.card !== undefined) foundCard(d.card) }
   } drops = drops.filter(d => !d.got);
   if (chest && !chest.open && dist(chest, p) < 50) { chest.open = true; deed('chest'); if (chest.cur || (p.mode === 'main' && Math.random() < .12)) dropCurio(chest.x, chest.y + 48, 0); else drop(chest.x, chest.y + 48, 0); spill(chest.x, chest.y, 5 + stage.lv); puff(chest.x, chest.y, '#ffdc7e', 20); as('chest').tune(440, 554, 659) }
 }
@@ -458,15 +462,15 @@ function checkCups() {
 /* ---------- runs ---------- */
 function startRun(kind = 'main') {
   wakeAudio(); ready = 0; toasts = []; newCups = []; newUnl = []; p = newPlayer(); p.mode = kind; sprouts = []; stage = { type: '' }; if (kind !== 'main') p.steep = 0;
-  if (kind === 'main' && pan('purse2')) p.pearls = p.gift = pan('purse2') * 15; if (pan('first') && kind === 'main') { const o = pick(CURIOS.filter(q => q.r === 0 && q.id !== 'seedl' && openCur(q.id))); p.cur.push(o.id); p.seenC.push(o.id); META.cur[o.id] = 1 }
+  if (kind === 'main' && pan('purse2')) p.coins = p.gift = pan('purse2') * 15; if (pan('first') && kind === 'main') { const o = pick(CURIOS.filter(q => q.r === 0 && q.id !== 'seedl' && openCur(q.id))); p.cur.push(o.id); p.seenC.push(o.id); META.cur[o.id] = 1 }
   if (pan('lunch')) { const r = pan('lunch') - 1; p.gear.spoon = pick(GEAR.filter(o => o.slot === 'spoon' && o.r === r && !o.no?.includes(p.tool))).id; p.seen.push(p.gear.spoon) }
   if (kind !== 'main') newLevel(); if (p.cup === 'silver') p.perks.close = 1; if (kp('leafk')) for (const n of pick(BLENDS.filter(b => !b.hero || b.hero === p.tool)).need) p.perks[n] = Math.max(1, pk(n)); if (kind === 'rush') { p.picks += 12; p.lv = 14 } if (kind === 'endless') p.picks += 3;
   recalc(); p.hp = S.hp; p.tea = S.tea; p.steam = 30 + pan('stove') * 20; beginUi(); if (kind === 'main' && META.dawn && p.steep >= NIGHT_STEEP && NIGHT_OF.some(k => META.foes['x' + k])) p.nite = [1]; if (kind === 'main') loadStage(0); else loadArena();
 }
 function resumeRun() { if (!cp?.p?.map) return startRun(); wakeAudio(); toasts = []; newCups = []; newUnl = []; const old = JSON.parse(JSON.stringify(cp.p)); p = Object.assign(newPlayer(), old); beginUi(); const hp = p.hp, steam = p.steam; loadStage(cp.idx); p.hp = Math.min(S.hp, hp); p.steam = steam }
 /* pocket money can't be taken home, but it is always the first money to be spent */
-const giftLeft = q => Math.max(0, (+q.gift || 0) - (+q.spent || 0)), ownCoins = q => Math.max(0, (+q.pearls || 0) - giftLeft(q));
+const giftLeft = q => Math.max(0, (+q.gift || 0) - (+q.spent || 0)), ownCoins = q => Math.max(0, (+q.coins || 0) - giftLeft(q));
 function endRun(won) {
-  mode = 'menu'; ready = 0; won = won || p.won; checkUnlocks(1); const left = Math.round(drops.reduce((n, d) => n + (d.pull || won ? d.pearl || 0 : 0), 0) * S.pearl); p.pearls = Math.max(0, p.pearls + left - giftLeft(p)); const bank = p.pearls; META.pearls += bank; META.life += bank; if (p.mode === 'main') { META.runs++; cp = null }
+  mode = 'menu'; ready = 0; won = won || p.won; checkUnlocks(1); const left = Math.round(drops.reduce((n, d) => n + (d.pull || won ? d.coin || 0 : 0), 0) * S.coin); p.coins = Math.max(0, p.coins + left - giftLeft(p)); const bank = p.coins; META.coins += bank; META.life += bank; if (p.mode === 'main') { META.runs++; cp = null }
   checkCups(); save(); keepRun(won, bank); endScreen(won, bank, p.rec);
 }
