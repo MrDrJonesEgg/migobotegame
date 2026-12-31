@@ -79,7 +79,7 @@ SPRITE.fuwamoco = SPRITE.mococo = f => sisterArt[f.who || 'both'](f);
 /* ---------- attacks ---------- */
 Object.assign(MOVES, {
   /* wide stripes of light across the floor. They swap places on every beat, so you have to step from one to the next */
-  bands: { w: .4, start(f) { f.way = f.way ? 0 : 1 }, go(f, o) { const s = o.s || 270, odd = f.n % 2 * s / 2, down = f.way, L = down ? mapH : mapW; for (let x = s / 4 + odd - s; x < L + s; x += s) if (x > 6 && x < L - 6) beams.push(down ? { by: f, x: 0, y: x, a: 0, turn: 0, len: mapW, w: o.w || 74, warn: o.warn || .95, t: .26, d: f.dmg * .9 } : { by: f, x, y: 20, a: Math.PI / 2, turn: 0, len: mapH, w: o.w || 74, warn: o.warn || .95, t: .26, d: f.dmg * .9 }); as('ebeam').snd([262, 330, 392, 523][f.n % 4], .22, 'triangle', .07, 180); return f.n + 1 >= (o.k || 4) ? -1 : o.g || .95 } },
+  bands: { w: .4, start(f) { f.way = f.way ? 0 : 1 }, go(f, o) { const s = o.s || 270, odd = f.n % 2 * s / 2, down = f.way, L = down ? mapH : mapW; for (let x = s / 4 + odd - s; x < L + s; x += s) if (x > 6 && x < L - 6) beams.push(down ? { by: f, x: 0, y: x, a: 0, turn: 0, len: mapW, w: o.w || 92, band: o.warn || .95, warn: o.warn || .95, t: .26, d: f.dmg * .9 } : { by: f, x, y: 20, a: Math.PI / 2, turn: 0, len: mapH, w: o.w || 92, band: o.warn || .95, warn: o.warn || .95, t: .26, d: f.dmg * .9 }); as('ebeam').snd([262, 330, 392, 523][f.n % 4], .22, 'triangle', .07, 180); return f.n + 1 >= (o.k || 4) ? -1 : o.g || .95 } },
   /* dance steps: she slides to a new place on every beat and throws a small ring from there */
   shuffle: { w: .35, go(f, o, a) { if (f.n % 2 === 0) { f.dashV = o.v || 620; f.dashT = o.dur || .3; f.a = a + (f.n % 4 ? -1 : 1) * (o.side ?? 1.25); as('edash').snd(420, .12, 'triangle', .05, 640); return (o.dur || .3) + .04 } const n = o.n || 10; for (let i = 0; i < n; i++) shoot(f, a + (i + (f.n % 4 > 1 ? .5 : 0)) / n * TAU, o.s || 195, 9, f.dmg * .65); as('eshot').snd(520, .1, 'square', .05, 340); return (f.n + 1) / 2 >= (o.k || 4) ? -1 : o.g || .3 } },
   /* a spin on the floor: arms of shots that change direction half way */
@@ -89,6 +89,12 @@ Object.assign(MOVES, {
   /* bones that spin away and come back */
   bones: { w: .5, go(f, o, a) { const n = o.n || 3; for (let i = 0; i < n; i++) shoot(f, a + (i - (n - 1) / 2) * (o.wide || .7), o.v || 330, 14, f.dmg * .85, { acc: -1.15, t: 1.75, bone: 1 }); after(1.55, () => { if (!f.dead && boss) for (const s of shots) if (s.bone && s.by === f && s.t < .4) { const b = Math.atan2(f.y - s.y, f.x - s.x); s.bone = 2; s.acc = 1.1; s.t = 2.4; s.vx = Math.cos(b) * 150; s.vy = Math.sin(b) * 150 } }); as('edash').snd(260, .2, 'triangle', .06, 520); return f.n + 1 >= (o.k || 2) ? -1 : o.g || .9 } }
 });
+
+/* the stripes are drawn as wide as they really are, and they fill up until they light up */
+const drawBeamsBand = drawBeams; drawBeams = function () {
+  const all = beams, l = all.filter(b => b.band); if (!l.length) return drawBeamsBand(); for (const b of l) { const up = b.a > 1, w = b.w, x = up ? b.x - w / 2 : 0, y = up ? 0 : b.y - w / 2, W1 = up ? w : mapW, H1 = up ? mapH : w, on = b.warn <= 0, u = on ? 1 : 1 - b.warn / b.band; g.globalAlpha = on ? .8 : .14; g.fillStyle = DANGER; g.fillRect(x, y, W1, H1); if (!on) { g.globalAlpha = .3; if (up) g.fillRect(x + w / 2 - w * u / 2, y, w * u, H1); else g.fillRect(x, y + w / 2 - w * u / 2, W1, w * u) } g.globalAlpha = on ? 1 : .55 + u * .4; g.strokeStyle = on ? '#fff' : u > .7 ? '#fff' : '#ff8f9f'; g.lineWidth = on ? 7 : 3; g.beginPath(); if (up) { g.moveTo(x, y); g.lineTo(x, y + H1); g.moveTo(x + w, y); g.lineTo(x + w, y + H1) } else { g.moveTo(x, y); g.lineTo(x + W1, y); g.moveTo(x, y + w); g.lineTo(x + W1, y + w) } g.stroke(); g.globalAlpha = 1 }
+  beams = all.filter(b => !b.band); drawBeamsBand(); beams = all
+};
 
 Object.assign(SCORES, {
   /* Hajime never stands still for long. Everything she does has a beat to it */
