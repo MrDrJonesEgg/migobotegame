@@ -60,7 +60,7 @@ async function addSongs(files) {
 }
 try { songBox('readonly', b => { const c = b.openCursor(); c.onsuccess = () => { const q = c.result; if (q) { if (SONGS[q.key]) useSongs([[q.key, q.value]]); q.continue() } } }).catch(() => { }) } catch { }
 const settingsNoSongs = settings; settings = function (back) {
-  settingsNoSongs(back); const set = $('box').querySelector('.sets'); if (!set) return; const all = Object.keys(SONGS).length;
+  settingsNoSongs(back); const set = $('box').querySelector('.sets'); if (!set) return; const all = Object.keys(SONGS).filter(k => songFiles[k] || ![...HIDDEN_FIGHTS].some(f => SONG_OF[f] === k)).length;
   set.insertAdjacentHTML('beforeend', '<span>Songs<small id="songSay"></small></span><div class="pickone"><button id="songAdd" class="quiet">Load songs</button><button id="songDrop" class="quiet">Remove</button></div><input type="file" id="songPick" accept=".zip,.ogg,.mp3,.m4a" multiple hidden>');
   const tell = m => { if (!$('songSay')) return; const n = Object.keys(songFiles).length; $('songSay').textContent = m || (n ? `${n} of ${all} songs are saved in this browser.${n < all ? ' You can load more files to add the rest.' : ''}` : 'If you have the zip files with the songs, you can load them here. You can choose several files at once, or add them one at a time.'); $('songDrop').hidden = !n }; tell();
   $('songAdd').onclick = () => { wakeAudio(); $('songPick').click() }; $('songPick').onchange = async () => { const f = [...$('songPick').files]; $('songPick').value = ''; if (!f.length) return; tell('Loading the songs…'); let m; try { m = await addSongs(f) } catch { m = 'That file couldn’t be read.' } tell(m) };

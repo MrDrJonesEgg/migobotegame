@@ -25,8 +25,8 @@ const shuffle = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.r
 /* ---------- the map ----------
    Room 1 and the boss are single rooms in the middle. Between them there are five lanes, from 0 at the top to 4 at the bottom.
    From any room you can go straight ahead, one lane up or one lane down, so the first step only reaches the middle three. */
-const LANES = 5, MID = 2, ALL_LANES = [0, 1, 2, 3, 4], nextLanes = (lane, any) => ALL_LANES.filter(l => Math.abs(l - lane) <= (any ? 2 : 1));
-const goesTo = (M, c, l, any) => c >= STG - 2 ? [MID] : nextLanes(l, any).filter(j => M.cols[c + 1][j]);
+const LANES = 5, MID = 2, ALL_LANES = [0, 1, 2, 3, 4], nextLanes = lane => ALL_LANES.filter(l => Math.abs(l - lane) <= 1);
+const goesTo = (M, c, l) => c >= STG - 2 ? [MID] : nextLanes(l).filter(j => M.cols[c + 1][j]);
 /* rooms that always have a crowned foe in them. The first room of a level never does, and there's always a way to go without one */
 const CROWNED = new Set(['clear', 'hunt', 'duel', 'survive', 'pass', 'guards', 'trio']);
 function makeMap(lv = p.route[p.idx / STG | 0]) {
@@ -50,12 +50,11 @@ function makeMap(lv = p.route[p.idx / STG | 0]) {
   return { cols, lane: MID };
 }
 const TWIST_OK = () => ['clear', 'taps', 'hunt', 'survive', 'gather', 'eggs', 'ticks', 'fives', 'guard', 'duel', ...TWISTY];
-const farSight = () => p.star && p.tool === 'spoon';
-/* draws the rooms you can see: this one and the next two, or the whole level for whoever has the tip */
+/* draws the rooms you can see: this one and the next two, or the whole level in the menus */
 const ROOM_ICON = { shop: () => pic('pip', 27, 14), rest: () => pic('g_tag', 26, 13) };
 function mapArt(w, h, full, fade = 1) {
-  const M = p.map, st = p.idx % STG, all = full || farSight(), c0 = farSight() || full ? 0 : st, c1 = farSight() ? STG - 1 : Math.min(STG - 1, st + 2), n = c1 - c0 + 1, cw = w / Math.max(3, n), rh = h / LANES, X = c => (c - c0 + .5) * cw, Y = l => (l + .5) * rh, any = farSight(), open = stage.done ? goesTo(M, st, M.lane, any) : [], reach = {}; { let now = [M.lane]; for (let c = st; c < c1; c++) { now = [...new Set(now.flatMap(l => goesTo(M, c, l, any)))]; for (const l of now) reach[(c + 1) + ',' + l] = 1 } }
-  g.globalAlpha = fade; g.lineCap = 'round'; for (let c = c0; c < c1; c++) for (const l of ALL_LANES) if (M.cols[c][l]) for (const j of goesTo(M, c, l, any && c >= st)) { const on = c === st && l === M.lane, past = c < st || (c === st ? !on : !reach[c + ',' + l]); if (any && !on && c >= st) continue; line(on ? '#ffdc7e' : past ? '#ffffff22' : '#ffffff55', on ? 4 : 2.5, X(c) + cw * .3, Y(l), X(c + 1) - cw * .3, Y(j)) }
+  const M = p.map, st = p.idx % STG, c0 = full ? 0 : st, c1 = Math.min(STG - 1, st + 2), n = c1 - c0 + 1, cw = w / Math.max(3, n), rh = h / LANES, X = c => (c - c0 + .5) * cw, Y = l => (l + .5) * rh, open = stage.done ? goesTo(M, st, M.lane) : [], reach = {}; { let now = [M.lane]; for (let c = st; c < c1; c++) { now = [...new Set(now.flatMap(l => goesTo(M, c, l)))]; for (const l of now) reach[(c + 1) + ',' + l] = 1 } }
+  g.globalAlpha = fade; g.lineCap = 'round'; for (let c = c0; c < c1; c++) for (const l of ALL_LANES) if (M.cols[c][l]) for (const j of goesTo(M, c, l)) { const on = c === st && l === M.lane, past = c < st || (c === st ? !on : !reach[c + ',' + l]); line(on ? '#ffdc7e' : past ? '#ffffff22' : '#ffffff55', on ? 4 : 2.5, X(c) + cw * .3, Y(l), X(c + 1) - cw * .3, Y(j)) }
   for (let c = c0; c <= c1; c++) for (const l of ALL_LANES) {
     const q = M.cols[c][l]; if (!q) continue; const here = c === st && l === M.lane, can = c === st + 1 && open.includes(l), hot = nearGate && nearGate.lane === l && c === st + 1, bw = Math.min(cw * .88, 158), bh = Math.min(rh * .86, 58), x = X(c), y = Y(l), dim = !here && !reach[c + ',' + l]; g.globalAlpha = (dim ? .32 : 1) * fade;
     box(here ? '#ffdc7e' : hot ? '#fff6e4' : can ? '#8fd6ee' : '#4c6c78', x - bw / 2 - 2.5, y - bh / 2 - 2.5, bw + 5, bh + 5, 13); box(here ? '#3d3560' : '#12303a', x - bw / 2, y - bh / 2, bw, bh, 11);
@@ -68,7 +67,7 @@ function mapArt(w, h, full, fade = 1) {
 let mapUp = false, mapFade = 1;
 function mapHud() {
   const on = mode === 'play' && p.mode === 'main' && stage.done && gates.length > 0 && !!p.map && !p.side && stage.st < STG - 1; if (on !== mapUp) { mapUp = on; $('hud').classList.toggle('mapped', on) } if (!on) return;
-  const n = farSight() ? STG : 3, tight = W < 760, w = tight ? W * .94 : Math.min(W - 510, n > 3 ? 940 : 560), h = tight ? Math.min(H * .24, 190) : Math.min(H * .34, 268), x = tight ? W * .03 : Math.max(306, W / 2 - w / 2), y = tight ? 160 : 20;
+  const tight = W < 760, w = tight ? W * .94 : Math.min(W - 510, 560), h = tight ? Math.min(H * .24, 190) : Math.min(H * .34, 268), x = tight ? W * .03 : Math.max(306, W / 2 - w / 2), y = tight ? 160 : 20;
   const X = (p.x - cam.x) * Z + W / 2, Y = (p.y - cam.y) * Z + H / 2, under = X > x - 40 && X < x + w + 40 && Y < y + h + 50 && Y > y - 20; mapFade += ((under ? .3 : 1) - mapFade) * .12; /* on small screens there isn't always room for both, so the map waits until you've read the description */ if (!$('peek').hidden) { const q = $('peek').getBoundingClientRect(); if (q.left < x + w + 10 && q.right > x - 10 && q.top < y + h + 8 && q.bottom > y - 8) return } g.save(); g.globalAlpha = .84 * mapFade; box('#0b1c26', x - 10, y - 8, w + 20, h + 16, 16); g.translate(x, y); mapArt(w, h, 0, mapFade); g.restore();
 }
 
@@ -249,9 +248,9 @@ const WAYS = [[1, 5, 14], [2, 15], [3, 6, 16], [9, 17], [11, 10, 18], [4], null,
 /* every choice of levels has exactly one nightmare in it, and everything else is ordinary. The smallest show doesn't have any */
 function dealNight(list) { const can = list.map((l, i) => canNight(l) ? i : -1).filter(i => i >= 0), n = p.steep >= NIGHT_STEEP && list.length > 1 && can.length ? pick(can) : -1; return list.map((l, i) => i === n ? 1 : 0) }
 function nextGates() {
-  const st = p.idx % STG, slot = p.idx / STG | 0, L = stage.level, x = mapW - 60, out = [], add = o => out.push(o), laneY = (l, L0) => mapH * (.5 + (l - L0) * (farSight() ? .185 : .26));
+  const st = p.idx % STG, slot = p.idx / STG | 0, L = stage.level, x = mapW - 60, out = [], add = o => out.push(o), laneY = (l, L0) => mapH * (.5 + (l - L0) * .26);
   if (st < STG - 1) {
-    const C1 = p.map.cols[st + 1], L0 = st === STG - 2 ? MID : p.map.lane; for (const l of goesTo(p.map, st, p.map.lane, farSight())) { const c = C1[l]; add({ k: c.k, lane: l, s: REWARD[c.k]?.[1] || 'Coins next', more: ROOM[c.t].calm || c.t === 'boss' ? '' : ROOM[c.t].n + (c.t === 'duel' ? ', who has a crown' : CROWNED.has(c.t) && c.t !== 'hunt' ? ', with crowned foes' : ''), tw: c.tw, x, y: laneY(l, L0) }) }
+    const C1 = p.map.cols[st + 1], L0 = st === STG - 2 ? MID : p.map.lane; for (const l of goesTo(p.map, st, p.map.lane)) { const c = C1[l]; add({ k: c.k, lane: l, s: REWARD[c.k]?.[1] || 'Coins next', more: ROOM[c.t].calm || c.t === 'boss' ? '' : ROOM[c.t].n + (c.t === 'duel' ? ', who has a crown' : CROWNED.has(c.t) && c.t !== 'hunt' ? ', with crowned foes' : ''), tw: c.tw, x, y: laneY(l, L0) }) }
     if (L === 5 && p.steep >= SIDE_STEEP && !p.touched && !p.side && !p.sawMirror && !ROOM[stage.type].calm) { add({ k: 'mirror', side: 'mirror', s: 'A strange pool', x: mapW * .66, y: 130 }); /* nothing should be standing in the pool */ rocks = rocks.filter(o => Math.hypot(o.x - mapW * .66, o.y - 130) > o.r * .8 + 60); tidyRocks() }
     return out;
   }

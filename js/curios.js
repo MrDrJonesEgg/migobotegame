@@ -97,14 +97,8 @@ const CURIOS = [
 ];
 const CUR_BY = Object.fromEntries(CURIOS.map(o => [o.id, o]));
 
-/* one per character: unlocked by beating the third boss as them, then carried on every run */
-const STARTERS = {
-  spoon: { id: 'map', n: 'Pekora’s Inside Tip', d: 'You can see the whole map of every level, and you can go up or down by two lanes at a time instead of one.', a: () => { g.save(); g.rotate(-.1); poly('#f0d3a8', 'M-18 -11 L-6 -14 L6 -11 L18 -14 L18 11 L6 14 L-6 11 L-18 14Z'); stroke('#c98a4c', 1.6, 'M-6 -14 V11 M6 -11 V14'); stroke('#e2483f', 2, 'M-13 6 Q-6 -5 1 3 T12 -4'); g.restore() } },
-  fork: { id: 'glove', n: 'Kiara’s Showdown', d: 'One foe in each room is marked as your rival. You get a small surprise when you beat them.', a: () => { poly('#fff6e4', 'M-8 16 L-9 0 L-13 -8 Q-10 -12 -6 -6 L-6 -15 Q-3 -18 -1 -14 L0 -17 Q3 -19 5 -15 L6 -13 Q10 -14 10 -9 L9 16Z'); box('#e2483f', -10, 11, 20, 6, 2) } },
-  pin: { id: 'dough', n: 'Korone’s Bread', d: 'Mori cooks something after every second room. It might heal you, refill your boba or make you 20% stronger in the next room.', a: () => { g.globalAlpha *= .6; box('#dff6fb', -12, -10, 24, 26, 5); g.globalAlpha /= .6; ell(0, 0, 11, 7, '#fff1d8'); box('#fff1d8', -11, 0, 22, 14, 4); for (const [x, y] of [[-4, 3], [3, 7], [5, 1]]) ell(x, y, 2, 2, '#e2cfae'); box('#c98a4c', -13, -14, 26, 6, 2) } },
-  knives: { id: 'boxm', n: 'Tako Eats Bag', d: 'Once per level, you can swap a set of items for different ones. Stand next to them and press {swap}.', a: () => { box('#c99a6a', -17, -6, 34, 22, 1); poly('#d9b08a', 'M-17 -6 L-23 -14 L-6 -14 L0 -6Z M17 -6 L23 -14 L6 -14 L0 -6Z'); box('#fff1b8', -3, -6, 6, 11, 0) } },
-  straw: { id: 'note', n: 'Ina’s Sketch', d: 'You borrow a random curio at the start of each level. Ina never says where she got it, so it’s always different.', a: () => { g.save(); g.rotate(.08); poly('#ffe27a', 'M-14 -14 L14 -14 L14 8 L7 15 L-14 15Z'); poly('#e3c04e', 'M14 8 L7 15 L7 8Z'); for (let i = 0; i < 3; i++) line('#a88a2c', 2, -9, -7 + i * 6, 8 - i * 4, -7 + i * 6); g.restore() } }
-};
+/* one per character. How you unlock them and what the ones for Myth do is in starters.js, and the others are next to the character they belong to */
+const STARTERS = {};
 const starred = id => !!bondOf(id).star;
 
 /* hidden combos. Plain ids are curios, g: is gear, p: is a perk, h: is a character. */
@@ -178,7 +172,7 @@ const FAMILY = {
 let C = {}, X = {}, bolts = [], traps = [];
 const curTags = () => { const n = {}; for (const id of p.cur) { const o = CUR_BY[id]; if (o) n[o.t] = (n[o.t] || 0) + 1 } return n };
 function curioCalc(s) {
-  C = {}; for (const id of p.cur) C[id] = 1; if (p.loan) C[p.loan] = 1; X = {};
+  C = {}; for (const id of p.cur) C[id] = 1; X = {};
   const hold = q => q[1] !== ':' ? C[q] : q[0] === 'g' ? uniq(q.slice(2)) : q[0] === 'p' ? pk(q.slice(2)) : p.tool === q.slice(2);
   for (const c of COMBOS) if (c.need.every(hold)) { X[c.id] = 1; if (!p.combos[c.id]) { p.combos[c.id] = 1; const isNew = !META.combos[c.id]; META.combos[c.id] = 1; say(`${isNew ? 'New combo' : 'Combo'}: ${c.n}! ${c.d}`, 4.5); as('combo').tune(659, 880, 1109, 1319); deed('combo') } }
   const n = curTags(); for (const k in FAMILY) if (n[k] >= 4) { X[k] = 1; if (!p.combos[k]) { p.combos[k] = 1; META.combos[k] = 1; say(`You’ve transformed: ${FAMILY[k].n}! ${FAMILY[k].d}`, 5); as('family').tune(523, 659, 784, 1047, 1319, 1568); if (p.x) puff(p.x, p.y, FAMILY[k].c, 40, 300, 8) } }
@@ -195,7 +189,7 @@ const curK = () => (.9 + p.lv * .006) * (1 + pan('polish') * .08);
 
 const finishes = o => COMBOS.some(c => !X[c.id] && c.need.includes(o.id) && c.need.every(q => q === o.id || (q[1] !== ':' ? C[q] : q[0] === 'g' ? uniq(q.slice(2)) : q[0] === 'p' ? pk(q.slice(2)) : p.tool === q.slice(2))));
 function rollCurio(min = 0, not = []) {
-  const x = Math.random() - S.luck * .04, d = Math.min(20, depth()), r = Math.max(min, x < .07 + d * .005 ? 2 : x < .42 + d * .01 ? 1 : 0), ok = o => openCur(o.id) && !p.cur.includes(o.id) && !not.includes(o.id) && p.loan !== o.id;
+  const x = Math.random() - S.luck * .04, d = Math.min(20, depth()), r = Math.max(min, x < .07 + d * .005 ? 2 : x < .42 + d * .01 ? 1 : 0), ok = o => openCur(o.id) && !p.cur.includes(o.id) && !not.includes(o.id);
   let pool = CURIOS.filter(o => o.r === r && ok(o) && !p.seenC.includes(o.id)); if (!pool.length) pool = CURIOS.filter(o => ok(o) && !p.seenC.includes(o.id)); if (!pool.length) pool = CURIOS.filter(ok); if (!pool.length) return null;
   const ws = pool.map(o => (finishes(o) ? 1.2 : 1) * (o.pal || o.id === 'beejar' ? .7 : 1)); let k = Math.random() * ws.reduce((a, b) => a + b, 0), i = 0; while ((k -= ws[i]) > 0 && i < pool.length - 1) i++; const o = pool[i]; p.seenC.push(o.id); return o.id;
 }
@@ -275,21 +269,19 @@ function onHurt(d) {
   if (C.sand && !p.sandy && p.hp < S.hp * .35 && p.hp > 0) { p.sandy = true; p.slowmo = 5; ring(p.x, p.y, 420, '#ffd257'); say('Everything around you slows down!', 1.4) }
 }
 function onStageStart() {
-  p.sandy = false; p.slowmo = 0; p.rival = null; traps = []; bolts = []; p.umb = 0; p.cuck = 5; if (C.die) { rollDie(); recalc() } if (X.party) after(.8, () => pop(p.x, p.y, 420, 4)); if (pan('spare') && stage.type === 'boss') p.lid = true; if (pan('ready') && stage.type === 'boss') p.steam = 100;
-  if (p.star && p.tool === 'fork' && stage.type !== 'boss') p.wantRival = true;
+  p.sandy = false; p.slowmo = 0; traps = []; bolts = []; p.umb = 0; p.cuck = 5; if (C.die) { rollDie(); recalc() } if (X.party) after(.8, () => pop(p.x, p.y, 420, 4)); if (pan('spare') && stage.type === 'boss') p.lid = true; if (pan('ready') && stage.type === 'boss') p.steam = 100;
 }
-const newLevel = () => { p.redo = p.star && p.tool === 'knives' ? 1 : 0; if (p.star && p.tool === 'straw') { p.loan = null; p.loan = pick(CURIOS.filter(o => openCur(o.id) && !p.cur.includes(o.id) && !['seedl', 'stampc', 'jaw', 'die', 'coupon'].includes(o.id)))?.id || null; if (p.loan) say(`Ina found a curio: ${CUR_BY[p.loan].n}. You can use it for this level.`, 2.6) } levelGift(); newLevelMore() };
+const newLevel = () => { levelGift(); newLevelMore() };
 function onStageClear() {
   if (C.jaw) p.jaw++; if (C.sponge) p.cream = Math.max(p.cream, 0) + S.hp * .14; if (C.crane) drops.push({ x: p.x + 40, y: p.y - 30, heal: 1, t: 0 }); if (C.stampc && ++p.stamps % 8 === 0) { dropCurio(p.x - 80, p.y, 0); say('Your stamp card is full, so here’s a free curio!', 1.6) }
   if (C.seedl && ++p.grow >= 7) { p.cur = p.cur.filter(q => q !== 'seedl'); const a = rollCurio(1), b = rollCurio(1, [a]); gainCurio(a); gainCurio(b); say(`Your seedling grew into ${[a, b].filter(Boolean).map(q => CUR_BY[q].n).join(' and ')}!`, 3) }
-  trickOrTreat(); p.baked = false; if (p.star && p.tool === 'pin' && ++p.bakes % 2 === 0) { const r = pick(['heal', 'tea', 'dmg']); if (r === 'heal') { heal(S.hp * .25, 1); say('Mori baked you a loaf of bread, and you feel much better.', 1.8) } else if (r === 'tea') { moreTea(1); say('Mori baked some cookies and made you some boba.', 1.8) } else { p.baked = true; say('Mori cooked something spicy. You’ll deal 20% more damage in the next room!', 1.8) } }
+  trickOrTreat();
 }
 function beatRival(f) { const r = pick(['coins', 'tea', 'cookie', 'charge']); ring(f.x, f.y, 80, '#ffdc7e'); as('gear').tune(784, 988, 1175); if (r === 'coins') spill(f.x, f.y, 10 + stage.lv * 3); else if (r === 'tea') { moreTea(1); num(p.x, p.y, '+1 boba', '#ffcf9d', 1) } else if (r === 'cookie') for (let i = 0; i < 2; i++) drops.push({ x: f.x + i * 30, y: f.y, heal: 1, t: 0 }); else { p.steam = 100; num(p.x, p.y, 'Full energy', '#c9f2ff', 1) } }
 
 /* ---------- every frame ---------- */
 function curioTick(dt) {
   for (const b of bolts) b.t -= dt; bolts = bolts.filter(b => b.t > 0); p.boost = Math.max(0, (p.boost || 0) - dt); if (p.slowmo > 0) p.slowmo -= dt; if (p.rush2 && (p.rush2T -= dt) <= 0) p.rush2 = 0; if (p.sewn > 0) { const h = Math.min(p.sewn, p.sewn / Math.max(.4, p.sewT) * dt); p.sewT -= dt; p.sewn -= h; p.hp = Math.min(S.hp, p.hp + h) } p.umb = Math.max(0, (p.umb || 0) - dt);
-  if (p.wantRival && mode === 'play') { const f = foes.filter(q => !q.dead && !isBoss(q) && q.kind !== 'tap').sort((a, b) => b.hp - a.hp)[0]; if (f) { f.rival = true; p.wantRival = false } }
   const busy = foes.length && (mode === 'play' || near(330));
   if (C.cuckoo && busy && (p.cuck = (p.cuck ?? 5) - dt) <= 0) { p.cuck = X.overw ? 5 : 10; ring(p.x, p.y, 250, '#ffd257'); bump(5); for (const f of around(p.x, p.y, 250)) hurt(f, 4, { src: 'pop', kb: 260 }); as('alarm').tune(784, 622); if (X.brunch) p.boost = 4 }
   if (C.wand && busy && (p.wandT = (p.wandT || 2) - dt) <= 0) { p.wandT = 2; bubbleShot(p.x, p.y - 10) } if (X.storm && busy && (p.stormT = (p.stormT || 2) - dt) <= 0) { p.stormT = 1.3; const f = pick(foes.filter(q => !q.dead && dist(q, p) < 520)); if (f) { bolts.push({ x: f.x + rnd(-40, 40), y: f.y - 420, x2: f.x, y2: f.y, t: .22, big: 1 }); hurt(f, 3.4, { src: 'zap' }); zap(f.x, f.y, 1.2, 2, f); bump(3) } }
@@ -335,5 +327,5 @@ function drawCurios() {
   for (const b of bolts) { g.globalAlpha = Math.min(1, b.t * 8); if (b.sun) { const w = b.thin ? .55 : 1; g.globalAlpha *= .7; line('#fff1b8', 13 * w, b.x, b.y, b.x2, b.y2); line('#fff', 5 * w, b.x, b.y, b.x2, b.y2) } else { const n = 6; g.beginPath(); g.moveTo(b.x, b.y); for (let i = 1; i < n; i++) { const u = i / n; g.lineTo(b.x + (b.x2 - b.x) * u + rnd(-9, 9), b.y + (b.y2 - b.y) * u + rnd(-9, 9)) } g.lineTo(b.x2, b.y2); g.lineJoin = 'round'; g.strokeStyle = b.rod ? '#6fc4ff' : '#ffe27a'; g.lineWidth = b.big ? 9 : b.rod ? 5 : 4; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = b.big ? 3 : 1.6; g.stroke() } g.globalAlpha = 1 }
 }
 /* the little row of everything you are holding */
-function curioRow() { const el = $('curios'), ids = [...(p.star ? [STARTERS[p.tool].id] : []), ...(p.loan ? [p.loan] : []), ...p.cur], k = ids.join(); if (el.dataset.k === k) return; el.dataset.k = k; el.innerHTML = ids.map(id => `<canvas width="60" height="60" data-c="${id}"></canvas>`).join(''); for (const c of el.children) { g = c.getContext('2d'); g.scale(2, 2); g.translate(15, 15); curioArt(c.dataset.c, .62) } g = main }
+function curioRow() { const el = $('curios'), ids = [...(p.star ? [STARTERS[p.tool].id] : []), ...p.cur], k = ids.join(); if (el.dataset.k === k) return; el.dataset.k = k; el.innerHTML = ids.map(id => `<canvas width="60" height="60" data-c="${id}"></canvas>`).join(''); for (const c of el.children) { g = c.getContext('2d'); g.scale(2, 2); g.translate(15, 15); curioArt(c.dataset.c, .62) } g = main }
 const curioCard = (o, extra = '', cls = '') => `<div class="card ${cls}"><canvas data-draw="cur:${o.id}"></canvas><b style="color:${o.r === undefined ? '#ffa2c0' : RARE[o.r][1]}">${o.n}</b><small>${o.r === undefined ? 'Starter item' : RARE[o.r][0] + ' curio'}</small><small>${tx(o.d)}</small>${extra}</div>`;

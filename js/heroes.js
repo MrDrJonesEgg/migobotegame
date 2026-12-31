@@ -9,7 +9,7 @@ for (const t of TOOLS) t.n = t.who;
 const HAND = { spoon: [22, 8], fork: [25, 7], pin: [44, 8], knives: [32, 6], straw: [24, 6] };
 const hero = id => TOOLS.find(t => t.id === id) || TOOLS[0];
 /* {S} is the special's name, energy its resource */
-const tx = (s, H = hero(p?.tool || META.tool)) => s.replaceAll('{S}', H.special).replaceAll('press {swap}', isTouch() ? 'tap the button' : 'press ' + tip('swap'));
+const tx = (s, H = hero(p?.tool || META.tool)) => s.replaceAll('{S}', H.special);
 
 PERKS.find(k => k.id === 'fog').hero = 'spoon';
 PERKS.push(
@@ -87,7 +87,7 @@ function slam(x, y, k, use, small, step = 0) {
   if (pk('quake')) after(.3, () => { if (!live()) return; ring(x, y, R * 1.5, '#e0aa66'); bump(5); as('slam').snd(65, .3, 'sawtooth', .08, 30); const u = { seen: new Set() }; for (const f of around(x, y, R * 1.5)) specialHit(f, S.boil * .5 * pk('quake') * k, u, { ang: Math.atan2(f.y - y, f.x - x), kb: 260, flat: S.b.land ? S.hp * .22 : 0, stun: S.b.land ? .7 : 0 }) });
 }
 function plant(x, y, scale = 1, life = 1) {
-  while (sprouts.length >= 3 + nodeSum('spoutMax')) wilt(sprouts.shift()); const o = { x: clamp(x, 40, mapW - 40), y: clamp(y, 60, mapH - 40), r: 14, t: (6.5 + pk('root') * 2.5 + nodeSum('grow')) * life, cd: .25, k: scale, age: 0, a: 0 }; settle(o, 14); sprouts.push(o); puff(o.x, o.y, '#a48be0', 12); as('tako').snd(330, .2, 'triangle', .09, 660);
+  while (sprouts.length >= 3 + nodeSum('spoutMax')) wilt(sprouts.shift()); const o = { x: clamp(x, 40, mapW - 40), y: clamp(y, 60, mapH - 40), r: 14, t: (6.5 + pk('root') * 2.5 + nodeSum('grow')) * life * (hasStarter('straw') ? 1.25 : 1), cd: .25, k: scale, age: 0, a: 0 }; settle(o, 14); sprouts.push(o); puff(o.x, o.y, '#a48be0', 12); as('tako').snd(330, .2, 'triangle', .09, 660);
 }
 function wilt(o) { if (o.gone) return; o.gone = true; puff(o.x, o.y, '#a48be0', 10); const R = 105 * S.size, u = { seen: new Set() }; if (NS.spoutPop) { ring(o.x, o.y, R, '#8fd6ee'); for (const f of around(o.x, o.y, R)) specialHit(f, NS.spoutPop / 100, u, { ang: Math.atan2(f.y - o.y, f.x - o.x), kb: 220 }) } if (!pk('bloom')) return; ring(o.x, o.y, R, S.b.cracker ? '#ff9d6b' : '#8fd6ee'); puff(o.x, o.y, '#dff6fb', 18, 260, 7); as('takogone').snd(260, .25, 'triangle', .1, 90); for (const f of around(o.x, o.y, R)) specialHit(f, S.boil * .5 * pk('bloom') * o.k, u, { ang: Math.atan2(f.y - o.y, f.x - o.x), kb: 260, scald: S.b.cracker ? 1.2 : 0 }); if (S.b.cracker) for (let i = 0; i < 8; i++) dart(o.x, o.y, i / 8 * TAU, 480, { m: S.boil * .25 * o.k, dart: '#ffb08a', t: .6 }) }
 const pins = (x, y) => clouds.push({ x, y, r: 26, t: 3, m: 3, tick: 0, k: Math.max(1, pk('tack')) * (S.b.cushion ? 1.7 : 1.1), look: 'pins' });

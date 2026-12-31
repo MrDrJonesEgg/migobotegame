@@ -4,7 +4,7 @@
 const ACTS = [
   { id: 'up', n: 'Move up', keys: ['KeyW', 'ArrowUp'] }, { id: 'left', n: 'Move left', keys: ['KeyA', 'ArrowLeft'] }, { id: 'down', n: 'Move down', keys: ['KeyS', 'ArrowDown'] }, { id: 'right', n: 'Move right', keys: ['KeyD', 'ArrowRight'] },
   { id: 'attack', n: 'Attack', keys: ['Mouse0', 'KeyJ'], pad: [7, 2] }, { id: 'slide', n: 'Slide', keys: ['Space', 'ShiftLeft'], pad: [0, 6] }, { id: 'special', n: 'Special attack', keys: ['KeyQ', 'Mouse2'], pad: [5, null] }, { id: 'tea', n: 'Drink boba', keys: ['KeyE', null], pad: [4, null] },
-  { id: 'use', n: 'Interact', keys: ['KeyF', 'Enter'], pad: [3, null] }, { id: 'swap', n: 'Swap items', keys: ['KeyR', null], pad: [1, null] }, { id: 'sell', n: 'Sell gear', keys: ['KeyG', null], pad: [11, null] }, { id: 'build', n: 'See your build', keys: ['KeyB', 'KeyI'], pad: [8, null] }, { id: 'pause', n: 'Pause', keys: ['KeyP', null], pad: [9, null] }
+  { id: 'use', n: 'Interact', keys: ['KeyF', 'Enter'], pad: [3, null] }, { id: 'sell', n: 'Sell gear', keys: ['KeyG', null], pad: [11, null] }, { id: 'build', n: 'See your build', keys: ['KeyB', 'KeyI'], pad: [8, null] }, { id: 'pause', n: 'Pause', keys: ['KeyP', null], pad: [9, null] }
 ];
 const freshBinds = dev => Object.fromEntries(ACTS.filter(a => a[dev]).map(a => [a.id, [...a[dev]]]));
 const SET = (() => {
@@ -38,7 +38,7 @@ const actOf = c => ACTS.find(a => SET.keys[a.id].includes(c))?.id;
 function press(id) {
   if (mode === 'hub') { ({ use: interact, slide: dash, special: () => burst(), pause })[id]?.(); return true }
   if (mode !== 'play') return false; if (ready > 0 && !['pause', 'build'].includes(id)) return true;
-  ({ slide: dash, special: () => burst(), tea: sip, use: useThing, swap: reroll, sell: sellGear, build: bag, pause })[id]?.(); return true;
+  ({ slide: dash, special: () => burst(), tea: sip, use: useThing, sell: sellGear, build: bag, pause })[id]?.(); return true;
 }
 /* back in a fight after a menu: a moment to get your bearings first */
 function getReady(from) { ready = 0; if (!SET.count || mode !== 'play' || stage.done || !(foes.some(f => !f.dead) || shots.some(s => !s.mine))) return; ready = readyMax = from === 'level' ? .6 : 1.2 }
@@ -171,7 +171,7 @@ let overT = 0, overId = '', tapTip = 0;
 function curioTip(dt) {
   const el = $('tip'); let id = ''; if (mode === 'play' && (tapTip > 0 || (via === 'key' && !isTouch()))) for (const c of $('curios').children) { const r = c.getBoundingClientRect(); if (mouse.x >= r.left && mouse.x <= r.right && mouse.y >= r.top && mouse.y <= r.bottom) id = c.dataset.c }
   if (tapTip > 0) tapTip -= dt; if (id !== overId) { overId = id; overT = 0 } else overT += dt; const show = id && (tapTip > 0 || overT > .12); el.hidden = !show; if (!show) return;
-  if (el.dataset.k !== id) { const o = CUR_BY[id] || Object.values(STARTERS).find(s => s.id === id); el.dataset.k = id; el.innerHTML = `<b style="color:${o.r === undefined ? '#ffa2c0' : RARE[o.r][1]}">${o.n}</b><small>${id === p.loan ? 'Borrowed for this level' : o.r === undefined ? 'Starter item' : RARE[o.r][0] + ' curio'}</small><span>${tx(o.d)}</span>` }
+  if (el.dataset.k !== id) { const o = CUR_BY[id] || Object.values(STARTERS).find(s => s.id === id); el.dataset.k = id; el.innerHTML = `<b style="color:${o.r === undefined ? '#ffa2c0' : RARE[o.r][1]}">${o.n}</b><small>${o.r === undefined ? 'Starter item' : RARE[o.r][0] + ' curio'}</small><span>${tx(o.d)}</span>` }
   /* always in the same place, right above the row of curios */ el.style.bottom = innerHeight - $('curios').getBoundingClientRect().top + 10 + 'px';
 }
 
@@ -190,10 +190,10 @@ function noteHurt(d, by, how) { const b = blame(by, how); (p.hurts ??= {})[b.k] 
 const buildOf = () => ({ tool: p.tool, cup: p.cup, gear: { ...p.gear }, perks: { ...p.perks }, more: { ...p.more }, cur: [...p.cur], star: p.star ? 1 : 0, x: Object.keys(X), b: BLENDS.filter(b => S.b[b.id]).map(b => b.id) });
 const rankOf = (k, n) => k.max > 1 ? `<div class="pips" aria-label="Rank ${n} of ${k.max}">${Array.from({ length: k.max }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</div>` : '';
 /* one way to lay out a build, for the run you’re on, the one that just ended, and old ones. Ids that no longer exist are skipped. */
-function buildView(b, loan) {
-  const H = hero(b.tool), cur = b.cur.filter(id => CUR_BY[id]), perks = PERKS.filter(k => b.perks[k.id]), xs = b.x.map(k => FAMILY[k] || COMBOS.find(c => c.id === k)).filter(Boolean), bl = BLENDS.filter(q => b.b.includes(q.id)), none = '<p>There’s nothing here yet.</p>'; buildShown = { ...b, loan };
+function buildView(b) {
+  const H = hero(b.tool), cur = b.cur.filter(id => CUR_BY[id]), perks = PERKS.filter(k => b.perks[k.id]), xs = b.x.map(k => FAMILY[k] || COMBOS.find(c => c.id === k)).filter(Boolean), bl = BLENDS.filter(q => b.b.includes(q.id)), none = '<p>There’s nothing here yet.</p>'; buildShown = b;
   return `<canvas class="me" data-draw="me:1" data-w="150" data-h="150" role="img" aria-label="${H.n} wearing this gear"></canvas><h3>Gear</h3><div class="cards tight">${Object.keys(SLOT_NAME).map(s => GEAR_BY[b.gear[s]] ? gearCard(b.gear[s], '', 'on') : `<div class="card shut"><b>No ${SLOT_NAME[s].toLowerCase()}</b></div>`).join('')}</div>
-  <h3>Curios (${cur.length})</h3><div class="cards tight">${(b.star ? curioCard(STARTERS[H.id]) : '') + (loan ? curioCard(CUR_BY[loan], '<small class="how">You’re borrowing this one until the end of the level.</small>') : '') + cur.map(id => curioCard(CUR_BY[id])).join('') || none}</div>
+  <h3>Curios (${cur.length})</h3><div class="cards tight">${(b.star ? curioCard(STARTERS[H.id]) : '') + cur.map(id => curioCard(CUR_BY[id])).join('') || none}</div>
   ${xs.length ? `<h3>Combos</h3><div class="cards tight">${xs.map(o => `<div class="card on"><b>${o.n}</b><small>${o.d}</small></div>`).join('')}</div>` : ''}
   <h3>Perks</h3><div class="cards tight">${ENDLESS.filter(k => b.more?.[k.id]).map(k => `<div class="card on"><b>${k.n}</b><small>Taken ${b.more[k.id]} time${b.more[k.id] === 1 ? '' : 's'}</small></div>`).join('')}${perks.map(k => `<div class="card"><b>${k.n}</b>${rankOf(k, b.perks[k.id])}<small>${perkText(k, 0, b.perks[k.id], H, b.tool)}</small></div>`).join('') || none}</div>${bl.length ? `<h3>Duets</h3><div class="cards tight">${bl.map(q => `<div class="card on"><b>${q.n}</b><small>${tx(q.d, H)}</small></div>`).join('')}</div>` : ''}`;
 }
