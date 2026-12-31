@@ -132,6 +132,8 @@ const STYLE = {};
 let NS = {};
 function readNodes() { NS = {}; const o = bondOf(p.tool).nodes; for (const q of TREES[p.tool].all) if (o[q.id]) for (const k in q.s[2]) NS[k] = (NS[k] || 0) + q.s[2][k] * o[q.id] }
 const nodeSum = k => NS[k] || 0;
+/* loops are so full of foes that they'd be the fastest way to level up a character, so everything beaten there counts for a tenth. Finishing a room still counts in full */
+const killBond = n => bond(loopN() ? n * .1 : n);
 function bond(n) { n *= 1 + pan('fans') * .1; const id = p.tool, was = bondLv(id); bondOf(id).xp += n; if (bondLv(id) > was) say(`${hero(id).who} leveled up! You can spend the point back in the plaza.`, 2.6); if (was < UNLOCK_LV && bondLv(id) >= UNLOCK_LV) checkCups() }
 
 /* ---------- what the skills do ---------- */
