@@ -199,7 +199,7 @@ const shopLv = () => p.loop ? 7 : Math.min(7, p.mode === 'rush' ? p.tour : p.mod
 const leave = f => { return () => { shut(); f?.() } };
 function visit(o) { const fresh = mode !== 'visit'; talk(o); if (fresh) sudden() }
 function talk(o) {
-  mode = 'visit'; const off = 1 - pan('friend') * .08;
+  mode = 'visit'; const off = (1 - pan('friend') * .08) * (uniq('wallet') ? .7 : 1);
   if (o.k === 'stall') {
     o.stock ??= [{ n: 'A perk', d: 'You get to choose a perk, just like when you level up.', c: 76, f: () => p.picks++ }, ...(full35() ? [] : [{ cu: rollCurio(0), c: 84 }]), { it: rollGear(0), c: 44 }, { it: rollGear(1), c: 64 }, { n: 'Hot meal', d: 'This heals 60% of your health and refills your boba.', c: 36, f: () => { heal(S.hp * .6, 1); fillTea() } }]; const on = { bye: leave(), restock: () => { o.stock = null; o.again = 1; visit(o) } }, free = () => (C.coupon || pan('vip') ? 1 : 0) + (padoruPrize() ? 1 : 0) > (o.used2 || 0), cost = s => free() ? 0 : dear((s.c + (s.cu ? CUR_BY[s.cu].r * 18 : 0) + (s.it ? GEAR_BY[s.it].r * 20 : 0)) * off);
     o.stock.forEach((s, i) => { on['buy' + i] = () => { const c = cost(s); if (p.coins < c || s.sold) return; if (free()) o.used2 = (o.used2 || 0) + 1; p.coins -= c; p.spent += c; s.sold = true; as('yes').tune(784, 1047); if (s.cu) takeCurio({ cur: s.cu, x: p.x, y: p.y - 30 }); else if (s.it) takeGear({ item: s.it, x: p.x + 50, y: p.y + 40 }); else s.f(); visit(o) } });

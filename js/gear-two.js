@@ -19,8 +19,8 @@ function rollGear(min = 0, not = []) {
   const d = Math.min(depth(), 24), x = Math.random() - S.luck * .02, r = Math.max(min, x < .015 + d * .005 ? 2 : x < .27 + d * .012 ? 1 : 0), fits = o => o.r === r && !o.no?.includes(p.tool) && !not.includes(o.id) && !uniq(o.id);
   let pool = GEAR.filter(o => fits(o) && !p.seen.includes(o.id)); if (!pool.length) pool = GEAR.filter(fits); if (!pool.length) pool = GEAR.filter(o => !o.no?.includes(p.tool) && !not.includes(o.id)); const o = pick(pool); p.seen.push(o.id); return o.id
 }
-const gearPower = () => (uniq('crybaby') && p.weep > T ? .25 : 0) + (uniq('wwide') ? .04 * (stage.st || 0) : 0);
-const gearHit = f => uniq('bfist') && (f.elite || isBoss(f)) ? .3 : 0;
+let gearPower = () => (uniq('crybaby') && p.weep > T ? .25 : 0) + (uniq('wwide') ? .04 * (stage.st || 0) : 0);
+let gearHit = f => uniq('bfist') && (f.elite || isBoss(f)) ? .3 : 0;
 function gearOnHit(f, d, crit, o) { if (crit && uniq('fknife')) heal(S.hp * .01); if (uniq('axeg') && !o.echo) { p.riff = Math.min(8, (p.riff || 0) + 1); p.riffT = T + 2 } }
 function gearOnSwing(a, heavy) {
   if (heavy && uniq('kbat')) { if (clearShots('swing', s => Math.hypot(s.x - p.x, s.y - p.y) < 150 && Math.cos(Math.atan2(s.y - p.y, s.x - p.x) - a) > .1, s => { s.t = 0; puff(s.x, s.y, '#ffdc7e', 3) })) as('block').snd(700, .1, 'square', .06, 1200) }
@@ -31,4 +31,4 @@ function gearOnHurt() { if (uniq('crybaby')) p.weep = T + 5 }
 function gearOnStart() { if (uniq('shadesf')) p.lid = true; if (uniq('delivery') && !ROOM[stage.type]?.calm) drops.push({ x: p.x + 60, y: p.y + 10, heal: 1, t: 0 }) }
 function gearOnClear() { if (uniq('gbox')) p.cream = Math.max(p.cream, 0) + S.hp * .12 }
 function gearTick(dt) { if (uniq('lapsn') && p.still > .3 && p.hp < S.hp) heal(S.hp * .015 * dt) }
-const gearHaste = () => (p.hasteT > 0 ? 40 : 0) + (uniq('axeg') && p.riffT > T ? (p.riff || 0) * 4 : (p.riff = 0)), gearFriend = () => uniq('twinsl') ? .3 : 0;
+let gearHaste = () => (p.hasteT > 0 ? 40 : 0) + (uniq('axeg') && p.riffT > T ? (p.riff || 0) * 4 : (p.riff = 0)), gearFriend = () => uniq('twinsl') ? .3 : 0;
