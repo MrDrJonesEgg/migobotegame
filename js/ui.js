@@ -4,15 +4,25 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 
 /* ---------- sound and music ---------- */
 let ac, tuneNow = false, beat = 0, beatT = 0, noteI = 4;
+/* All sound effects go through one limiter, and the slider comes after it. Without that, thirty explosions at once are so far over the loudest sound there is that turning the slider down changes nothing */
+let fxBus = null; const LIMIT = { threshold: -12, knee: 8, ratio: 20, attack: .002, release: .12 }, justNow = new Map();
+function fxOut() {
+  if (!fxBus || fxBus.context !== ac) { const c = ac.createDynamicsCompressor(); for (const k in LIMIT) c[k].value = LIMIT[k]; fxBus = ac.createGain(); fxBus.lim = c; c.connect(fxBus).connect(ac.destination) }
+  fxBus.gain.value = SET.sfx * FX_TRIM; return fxBus.lim;
+}
+/* the limiter makes everything louder by itself, and this takes that back out */
+const FX_TRIM = 1.08;
+/* the same sound at the same moment only gets louder and never better, so three of them are enough */
+function tooMany(k) { const now = ac.currentTime, q = justNow.get(k); if (q && now >= q[0] && now - q[0] < .05) return ++q[1] > 3; if (justNow.size > 200) justNow.clear(); justNow.set(k, [now, 1]); return false }
 /* Every sound effect has a cue name, so that soundposts can take its place: as('hit').snd(...). The music box never has one. */
 let cue = null; const as = c => { cue = c; return SOUND }, postBuf = {}, postAt = {}; let postN = 0, postsReady = false;
 function readyPosts() { if (postsReady || !ac) return; postsReady = true; for (const k in POST_CLIPS) try { const b = atob(POST_CLIPS[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); ac.decodeAudioData(u.buffer, q => { postBuf[k] = q }, () => { }) } catch { } }
 function post(c) {
   if (c === 'none') return; readyPosts(); if (!ac || SET.sfx <= 0) return; let q = POSTS[c] || POSTS.other; const now = ac.currentTime; if (now < (postAt[c] ?? -1) || postN > 6) return; const b = postBuf[pick(q[0])]; if (!b) return; postAt[c] = now + q[2];
-  const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = b; a.gain.value = q[1] * SET.sfx * .7; s.connect(a).connect(ac.destination); postN++; s.onended = () => { postN-- }; s.start()
+  const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = b; a.gain.value = q[1] * .7; s.connect(a).connect(fxOut()); postN++; s.onended = () => { postN-- }; s.start()
 }
 function snd(...a) { const c = cue; cue = null; if (SET.posts && !tuneNow) post(c); else beep(...a) }
-function beep(f, t = .1, type = 'triangle', v = .12, to = f * .5, delay = 0) { const vol = tuneNow ? SET.music : SET.sfx; if (vol <= 0 || !ac) return; v *= vol; const o = ac.createOscillator(), a = ac.createGain(), n = ac.currentTime + delay; o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(Math.max(30, to), n + t); a.gain.setValueAtTime(v, n); a.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(a).connect(ac.destination); o.start(n); o.stop(n + t) }
+function beep(f, t = .1, type = 'triangle', v = .12, to = f * .5, delay = 0) { const vol = tuneNow ? SET.music : SET.sfx; if (vol <= 0 || !ac || !tuneNow && tooMany(`${type}${Math.round(f / 40)}|${delay}`)) return; const out = tuneNow ? ac.destination : fxOut(); if (tuneNow) v *= vol; const o = ac.createOscillator(), a = ac.createGain(), n = ac.currentTime + delay; o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(Math.max(30, to), n + t); a.gain.setValueAtTime(v, n); a.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(a).connect(out); o.start(n); o.stop(n + t) }
 const tune = (...f) => { const c = cue; cue = null; if (SET.posts) post(c); else f.forEach((x, i) => beep(x, .22, 'triangle', .1, x, i * .09)) }, SOUND = { snd, tune };
 function wakeAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); if (SET.posts) readyPosts() } catch { } }
 function music(dt) { /* a wandering music box: each note steps up or down a five-note scale */
