@@ -31,18 +31,18 @@ const HAZE_FIRST = ['crossfire', 'bursts', 'lanes'], HAZE_ALL = Object.keys(HAZE
 
 /* ---------- the end of a phase ---------- */
 function breakpoints(f, dt) {
-  const ph = SCORES[f.kind]?.phases; if (!ph) return; f.stop ??= 0;
+  const ph = SCORES[f.kind]?.phases; if (!ph) return; f.stop ??= 0; if (f.dive) return diveTick(f, dt);
   if (f.guard > 0) { f.guard -= dt; f.safe = 1; if (f.guard > 0) return; f.guard = 0; f.safe = 0; ring(f.x, f.y, f.r + 90, '#ffdc7e'); as('unlock').tune(523, 784) }
   const next = ph[f.stop + 1]; if (next && f.hp < f.max * next[0]) {
     f.stop++; f.shield = 0; f.safe = 0; dropSign(); f.sigT = Math.max(f.sigT || 0, 5); f.stun = f.tof = 0; f.lull = 0;
     if (hazy(f)) { f.guard = GUARD; f.safe = 1; f.sigT = GUARD + 2.5; if (haze) haze.t = .7; if (!p.hazeG) { p.hazeG = 1; say(`The haze is protecting her. You can’t hurt her for ${GUARD} seconds.`, 3) } }
   }
-  const then = ph[f.stop + 1]; f.floor = then ? Math.floor(f.max * then[0] * .995) : 0
+  const then = ph[f.stop + 1]; f.floor = then ? Math.floor(f.max * then[0] * .995) : 0; if (f.kind === 'dregs' && f.stop !== (f.dived || 0)) { f.dived = f.stop; startDive(f) }
 }
 /* how strong the haze is: later stages, bigger shows, later phases, and a little extra while the boss can't be hurt */
 const hazeForce = f => Math.min(3.2, 1 + showN() * .09 + Math.min(8, stage.slot ?? (p.idx / STG | 0)) * .09 + (f.stop || 0) * .35 + (f.guard > 0 ? .3 : 0));
 function hazeTick(dt) {
-  const f = boss; if (!f || f.dead) { haze = null; return }
+  const f = boss; if (!f || f.dead) { if (f?.dive) { f.dive = 0; dropDive() } haze = null; return }
   if (hazy(f) || NO_SKIP.has(f.kind)) breakpoints(f, dt); if (!hazy(f)) { haze = null; return }
   if (haze?.f !== f) { haze = { f, t: 3.4, n: 0, holes: [], last: '', u: 0 }; if (!p.hazeT) { p.hazeT = 1; say('The Nightmare Haze is rolling in! It will shoot at you too.', 3) } }
   haze.u = Math.min(1, haze.u + dt * .5);
@@ -60,10 +60,12 @@ const hazePuff = () => { if (hazeArt) return hazeArt; const c = hazeArt = docume
 function hazeFloor() {
   if (!haze) return; const c = hazePuff(), n = 18, strong = .5 + (haze.f.stop || 0) * .14 + (haze.f.guard > 0 ? .2 : 0); g.save(); for (let i = 0; i < n; i++) { const e = i % 4, u = ((hash(i, 21) + T * (.008 + hash(i, 4) * .012) * (i % 3 ? 1 : -1)) % 1 + 1) % 1, o = hazeWall(e, u), R = 190 + hash(i, 8) * 170 + Math.sin(T * .7 + i) * 24; g.globalAlpha = Math.min(1, strong * haze.u * (.6 + .4 * Math.sin(T * .5 + i * 1.7))); g.drawImage(c, o.x - R, o.y - R * .7, R * 2, R * 1.4) } g.restore()
 }
+/* a ring that runs out like a clock, for as long as a boss can't be hurt */
+function protectArt(f, u, words, c1 = '#ff6aa8', c2 = '#ffb3d1', c3 = '#c81e78') { const y = f.y - 14 - (f.z || 0), R = f.r + 44; g.save(); g.lineCap = 'round'; g.globalAlpha = .2; ell(f.x, y, R, R, c3); g.globalAlpha = 1; for (const [c, w] of [['#1c0216', 13], [c1, 7]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(f.x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(u, .001, 1)); g.stroke() } label(words, f.x, y - R - 16, c2); g.restore() }
 /* the openings grow until they fire */
 function hazeTop() {
   const f = boss; if (haze) for (const o of haze.holes) { const u = o.w > 0 ? 1 - o.w / o.m : o.t / .5, r = 9 + 21 * u; g.save(); g.translate(o.x, o.y); g.globalAlpha = .35 * u; ell(0, 0, r * 1.9, r * 1.9, '#ff3b7a'); g.globalAlpha = 1; ell(0, 0, r + 4, r + 4, '#fff'); ell(0, 0, r, r, '#4a0a3c'); g.strokeStyle = '#ff3b7a'; g.lineWidth = 4; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, r * .62, T * 5 + i * 2.1, T * 5 + i * 2.1 + 1.2); g.stroke() } ell(0, 0, r * .25, r * .25, '#1c0216'); g.restore() }
-  if (f && !f.dead && f.guard > 0) { const y = f.y - 14 - (f.z || 0), R = f.r + 44; g.save(); g.lineCap = 'round'; g.globalAlpha = .2; ell(f.x, y, R, R, '#c81e78'); g.globalAlpha = 1; for (const [c, w] of [['#1c0216', 13], ['#ff6aa8', 7]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(f.x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(f.guard / GUARD, .001, 1)); g.stroke() } label(`Protected for ${Math.ceil(f.guard)}s`, f.x, y - R - 16, '#ffb3d1'); g.restore() }
+  if (f && !f.dead && f.guard > 0) protectArt(f, f.guard / GUARD, `Protected for ${Math.ceil(f.guard)}s`)
 }
 const roomFloorHz = roomFloor; roomFloor = function () { roomFloorHz(); hazeFloor() };
 const drawBeamsHz = drawBeams; drawBeams = function () { drawBeamsHz(); hazeTop() };

@@ -23,7 +23,7 @@ Object.assign(FOES, {
   swan:   { n: 'Moona, the Silver Swan', r: 58, spd: 100, xp: 130, pearl: 48, boss: 1, at: 5, hard: 1.3, bite: 1.2, d: 'She’s a silver soup bowl who would much rather be a swan.' },
   brew:   { n: 'Towa, the Midnight Pot', r: 54, spd: 120, xp: 230, pearl: 80, boss: 1, at: 11, hard: 1.3, bite: 1.2, d: 'She runs the Roastery and has never liked boba.' },
   tallow: { n: 'Nerissa, the Last Candle', r: 52, spd: 70, xp: 330, pearl: 140, boss: 1, at: 17, hard: 1, bite: 1.45, deep: 7.5, d: 'He’s a very old candle who prefers to keep things dark.' },
-  dregs:  { n: 'The Ancient Depths', r: 62, spd: 60, xp: 400, pearl: 220, boss: 1, at: 20, hard: 1.05, bite: 1.55, deep: 10, d: 'This is what was asleep under the plaza.' },
+  dregs:  { n: 'The Ancient Depths', r: 62, spd: 60, xp: 400, pearl: 220, boss: 1, at: 20, hard: 1.05, bite: 1.8, deep: 10, d: 'This is what was asleep under the plaza.' },
   mirror: { n: 'The Reflection', r: 20, spd: 185, xp: 300, pearl: 150, boss: 1, at: 5, hard: 1.7, secret: 1, d: 'It looks just like you, and it’s very good at being you.' },
   vesper: { n: 'Queen Vesper', r: 46, spd: 130, xp: 300, pearl: 150, boss: 1, at: 5, hard: 1.9, secret: 1, d: 'You broke all three of her hives, and she’s come to talk to you about it.' },
   first:  { n: 'The First Cup', r: 56, spd: 90, xp: 0, pearl: 500, boss: 1, at: 21, hard: 1.9, bite: 2, deep: 10, secret: 1, d: 'She was the first one to ever stand on this stage.' },

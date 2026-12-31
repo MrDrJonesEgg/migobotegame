@@ -71,7 +71,7 @@ const SIGN = {
   first: null /* her own ones are in sora.js */
 };
 const SPRITE_AT = (f, o) => { shadow(o.x, o.y + 30, 44); at(o.x, o.y, () => { g.scale(p.x < o.x ? -1 : 1, 1); (SPRITE[f.kind] || SPRITE.ayame)({ ...f, st: 'rest', x: o.x, y: o.y, z: 0, hit: 0 }) }) };
-const SORA_KNOWS = ['jar', 'icebox', 'swan', 'scald', 'bell', 'polka', 'tallow'], signOf = f => f.kind === 'first' ? soraSign(f) : baseKind(f.kind) === 'scald2' || f.kind === 'scald2' ? 'scald' : baseKind(f.kind);
+const SORA_KNOWS = ['jar', 'icebox', 'swan', 'scald', 'bell', 'polka', 'tallow'], signOf = f => f.kind === 'first' ? soraSign(f) : f.kind === 'dregs' ? (f.sg = (f.sg || 0) + 1) % 2 ? 'dregs' : 'eyes' : baseKind(f.kind) === 'scald2' || f.kind === 'scald2' ? 'scald' : baseKind(f.kind);
 let sig = null;
 function endSign(f, late) { const q = sig; if (!q) return; sig = null; for (const o of pots) if (o.sig) o.gone = 1; SIGN[q.id].end?.(q, f, late); rocks = rocks.filter(o => !o.sig); stage.wade = 1; if (wind?.ship) wind = null; f.sigT = Math.max(6, [11, 9.5, 8.5, 8][Math.min(3, f.phase || (f.mad ? 1 : 0))] - (stage.nite ? 1.5 : 0)) }
 /* takes everything that belongs to a trick off the stage, without anything else happening */
