@@ -5,10 +5,10 @@
 for (const [who, moods] of Object.entries(EMOTE_SHEET.who)) if (who !== 'sana') for (const [m, l] of [['h', HAPPY], ['s', SAD], ['w', WOW]]) l.push(...(moods[m] || []).map(n => 'e_' + n));
 
 /* ---------- what's going on right now ---------- */
-const BOSS_WHO = { duke: 'haa', juicer: 'kaela', jar: 'bae', icebox: 'lamy', scald: 'sui', swan: 'moona', brew: 'towa', tallow: 'neri', dregs: 'tako', can: 'fauna', clock: 'kronii', vane: 'marine', bell: 'kanata', migo: 'miko', peko: 'peko', polka: 'polka', botan: 'botan', shiori: 'shiori', ayame: 'ayame', hajime: 'hajime', fuwamoco: 'fuwamoco', vesper: 'watame', first: 'sora' };
+const BOSS_WHO = { duke: 'haa', juicer: 'kaela', jar: 'bae', icebox: 'lamy', scald: 'sui', swan: 'moona', brew: 'towa', tallow: 'neri', dregs: 'tako', can: 'fauna', clock: 'kronii', vane: 'marine', bell: 'kanata', migo: 'miko', peko: 'peko', polka: 'polka', botan: 'botan', shiori: 'shiori', ayame: 'ayame', hajime: 'hajime', fuwamoco: 'fuwamoco', vesper: 'watame', first: 'sora', sun: 'mio' };
 const HERO_WHO = { spoon: 'gura', fork: 'ame', pin: 'mori', knives: 'kiara', straw: 'ina', irys: 'irys', kronii: 'kronii', fauna: 'fauna', mumei: 'mumei', bae: 'bae', sana: 'sana' };
 /* the boss you're fighting, or the one who runs this place, and who you're playing as (a costume is still the same person) */
-const topicNow = () => { const k = baseKind(boss && !boss.dead ? boss.kind : p?.side || A?.boss || ''); return { scald2: 'scald', migo2: 'migo' }[k] || k }, meNow = () => HERO_WHO[hero(p?.tool).base || p?.tool];
+const topicNow = () => { const k = baseKind(boss && !boss.dead ? boss.kind : p?.side || (levOf(A) === SUN ? 'sun' : A?.boss) || ''); return { scald2: 'scald', migo2: 'migo' }[k] || k }, meNow = () => HERO_WHO[hero(p?.tool).base || p?.tool];
 const onScreen = (o, m = 20) => Math.abs(o.x - cam.x) < W / Z / 2 + m && Math.abs(o.y - cam.y) < H / Z / 2 + m;
 /* somebody's emotes, or anything that fits the mood. About half of the time it's about the boss, the stage or you */
 function pickEmote(list) {

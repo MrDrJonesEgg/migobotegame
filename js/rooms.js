@@ -2,12 +2,12 @@
 
 /* ---------- nightmare levels: the same place after something has gone wrong ---------- */
 const mixc = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
-const NIGHT = {}, NO_NIGHT = [4, 7, 8, 12, 13], canNight = l => !NO_NIGHT.includes(l), plainName = n => n.replace(/^The /, '');
+const NIGHT = {}, SUN = 21, NO_NIGHT = [4, 7, 8, 12, 13, SUN], canNight = l => !NO_NIGHT.includes(l), plainName = n => n.replace(/^The /, '');
 function levelAt(l, night) {
   const o = LEVELS[l]; if (!night || !canNight(l)) return o;
   return NIGHT[l] ??= { ...o, name: 'Nightmare ' + plainName(o.name), nite: 1, of: l, base: mixc(o.base, '#1c0716', .66), alt: mixc(o.alt, '#2a0a1e', .62), bush: mixc(o.bush, '#0b0208', .74), top: mixc(o.top, '#c4123a', .66), bloom: ['#ff3b5c', '#7a1030', '#2a0a18'], root: o.root * .8, dark: Math.max(o.dark || 0, .24), boss: 'x' + o.boss };
 }
-const levOf = a => a.of ?? LEVELS.indexOf(a), isSky = l => l === HEAVEN || l === ARK, baseKind = k => FOES[k]?.of || k;
+const levOf = a => a.of ?? LEVELS.indexOf(a), isSky = l => l === HEAVEN || l === ARK || l === SUN, baseKind = k => FOES[k]?.of || k;
 
 /* ---------- kinds of rooms ---------- */
 const ROOM = {
@@ -257,7 +257,7 @@ function nextGates() {
   if (p.side === 'first') add({ k: 'home', s: 'Go home' });
   else {
     const to = (l, night) => add({ k: 'gear', lv: l, night, s: levelAt(l, night).name, tw: null, warn: night ? 'Much harder, double boss rewards' : '' });
-    if (slot === 6) { add({ k: 'home', s: 'Go home' }); if (!p.first) { add({ k: 'loop', loop: 1, s: 'Loop back to the start', more: 'Everything gets much harder, and there are far fewer coins' }); if (p.steep >= NIGHT_STEEP) add({ k: 'loop', loop: 1, night: 1, s: 'Loop back to a nightmare', more: 'Even harder, double boss rewards' }) } if (META.flags.cellar && p.steep >= SIDE_STEEP) { to(7); if (META.flags.sky && p.steep >= SKY_STEEP) add({ k: 'gear', lv: HEAVEN, s: LEVELS[HEAVEN].name, tw: null }) } } else if (L === HEAVEN) to(ARK); else if (slot >= 8) { add({ k: 'home', s: 'Go home' }); if (L === 8 && p.steep >= FIRST_STEEP && META.foes.mirror && META.foes.vesper && META.foes.dregs) add({ k: 'first', side: 'first', s: 'The sealed door' }) } else { const W0 = shuffle([...WAYS[slot]]), nt = dealNight(W0); W0.forEach((l, i) => to(l, nt[i])) }
+    if (slot === 6) { add({ k: 'home', s: 'Go home' }); if (!p.first) { add({ k: 'loop', loop: 1, s: 'Loop back to the start', more: 'Everything gets much harder, and there are far fewer coins' }); if (p.steep >= NIGHT_STEEP) add({ k: 'loop', loop: 1, night: 1, s: 'Loop back to a nightmare', more: 'Even harder, double boss rewards' }) } if (META.flags.cellar && p.steep >= SIDE_STEEP) { to(7); if (META.flags.sky && p.steep >= SKY_STEEP) add({ k: 'gear', lv: HEAVEN, s: LEVELS[HEAVEN].name, tw: null }) } } else if (L === HEAVEN) { to(ARK); add({ k: 'gear', lv: SUN, s: LEVELS[SUN].name, more: 'There aren’t any foes on this path', tw: null }) } else if (slot >= 8) { add({ k: 'home', s: 'Go home' }); if (L === 8 && p.steep >= FIRST_STEEP && META.foes.mirror && META.foes.vesper && META.foes.dregs) add({ k: 'first', side: 'first', s: 'The sealed door' }) } else { const W0 = shuffle([...WAYS[slot]]), nt = dealNight(W0); W0.forEach((l, i) => to(l, nt[i])) }
     if (L === 9 && p.steep >= SIDE_STEEP && p.hives >= 3 && p.side !== 'vesper') add({ k: 'vesper', side: 'vesper', s: 'Loud buzzing', warn: stage.nite ? 'Much harder, double boss rewards' : '' });
   }
   const n = out.length; out.forEach((q, i) => { q.x = x; q.y = mapH * (n === 1 ? .5 : n === 2 ? .36 + i * .34 : n === 3 ? .27 + i * .235 : n === 4 ? .2 + i * .215 : .15 + i * .185) }); return out;
@@ -266,5 +266,5 @@ function throughGate(q) {
   sellLeft(); nearGate = null; if (q.k === 'home') { endRun(true); return } if (q.loop) { nextLoop(q.night); return }
   if (q.side) { p.reward = q.k; p.twist = null; p.side = q.side; if (q.side === 'mirror') p.sawMirror = true; if (q.side === 'vesper') p.hives = 0; loadStage(p.idx); return }
   p.side = null; if (q.lane !== undefined) { p.map.lane = q.lane; loadStage(p.idx + 1); return }
-  p.reward = q.k; p.twist = null; const slot = (p.idx / STG | 0) + 1; p.route = p.route.slice(0, slot); p.route.push(q.lv); p.nite = (p.nite || []).slice(0, slot); p.nite[slot] = q.night ? 1 : 0; if (LEVELS[q.lv].road) deed('road'); if (p.won) say(LEVELS[q.lv].wind || q.lv === ARK ? 'You keep going, further up.' : 'You keep going, further down.', 1.2); loadStage(p.idx + 1);
+  p.reward = q.k; p.twist = null; const slot = (p.idx / STG | 0) + 1; p.route = p.route.slice(0, slot); p.route.push(q.lv); p.nite = (p.nite || []).slice(0, slot); p.nite[slot] = q.night ? 1 : 0; if (LEVELS[q.lv].road) deed('road'); if (p.won) say(isSky(q.lv) ? 'You keep going, further up.' : 'You keep going, further down.', 1.2); loadStage(p.idx + 1);
 }

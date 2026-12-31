@@ -129,6 +129,7 @@ for (const c of CUPS) if (LIGHTS[c.id]) c.n = LIGHTS[c.id]; CUPS.find(c => c.id 
 function penlight(id, L = 46) {
   const c = CUPS.find(q => q.id === id) || CUPS[0], a = g.globalAlpha, glow = id === 'royal' ? '#ffc94d' : c.a.slice(0, 7); g.globalAlpha = a * .22; ell(L * .62, 0, L * .5, 13, glow); g.globalAlpha = a * .3; ell(L * .62, 0, L * .44, 9, glow); g.globalAlpha = a;
   box('#2a2438', -8, -4.6, 19, 9.2, 3); box(c.rim, 9, -5.4, 4.5, 10.8, 1.5); ell(0, 0, 1.8, 1.8, '#ff5c86'); box(c.b, 13, -4.2, L - 14, 8.4, 4.2); box(id === 'royal' ? '#ffc94d' : c.a, 13, -4.2, L - 14, 5.6, 2.8); box('#ffffffcc', 17, -2.6, L - 24, 1.7, .8);
+  if (id === 'wolf') for (let x = 17; x < L - 3; x += 9) box('#17171f', x, -4.2, 4.6, 8.4, .6);
   if (id === 'seam') for (const x of [20, 31]) box('#e3ac3a', x, -4.4, 3, 8.8, 0); if (id === 'ark' || id === 'berry') for (const x of [22, 34]) blossom(x, 0, 4, '#fff', '#ffd257');
 }
 penlightPic = (t, id) => { g.save(); g.translate(-22, 8); g.rotate(-.62); penlight(id); g.restore() };

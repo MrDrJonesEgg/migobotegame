@@ -2,7 +2,9 @@
    The sisters are two foes on the stage at the same time. duo.js looks after that, and the rooms and the bosses' tricks are in rooms-four.js. */
 LEVELS.push(
   { name: 'Bancho Dance Hall', base: '#4b4578', alt: '#554e86', bush: '#231f42', top: '#c9b8ff', bloom: ['#c9b8ff', '#fff6e4', '#7de0e8'], ground: 'tile', patch: 'vent', root: 294, kinds: ['tabi', 'breakboo', 'ririka', 'ssrb', 'gust'], boss: 'hajime', road: 'Harder, extra perk' },
-  { name: 'Guard Dog Manor', base: '#4a4468', alt: '#544d76', bush: '#241c38', top: '#ff9cc4', bloom: ['#ff9cc4', '#8fc8ff', '#fff6e4'], ground: 'tile', patch: 'toad', root: 311, kinds: ['fluffy', 'fuzzy', 'ankimo', 'gigipup', 'cork'], boss: 'fuwamoco', road: 'Harder, extra perk' }
+  { name: 'Guard Dog Manor', base: '#4a4468', alt: '#544d76', bush: '#241c38', top: '#ff9cc4', bloom: ['#ff9cc4', '#8fc8ff', '#fff6e4'], ground: 'tile', patch: 'toad', root: 311, kinds: ['fluffy', 'fuzzy', 'ankimo', 'gigipup', 'cork'], boss: 'fuwamoco', road: 'Harder, extra perk' },
+  /* Mio's place, next to the Sakura Shrine. It has a map of its own and no foes, see sun.js */
+  { name: 'The Sun', base: '#f6c65c', alt: '#f9d37c', bush: '#7cc0ea', top: '#fff3c8', bloom: ['#ffd257', '#fff6e4', '#ff9d6b'], ground: 'grass', patch: null, root: 262, kinds: ['ant'], boss: 'mio' }
 );
 Object.assign(FOES, {
   tabi: { n: 'Dancing Ina', hp: 48, dmg: 12, r: 20, spd: 60, xp: 17, coin: 2, d: 'She takes three quick steps in time with the music, and she throws a ring of shots on the fourth one.' },

@@ -92,7 +92,7 @@ function loadArena() {
   recalc(); Object.assign(p, transient(), { x: mapW / 2, y: mapH / 2 }); paintGround(); hedge(9, (x, y) => Math.hypot(x - mapW / 2, y - mapH / 2) > 260); sow(); swarm(); for (let i = 0; i < 8; i++) pots.push({ ...openSpot(24, 0) }); cam.x = p.x; cam.y = p.y; mode = 'play'; offerGear(p.x, p.y - 120, 3, p.mode === 'rush' ? 1 : 0); onStageStart(); if (p.mode === 'rush') offerCurio(p.x, p.y + 130, 3, 1); else offerCurio(p.x, p.y + 130, 3, 0); curioRow();
   if (p.mode === 'rush') { say(`You have ${tourList().length} bosses to beat, one after another.`, 2.6); stage.wait = 2.5 } else say('See how long you can survive in the Endurance Stream!', 3);
 }
-const tourNext = () => { const l = levOf(A) + 1; return l >= LEVELS.length ? 0 : isSky(l) && !META.foes.migo ? 14 : l }, tourList = () => TOUR.filter(k => META.foes[k]), tourLevel = () => Math.max(0, LEVELS.findIndex(l => l.boss === tourList()[p.tour]));
+const tourNext = () => { const l = levOf(A) + 1; return l >= LEVELS.length || l === SUN ? 0 : isSky(l) && !META.foes.migo ? 14 : l }, tourList = () => TOUR.filter(k => META.foes[k]), tourLevel = () => Math.max(0, LEVELS.findIndex(l => l.boss === tourList()[p.tour]));
 function turnPage(l) { stage.t0 = p.time; A = LEVELS[l]; paintGround(); patches = []; sow(); ring(p.x, p.y, 420, '#fff6e4'); say(`The stream moves to ${A.name}.`, 2) }
 function arenaTick(dt) {
   p.clock += dt; stage.lv = depth() / 3;

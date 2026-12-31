@@ -1,6 +1,6 @@
 /* Penlight Knights: Ookami Mio. She can't really be beaten. You only have to stay alive until “Howling” is over.
    The fight is in mio-chart.js and mio-dance.js. This file plays it: it follows the song, checks what touches you and draws everything.
-   Nothing in the game leads to her yet (see HIDDEN_FIGHTS in practice.js). The test copy that mio/dev.sh makes does. */
+   You find her in the middle of the Sun (sun.js), and she only turns up in the practice stage once you've beaten her. */
 SONGS['howling'] = ['Howling', 'Ookami Mio', SONG_P, 175]; SONG_OF.mio = 'howling';
 Object.assign(FOES, { mio: { n: 'Ookami Mio, the Howling Wolf', r: 46, spd: 0, xp: 0, coin: 0, boss: 1, at: 27, hard: 1, secret: 1, d: 'Nobody has ever beaten her. The best that anybody can hope for is to still be standing when the song is over.' } });
 SIDE.mio = { n: 'The Howling Moon', lv: 5 }; EXTRA_FIGHTS.mio = 'Survive until the song ends'; HIDDEN_FIGHTS.add('mio'); const MIO_HP = 5e8;

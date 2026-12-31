@@ -20,7 +20,7 @@ const purse = () => `<span class="purse"><canvas data-draw="coin" data-w="24" da
 const greet = k => `<div class="head greet"><canvas data-draw="folk:${k}" data-w="86" data-h="86"></canvas><div class="talk"><h2>${FOLK[k].n}</h2><p>“${lineFor(k)}”</p></div>${purse()}<button id="out">Done</button></div>`;
 const plain = (t, s, p2) => `<div class="head"><div class="talk"><h2>${t}</h2><p>${s}</p></div>${p2 ? purse() : ''}<button id="out">Done</button></div>`;
 const tabs = (now, list) => `<div class="tabs" role="tablist">${list.map(([k, n]) => `<button role="tab" id="tab-${k}" aria-selected="${k === now}">${n}</button>`).join('')}</div>`;
-const lockCard = (o, art) => { const at = o.at?.(META); return `<div class="card shut">${art}<b>${o.n}</b><small>${o.d || o.bonus}</small><small class="how">${o.how}${at ? ` ${Math.min(at[0], at[1])} of ${at[1]}` : ''}</small></div>` };
+const lockCard = (o, art) => { const at = o.at?.(META); return `<div class="card shut">${art}<b>${o.n}</b>${o.hush ? '' : `<small>${o.d || o.bonus}</small>`}<small class="how">${o.how}${at ? ` ${Math.min(at[0], at[1])} of ${at[1]}` : ''}</small></div>` };
 const pickCard = (o, art, on, key, id) => `<div class="card ${on ? 'on' : ''}">${art}<b>${o.n}</b><small>${o.d || o.bonus}</small><button id="${id}" ${on ? 'disabled' : ''}>${on ? 'With you' : key}</button></div>`;
 /* the upgrade tree: a board of shelves you can scroll, and one panel that explains whatever is picked */
 let picked = 'dmg', treeX = 0, treeY = 0;

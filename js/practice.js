@@ -1,7 +1,7 @@
 /* Penlight Knights: boss practice. Pick any boss you've beaten, at any show you've beaten it at, and fight it with a ready-made build.
    Everything that happens in here is thrown away afterwards: your progress is put aside first and handed back at the end. */
 /* fights that can only be practiced, and that are always open: id → what the button says */
-const EXTRA_FIGHTS = {}, /* the ones that the list doesn't show */ HIDDEN_FIGHTS = new Set(), extraFights = () => Object.keys(EXTRA_FIGHTS).filter(k => !HIDDEN_FIGHTS.has(k));
+const EXTRA_FIGHTS = {}, /* the ones that the list only shows once you've beaten them */ HIDDEN_FIGHTS = new Set(), extraFights = () => Object.keys(EXTRA_FIGHTS).filter(k => !HIDDEN_FIGHTS.has(k) || META.foes[k]);
 const PRACTICE_SKIP = ['seedl', 'stampc', 'coupon', 'receipt'], bossSlot = k => { const b = baseKind(k); if (EXTRA_FIGHTS[b]) return 8; if (SIDE[b]) return { mirror: 1, vesper: 4, first: 8 }[b]; const l = LEVELS.findIndex(q => q.boss === b); return l === 0 ? 0 : l === 8 || l === ARK ? 8 : l === 7 || l === HEAVEN ? 7 : WAYS.findIndex(w => w?.includes(l)) + 1 };
 /* the highest show each boss has been beaten at, plus one, so that nothing means never */
 const beatenAt = k => EXTRA_FIGHTS[k] ? SHOWS.length - 1 : k === 'migo2' ? (META.flags.elite ? ELITE_SHOW : -1) : Math.max(META.beat?.[k] || 0, META.foes[k] ? 1 : 0) - 1;
