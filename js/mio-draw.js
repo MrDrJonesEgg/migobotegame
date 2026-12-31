@@ -1,5 +1,5 @@
 /* Penlight Knights: how Mio's fight looks. Everything that hurts is red with a white edge, like in the rest of the game. A gold edge means that only a slide gets you through. */
-const GOLD = '#ffd257', INKM = '#12081c', beatK = b => Math.max(0, 1 - ((b % 1) + 1) % 1 * 1.6), barK = b => Math.max(0, 1 - ((b % 4) + 4) % 4 * .5);
+const GOLD = '#ffd257', INKM = '#12081c', beatK = b => Math.max(0, 1 - ((b % 1) + 1) % 1 * 1.6);
 const CROWDM = ['#8fd6ee', '#ff8fb0', '#ffd257', '#a98cff', '#a9e6cd', '#ff9d5c'];
 
 /* ---------- the dots, drawn once for each shape and size ---------- */

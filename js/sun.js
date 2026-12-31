@@ -43,7 +43,7 @@ const hudSun = hud; hud = function () {
 
 /* ---------- after the fight ---------- */
 const finishSun = finishStage; finishStage = function () {
-  if (p.side !== 'mio' || p.mode !== 'main' || inPractice()) return finishSun(); if (stage.done) return; stage.done = true; shots = []; zones = []; beams = []; foes = []; drops = []; gates = []; flung = flung.filter(q => q.kind !== 'mio'); as('clear').tune(523, 659, 784, 1047); checkCups(); save();
+  if (p.side !== 'mio' || p.mode !== 'main' || inPractice()) return finishSun(); if (stage.done) return; stage.done = true; shots = []; zones = []; beams = []; foes = []; drops = []; gates = []; flung = flung.filter(q => q.kind !== 'mio'); as('clear').tune(523, 659, 784, 1047); checkCups(); /* if the game is closed right now, the run goes on in the sun and not in front of her again */ if (cp) { cp.p.side = null; cp.p.mioDone = 1 } save();
   after(3.4, () => { p.side = null; p.mioDone = 1; p.hp = Math.max(p.hp, S.hp * .5); loadStage(p.idx) })
 };
 CUPS.push({ id: 'wolf', n: 'Black and White Penlight', a: '#ffffff', b: '#c9c9d6', rim: '#17171f', bonus: 'You bullied poor Mio.', how: '???', hush: 1, ok: m => m.foes.mio > 0 });

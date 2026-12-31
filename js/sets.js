@@ -111,7 +111,7 @@ const turnOld = turnPage; turnPage = function (l) { turnOld(l); rocks = rocks.fi
 let stepDt = 0; const updSets = update; update = function (dt) { stepDt = dt; updSets(dt) }; const settleOpen = settle; settle = function (o, r) {
   /* the front and back of a long piece are flat, even though it is made out of circles */
   for (const k of rocks) if (!k.dx && k.grp?.w > 45 && k.k !== 'none' && Math.abs(o.x - k.grp.x) < k.grp.w - k.r) { const m = k.r * .8 + r; if (Math.abs(o.y - k.y) < m) o.y = k.y + (o.y < k.y ? -m - .1 : m + .1) }
-  const x = o.x, y = o.y; settleOpen(o, r); if (o === p || o.hp === undefined || !(o.st === 'chase' || isBoss(o) && o.st === 'rest')) return;
+  settleOpen(o, r); if (o === p || o.hp === undefined || !(o.st === 'chase' || isBoss(o) && o.st === 'rest')) return;
   const v = 132 * stepDt; for (const k of rocks) if (!k.dx && k.grp?.w > 45 && Math.hypot(o.x - k.x, o.y - k.y) < k.r * .8 + r + 3) { const q = k.grp; if ((p.y - q.y) * (o.y - q.y) < 0 && Math.abs(p.x - q.x) < q.w + 90) { const a = q.x - q.w - r, b = q.x + q.w + r; o.x += Math.abs(o.x - a) + Math.abs(p.x - a) < Math.abs(o.x - b) + Math.abs(p.x - b) ? -v : v } break }
 };
 

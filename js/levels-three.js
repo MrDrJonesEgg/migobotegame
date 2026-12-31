@@ -48,7 +48,7 @@ Object.assign(AI, {
   },
   fluffy(f, d, a, go, dt, to) {
     if (f.st === 'chase') { if (d < 210) go(-f.spd * 1.2); else if (d > 330) go(f.spd); else go(f.spd * .7, a + (f.ph % 6 < 3 ? 1.5 : -1.5)); if (f.t <= 0 && d < 500) { to('wind', .5); f.n = 0 } }
-    else if (f.st === 'wind') { if (f.t <= 0) { const m = f.elite ? 5 : 3 + (extraFire(3) ? 1 : 0); for (let i = 0; i < m; i++) shoot(f, a + (i - (m - 1) / 2) * .26, 225 + f.n * 25, 9, f.dmg * .7); f.bau = .4; as('eshot').snd(330 + f.n * 60, .12, 'square', .05, 220); if (++f.n < 3) to('wind', .34); else to('chase', rnd(1.9, 2.8)) } }
+    else if (f.st === 'wind') { if (f.t <= 0) { const m = f.elite ? 5 : 3 + (extraFire(3) ? 1 : 0); for (let i = 0; i < m; i++) shoot(f, a + (i - (m - 1) / 2) * .26, 225 + f.n * 25, 9, f.dmg * .7); f.bau = T + .4; as('eshot').snd(330 + f.n * 60, .12, 'square', .05, 220); if (++f.n < 3) to('wind', .34); else to('chase', rnd(1.9, 2.8)) } }
   },
   fuzzy(f, d, a, go, dt, to) {
     if (f.st === 'chase') { go(f.spd, a + Math.sin(f.ph * 3) * .5); if (f.t <= 0 && d < 420) { to('wind', .55); f.a = a; f.n = 0; f.line = { L: 480 } } }
@@ -68,7 +68,7 @@ Object.assign(AI, {
     else if (f.st === 'go') { const u = clamp(1 - f.t / .42, 0, 1), q = f.tell; f.x = f.sx + (q.x - f.sx) * u; f.y = f.sy + (q.y - f.sy) * u; f.z = Math.sin(u * Math.PI) * 60; if (f.t <= 0) { f.z = 0; f.tell = null; ring(f.x, f.y, 62, '#ffcf8a'); as('eslam').snd(200, .14, 'triangle', .06, 120); if (dist(f, p) < 66) bonk(f, a); const n = f.elite ? 9 : 5; for (let i = 0; i < n; i++) shoot(f, i / n * TAU, 165, 8, f.dmg * .55, { t: 3 }); if ((f.n = (f.n || 0) + 1) % (2 + knows(4))) { to('wind', .4); f.tell = { x: p.x, y: p.y, r: 60 } } else to('rest', 1.2) } } else if (f.t <= 0) to('chase', rnd(.5, 1.3))
   }
 });
-const rollArt = (k, H) => f => { const wind = f.st === 'wind'; g.save(); g.translate(0, -2 - (f.st === 'go' ? 0 : Math.abs(Math.sin(f.ph * 6)) * 4)); if (wind) g.translate(Math.sin(f.ph * 55) * 2, 0); if (f.st === 'go') g.rotate(f.ph * 15 * (Math.cos(f.a) < 0 ? -1 : 1)); else g.rotate(Math.sin(f.ph * 3) * .16); pic(k, H, H / 2, { hot: wind && Math.sin(f.ph * 28) > -.4 }); g.restore(); if ((f.bau || 0) > 0) { f.bau -= 1 / 60; pic('bau', 24, -26 - (.4 - f.bau) * 30, { x: 14 }) } };
+const rollArt = (k, H) => f => { const wind = f.st === 'wind'; g.save(); g.translate(0, -2 - (f.st === 'go' ? 0 : Math.abs(Math.sin(f.ph * 6)) * 4)); if (wind) g.translate(Math.sin(f.ph * 55) * 2, 0); if (f.st === 'go') g.rotate(f.ph * 15 * (Math.cos(f.a) < 0 ? -1 : 1)); else g.rotate(Math.sin(f.ph * 3) * .16); pic(k, H, H / 2, { hot: wind && Math.sin(f.ph * 28) > -.4 }); g.restore(); if (f.bau > T) pic('bau', 24, -26 - (.4 - f.bau + T) * 30, { x: 14 }) };
 Object.assign(SPRITE, {
   tabi: foeArt('tabi', 62), breakboo: foeArt('breakboo', 54), ririka: foeArt('ririka', 58, hop), fluffy: rollArt('fluffy', 46), fuzzy: rollArt('fuzzy', 46), gigipup: foeArt('gigipup', 50, hop),
   ankimo: foeArt('ankimo', 72, (f, foot) => { const k = 1 + Math.max(0, Math.sin(f.ph * 8)) * .05; squash(k, 1 / k, foot) }),
@@ -87,7 +87,7 @@ Object.assign(MOVES, {
   /* a spin on the floor: arms of shots that change direction half way */
   headspin: { w: .55, go(f, o) { const m = o.m || 4, h = (o.k || 40) / 2, u = f.n < h ? f.n : 2 * h - f.n; for (let i = 0; i < m; i++) shoot(f, u * (o.turn || .13) + i / m * TAU, o.v || 190, 9, f.dmg * .65); if (f.n % 5 === 0) as('eshot').snd(300 + u * 8, .06, 'square', .03); return f.n + 1 >= (o.k || 40) ? -1 : f.n + 1 === (h | 0) ? .45 : .09 } },
   /* barking: short wide arcs, one after the other */
-  bau: { w: .4, go(f, o, a) { const n = o.n || 7, w = o.wide || .2; for (let i = 0; i < n; i++) shoot(f, a + (i - (n - 1) / 2) * w + (f.n % 2 ? w / 2 : 0), o.v || 225, 10, f.dmg * .7); f.barkT = .45; as('eshot').snd(f.who === 'mococo' ? 420 : 340, .13, 'square', .06, 230); return f.n + 1 >= (o.k || 4) ? -1 : o.g || .42 } },
+  bau: { w: .4, go(f, o, a) { const n = o.n || 7, w = o.wide || .2; for (let i = 0; i < n; i++) shoot(f, a + (i - (n - 1) / 2) * w + (f.n % 2 ? w / 2 : 0), o.v || 225, 10, f.dmg * .7); as('eshot').snd(f.who === 'mococo' ? 420 : 340, .13, 'square', .06, 230); return f.n + 1 >= (o.k || 4) ? -1 : o.g || .42 } },
   /* bones that spin away and come back */
   bones: { w: .5, go(f, o, a) { const n = o.n || 3; for (let i = 0; i < n; i++) shoot(f, a + (i - (n - 1) / 2) * (o.wide || .7), o.v || 330, 14, f.dmg * .85, { acc: -1.15, t: 1.75, bone: 1 }); after(1.55, () => { if (!f.dead && boss) for (const s of shots) if (s.bone && s.by === f && s.t < .4) { const b = Math.atan2(f.y - s.y, f.x - s.x); s.bone = 2; s.acc = 1.1; s.t = 2.4; s.vx = Math.cos(b) * 150; s.vy = Math.sin(b) * 150 } }); as('edash').snd(260, .2, 'triangle', .06, 520); return f.n + 1 >= (o.k || 2) ? -1 : o.g || .9 } }
 });

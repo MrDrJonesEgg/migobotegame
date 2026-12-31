@@ -11,7 +11,7 @@ let collab = null, plan = null, lastTold = '';
    Followers, burns, thorns, curios and her own move don't count. */
 const COLLAB_FULL = 110; let fedT = 0, fedN = 0;
 const collabChip = () => plan && partnerOf(p.tool) ? collab ? null : (p.duo || 0) >= COLLAB_FULL ? 'Collab ready' : `Collab ${Math.floor((p.duo || 0) / COLLAB_FULL * 100)}%` : null;
-function planCollab() { collab = null; plan = partnerOf(p.tool) && stage.type !== 'hub' && !ROOM[stage.type]?.calm ? {} : null }
+function planCollab() { collab = null; plan = partnerOf(p.tool) && /* Mio can't be hurt, and the visits cover up what you have to dodge */ p.side !== 'mio' && stage.type !== 'hub' && !ROOM[stage.type]?.calm ? {} : null }
 function feedCollab() { if (T > fedT + .3 || T < fedT) { fedT = T; fedN = 0; p.duo = (p.duo || 0) + Math.max(1, tool().cd || 1) } else if (fedN < 5) { fedN++; p.duo = (p.duo || 0) + .1 } }
 const hurtCollab = hurt; hurt = function (f, m, o) { const d = hurtCollab(f, m, o), s = o?.src || 'spoon'; if (d > 0 && plan && !collab && (s === 'spoon' || s === 'steam') && !o?.echo && !o?.sewn && f.kind !== 'dummy') feedCollab(); return d };
 const readyFoes = () => foes.filter(f => !f.dead && f.st !== 'idle' && f.kind !== 'dummy' && dist(f, p) < 640).length;
