@@ -37,6 +37,7 @@ const inGroup = (j, n) => { if (n < 10) { const a = j / n * TAU; return [Math.co
 
 /* two more attacks for every boss. The first one starts at show 2, from their second phase on. The second one starts at show 4, and they can use it right away */
 const MORE_MOVES = {
+  hajime: [['waves', { n: 5, k: 11 }], ['juggle', { n: 4, k: 3 }]], fuwamoco: [['stars', { n: 10, k: 2 }], ['flower', { n: 12, k: 4 }]],
   juicer: [['stars', { n: 8, k: 2 }], ['juggle', { n: 3, k: 3 }]], peko: [['lob', { n: 3, k: 2 }], ['flower', { n: 12, k: 4 }]], swan: [['wings', { k: 20 }], ['stars', { n: 10, k: 2 }]], jar: [['twin', { m: 3, k: 28 }], ['orbit', { n: 12, hold: 2.2, aim: 1 }]],
   polka: [['stars', { n: 10, k: 2 }], ['snake', { n: 2, k: 14 }]], icebox: [['waves', { n: 5, k: 11 }], ['homing', { n: 5, k: 2 }]], botan: [['curtain', { k: 3, v: 235 }], ['homing', { n: 5, k: 2 }]], brew: [['stars', { n: 11, k: 2 }], ['waves', { n: 5, k: 12 }]],
   can: [['snake', { n: 2, k: 16 }], ['twin', { m: 3, k: 32 }]], shiori: [['waves', { n: 5, k: 12 }], ['vortex', { n: 14, k: 5 }]], clock: [['sweep', { k: 3, v: 260 }], ['waves', { n: 5, k: 12 }]], vane: [['comet', { n: 3, k: 2 }], ['juggle', { n: 4, k: 3 }]],
@@ -45,5 +46,5 @@ const MORE_MOVES = {
 };
 /* if a boss already uses that attack in this phase, they get one of the spare ones, and nobody gets the same attack twice */
 const SPARE_MOVES = [['stars', { n: 10, k: 2 }], ['waves', { n: 5, k: 11 }], ['flower', { n: 12, k: 4 }], ['homing', { n: 5, k: 2 }]];
-const movesOf = (f, i, l) => { const n = showN(), M = !OWN_PACE.has(f.kind) && MORE_MOVES[baseKind(f.kind)]; if (n < 2 || !M) return l; const out = l.slice(), add = m => { const q = [m, ...SPARE_MOVES].find(q => !out.some(o => o[0] === q[0])); if (q) out.push(q) }; if (i > 0) add(M[0]); if (n >= 4) add(M[1]); return out };
+let movesOf = (f, i, l) => { const n = showN(), M = !OWN_PACE.has(f.kind) && MORE_MOVES[baseKind(f.kind)]; if (n < 2 || !M) return l; const out = l.slice(), add = m => { const q = [m, ...SPARE_MOVES].find(q => !out.some(o => o[0] === q[0])); if (q) out.push(q) }; if (i > 0) add(M[0]); if (n >= 4) add(M[1]); return out };
 const SHOW_TEXT = ['This is the normal difficulty.', 'There are more foes here, and they’re tougher and attack more often. Bosses have a new attack, and nightmare stages can show up.', 'There are a lot more foes here, and most of them have new moves. Every boss has two new attacks, and there are some hidden places to find.', 'There are almost twice as many foes here, and they have more than twice as much health.', 'There are more than twice as many foes here, and they have more than three times as much health. They almost never stop attacking.', 'There are three times as many foes here, and they have almost five times as much health. This one is meant for the strongest builds that you can put together.'];

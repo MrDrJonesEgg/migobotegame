@@ -244,7 +244,7 @@ function leftovers() {
 }
 
 /* ---------- where to go next ---------- */
-const WAYS = [[1, 5, 14], [2, 15], [3, 6, 16], [9, 17], [11, 10, 18], [4], null, [8], null];
+const WAYS = [[1, 5, 14], [2, 15, 19], [3, 6, 16], [9, 17, 20], [11, 10, 18], [4], null, [8], null];
 /* every choice of levels has exactly one nightmare in it, and everything else is ordinary. The smallest show doesn't have any */
 function dealNight(list) { const can = list.map((l, i) => canNight(l) ? i : -1).filter(i => i >= 0), n = p.steep >= NIGHT_STEEP && list.length > 1 && can.length ? pick(can) : -1; return list.map((l, i) => i === n ? 1 : 0) }
 function nextGates() {

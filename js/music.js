@@ -16,6 +16,8 @@ const SONGS = {
   'ahoy': ['Ahoy!! Warera Houshou Kaizokudan', 'Houshou Marine', 64.039, 170.03],
   'special-survival-wanderer': ['Special Survival Wanderer', 'Amane Kanata', 180.571, 144.06],
   'dai-dai-dai': ['DAI DAI DAI Fantasista', 'Sakura Miko', 168.648, 145.02],
+  'deep-dive': ['Deep Dive', 'Todoroki Hajime', 47.685, 142.0],
+  'born-to-be-baudol': ['Born to be BAUDOL', 'FUWAMOCO', 51.968, 194.0],
   'excuse-bunny': ['Excuse Bunny', 'Usada Pekora', 168.723, 178.11],
   'po': ['Po', 'Omaru Polka', 110.289, 166.48],
   'lioness-pride': ['Lioness’ Pride', 'Shishiro Botan', 15.984, 152.01],
@@ -30,7 +32,7 @@ const SONGS = {
 /* which song belongs to which level (the number is its place in LEVELS), hidden stage or second phase.
    To give the Still Pool a different song for each character, add for example 'mirror-pin': 'some-song'. The ids are spoon (Gura), fork (Ame), pin (Mori), knives (Kiara) and straw (Ina) */
 const SONG_OF = {
-  0: 'red-heart', 1: 'forge-my-soul', 2: 'play-dice', 3: 'fleur', 4: 'next-color-planet', 5: 'high-tide', 6: 'error', 7: 'say-my-name', 8: 'tako-takeover', 9: 'let-me-stay-here', 10: 'daydream', 11: 'ahoy', 12: 'special-survival-wanderer', 13: 'dai-dai-dai', 14: 'excuse-bunny', 15: 'po', 16: 'lioness-pride', 17: 'monsters-and-men', 18: 'docchi-docchi',
+  0: 'red-heart', 1: 'forge-my-soul', 2: 'play-dice', 3: 'fleur', 4: 'next-color-planet', 5: 'high-tide', 6: 'error', 7: 'say-my-name', 8: 'tako-takeover', 9: 'let-me-stay-here', 10: 'daydream', 11: 'ahoy', 12: 'special-survival-wanderer', 13: 'dai-dai-dai', 14: 'excuse-bunny', 15: 'po', 16: 'lioness-pride', 17: 'monsters-and-men', 18: 'docchi-docchi', 19: 'deep-dive', 20: 'born-to-be-baudol',
   mirror: 'reflect', vesper: 'wataame-pop', first: 'shiny-smily-story', scald2: 'stellar-stellar', migo2: 'my-name-is-elite'
 };
 const SONG_GAIN = .5; let track = null, oldTracks = [], songBad = {}, songSaid = null, songT = 0;
@@ -106,7 +108,7 @@ const musicBox = music; music = function (dt) {
   const want = songNow(); if (want === null || isBad(want)) { if (track) dropSong(1.5); return musicBox(dt) }
   if (want === 'quiet') { if (track) dropSong(mode === 'encore' ? .9 : 3.5); return }
   if (track?.key !== want) { startSong(want, 0, track || oldTracks.length ? 1.6 : .8); if (songSaid !== want) { songSaid = want; songT = 5 } }
-  if (!track) return; const inDance = stage.type === 'dance' && stage.R?.sync === 1 && !stage.done;
+  if (!track) return; const inDance = stage.R?.sync === 1 && !stage.done;
   /* the dance waits while the game is paused, so the song has to wait as well */
   if (inDance && (mode !== 'play' || ready > 0)) { if (!track.el.paused) track.el.pause() } else if (track.el.paused && !document.hidden && (track.wait = (track.wait || 0) - dt) <= 0) { track.wait = .5; playSong(track) }
   if (!track) return; mixSong(track, dt, mode === 'play' || mode === 'encore' ? 1 : .45); if (mode === 'play') songT = Math.max(0, songT - dt);

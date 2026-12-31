@@ -21,7 +21,7 @@ function foundCard(i) {
 /* ---------- how they look ---------- */
 { const im = new Image(); picsLeft++; im.onload = () => { CARD_SHEET.at.forEach((_, i) => { PICS['card' + (57 + i)].im = im }); picReady() }; im.onerror = picReady; CARD_SHEET.at.forEach(([w, h, x, y], i) => { PICS['card' + (57 + i)] = { w, h, n: 1, s: .1, im: null, hot: null, ox: x, oy: y } }); im.src = CARD_SHEET.src }
 const CARD_EDGE = ['#ffd257', '#a9d8f5', '#d8344e', '#8a4fd0'];
-for (const s of CARD_SETS) if (s.k) for (const i of s.ids) CARD_ART[i] = () => {
+for (const s of CARD_SETS) if (s.k || s.ids[0] >= 57) for (const i of s.ids) CARD_ART[i] = () => {
   const l = levelAt(s.l, isNightSet(s)), night = isNightSet(s), full = CARD_SHEET.at[i - 57][4]; g.save(); g.scale(1.25, 1.25); box(CARD_EDGE[s.k], -17, -23, 34, 46, 4); box(night ? '#1a0a16' : l.bush, -15, -21, 30, 42, 3); box(night ? '#4a1530' : l.top, -13, -19, 26, 29, 2);
   g.save(); g.beginPath(); g.rect(-13, -19, 26, 29); g.clip(); pic('card' + i, full ? 29.6 : 27, 10); g.restore();
   for (let k = 0; k < 3; k++) if (night) { g.save(); g.translate(-8 + k * 8, 15); g.rotate(Math.PI / 4); box(CARD_EDGE[s.k], -2.3, -2.3, 4.6, 4.6, .6); g.restore() } else pic('p_star', 7, 18, { x: -8 + k * 8 }); g.restore()

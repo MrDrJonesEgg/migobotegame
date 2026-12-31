@@ -522,7 +522,17 @@ const TOYS = [
   ["Marching Chicks", "They’re on their way to work.", 1],
   ["One Hot Drumstick", "It’s still sizzling.", 1],
   ["Tired Employee", "Her shift ended six hours ago.", 2],
-  ["Gura and Ame on a Walk", "They don’t know where they’re going, and they’re making good time.", 3]
+  ["Gura and Ame on a Walk", "They don’t know where they’re going, and they’re making good time.", 3],
+  ["Bancho Dance", "She does this one while she waits for the bus.", 3],
+  ["Ririka Has a Plan", "It’s a very expensive plan.", 2],
+  ["Proud Kanade", "She sang the whole thing without breathing once.", 2],
+  ["Wheezing Hajime", "She isn’t tired. She’s only resting her lungs.", 1],
+  ["Wiggling Ao", "Her suit never gets a single wrinkle.", 2],
+  ["Ankimo with Headphones", "He’s the best DJ in the toy box.", 2],
+  ["Fluffy", "This one belongs to Fuwawa.", 1],
+  ["Fuzzy", "This one belongs to Mococo.", 1],
+  ["Puppy Gigi", "She signed up for the guard dog job, and nobody checked her papers.", 2],
+  ["Jumping Sisters", "Bau! Bau! They never land at the same time.", 3]
 ];
 const TOY_SETS = [
   ["The Padoru Parade", "p", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]],
@@ -638,5 +648,7 @@ const TOY_SETS = [
   ["Two Halves", "h", [515, 516]],
   ["Wah", "m", [517, 518]],
   ["Chicken Business", "c", [519, 520, 521]],
-  ["Out for a Walk", "m", [522]]
+  ["Out for a Walk", "m", [522]],
+  ["Dance Practice", "s", [523, 524, 525, 526, 527]],
+  ["Doggo Palace", "m", [528, 529, 530, 531, 532]]
 ];
