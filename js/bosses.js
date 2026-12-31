@@ -53,14 +53,19 @@ const SCORES = {
     [1, [['hop', { k: 4, r: 88, n: 8, w: .32 }], ['spiral', { m: 3, k: 34 }], ['charge', { k: 4, dur: .35, v: 920, w: .3 }], ['pools', { n: 4, k: 3, z: { coffee: 1 } }], ['fan', { n: 7, k: 4, g: .38 }]]],
     [.68, [['hop', { k: 5, r: 88, n: 10, w: .26 }], ['spiral', { m: 4, k: 40, v: 205 }], ['charge', { k: 5, dur: .35, v: 980, w: .26, end: 6 }], ['fan', { n: 9, k: 5, g: .32 }], ['curtain', { k: 4, v: 240, g: .95 }], ['call', { kinds: ['bean'], n: 4 }]], 'The Baroness had another espresso!', .78],
     [.34, [['charge', { k: 7, dur: .32, v: 1040, w: .22, end: 6 }], ['spiral', { m: 5, k: 44, v: 210 }], ['ring', { n: 22, k: 5, g: .36 }], ['homing', { n: 6, k: 3 }], ['hop', { k: 6, r: 88, n: 10, w: .22 }]], 'Way too much caffeine!', .6]] },
-  tallow: { rest: 1, poke: 1.1, near: 170, phases: [
-    [1, [['homing', { n: 4, k: 2 }], ['pools', { n: 4, k: 3, z: { pep: 1, hold: 1.6 } }], ['ring', { n: 16, k: 3 }], ['nova', { r: 160 }], ['call', { kinds: ['wick'], n: 2 }]]],
-    [.6, [['homing', { n: 6, k: 2 }], ['rows', { k: 8, z: { pep: 1, hold: .7 } }], ['nova', { r: 150, k: 3 }], ['spiral', { m: 3, k: 38 }], ['call', { kinds: ['wick', 'shade'], n: 3 }]], 'Nerissa made it even darker!', .85],
-    [.25, [['homing', { n: 8, k: 2, v: 175 }], ['curtain', { k: 4, v: 230 }], ['nova', { r: 170, k: 3 }], ['blink', {}], ['spiral', { m: 5, k: 40 }]], 'Her flame turned blue!', .7]] },
-  dregs: { rest: .85, poke: 1, near: 190, phases: [
-    [1, [['pull', { k: 6, n: 10 }], ['curtain', { k: 3 }], ['homing', { n: 5, k: 2 }], ['blink', {}], ['spiral', { m: 3, k: 34 }]]],
-    [.66, [['pull', { k: 8, n: 12 }], ['rows', { k: 9 }], ['nova', { r: 160, k: 3 }], ['blink', {}], ['ring', { n: 20, k: 4 }], ['call', { kinds: ['shade', 'berry'], n: 3 }]], 'It opened a third eye!', .85],
-    [.33, [['pull', { k: 9, n: 14 }], ['curtain', { k: 5, v: 245, g: .95 }], ['spiral', { m: 6, k: 44, v: 175 }], ['homing', { n: 8, k: 3 }], ['blink', {}], ['charge', { k: 3, v: 850, end: 10 }]], 'It’s giving everything it has!', .7]] },
+  /* the first of the bosses after Suisei. She is about as hard as Suisei's second form one show higher */
+  tallow: { rest: .55, poke: .65, near: 180, phases: [
+    [1, [['staff', { k: 32, lines: 7, v: 255 }], ['homing', { n: 6, k: 2 }], ['pulse', { k: 3, gaps: 3 }], ['waves', { n: 5, k: 13 }], ['toll', { k: 4 }], ['hands', { m: 2, turn: .65, dur: 4, c: '#cdbcf5' }]]],
+    [.75, [['orbit', { n: 14, rings: 2, hold: 2.3, aim: 1 }], ['snake', { n: 3, k: 16 }], ['staff', { k: 40, lines: 7, v: 270, flip: 1 }], ['jets', { n: 3, k: 5, c: '#cdbcf5' }], ['stars', { n: 13, k: 3, g: .8 }], ['call', { kinds: ['wick', 'shade'], n: 3 }]], 'Nerissa hit a high note, and the lights are going out!', .82, ['ring', { n: 6, v: 125 }, 1.6]],
+    [.5, [['limelight', { t: 7, v: 115 }], ['pulse', { k: 4, gaps: 3, g: .82, v: 175 }], ['spiral', { m: 5, k: 48, v: 178 }], ['falls', { k: 5, v: 230, g: .92 }], ['cage', { k: 3, g: 1.4 }], ['comet', { n: 3, k: 3 }]], 'Nerissa is holding the note, and it’s getting louder!', .74, ['rain', { n: 1, v: 200 }, .4]],
+    [.25, [['staff', { k: 50, lines: 7, v: 285, flip: 1, g: .15 }], ['hands', { m: 4, turn: .5, dur: 5, c: '#cdbcf5', with: 1 }], ['flower', { n: 20, k: 7, g: .34, c: 1.1 }], ['toll', { k: 7, g: .44, v: 230, n: 30 }], ['orbit', { n: 16, rings: 3, hold: 2.2, aim: 1 }], ['snake', { n: 4, k: 18 }], ['blink', {}]], 'She’s singing as loud as she can!', .62, ['ring', { n: 7, v: 135 }, 1.15]]] },
+  /* harder than Nerissa, but easier than Sora, and a good bit easier than Miko */
+  dregs: { rest: .5, poke: .6, near: 200, phases: [
+    [1, [['vortex', { k: 7, n: 16, g: .46 }], ['homing', { n: 7, k: 2 }], ['spiral', { m: 4, k: 44 }], ['pull', { k: 8, n: 12 }], ['whip', { k: 54, two: 1 }], ['hands', { m: 3, turn: .55, dur: 4.4, c: '#b9a6e0' }]]],
+    [.8, [['pull', { k: 9, n: 14 }], ['mines', { n: 10 }], ['curtain', { k: 5, v: 245, g: .92 }], ['jets', { n: 3, k: 5, c: '#b9a6e0' }], ['orbit', { n: 14, rings: 2, hold: 2.3, aim: 1 }], ['call', { kinds: ['shade', 'berry'], n: 3 }]], 'It opened a third eye!', .84, ['ring', { n: 6, v: 120 }, 1.6]],
+    [.6, [['clones', { n: 2, t: 7, shot: 'ring', m: 7, every: 1.35 }], ['whip', { k: 66, two: 1, v: 285 }], ['meteor', { k: 3, n: 3, r: 120 }], ['vortex', { k: 9, n: 18, g: .4 }], ['snake', { n: 4, k: 17 }], ['cage', { k: 3, g: 1.35 }]], 'It’s stirring up the whole sea!', .76, ['rain', { n: 1, v: 205 }, .4]],
+    [.4, [['freeze', { n: 32, k: 2 }], ['sweep', { k: 4, g: 1.4, v: 280 }], ['pull', { k: 11, n: 15 }], ['flower', { n: 20, k: 7, g: .34, c: 1.1 }], ['charge', { k: 5, v: 940, w: .28, end: 12 }], ['falls', { k: 6, v: 235, g: .86 }]], 'The water is getting darker!', .68, ['walls', { n: 1, v: 200 }, .5]],
+    [.2, [['hands', { m: 4, turn: .48, dur: 5.5, c: '#b9a6e0', with: 1 }], ['vortex', { k: 11, n: 18, g: .36 }], ['spiral', { m: 7, k: 58, v: 178, turn: .12 }], ['clones', { n: 3, t: 7, shot: 'ring', m: 7, every: 1.35 }], ['curtain', { k: 7, v: 262, g: .78 }], ['whip', { k: 78, two: 1, v: 295 }]], 'It’s giving everything it has!', .58, ['rain', { n: 1, v: 225 }, .27]]] },
   mirror: { rest: .5, near: 70, dodge: 1, phases: [
     [1, [['slashes', {}], ['slashes', {}], ['charge', { k: 2, dur: .24, v: 860, w: .28 }], ['nova', { r: 125 }], ['fan', { n: 5, k: 2, v: 300 }]]],
     [.55, [['slashes', { wave: 1, w: .24 }], ['slashes', { wave: 1, w: .24 }], ['charge', { k: 4, dur: .24, v: 920, w: .2 }], ['nova', { r: 125, k: 2 }], ['drink', {}], ['homing', { n: 4, k: 2 }]], 'It’s learning your moves!', .8],

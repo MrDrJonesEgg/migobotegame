@@ -10,7 +10,7 @@ Object.assign(FOES, {
   chime: { n: 'Little Chime', hp: 74, dmg: 16, r: 18, spd: 85, xp: 24, pearl: 2, d: 'It jumps from place to place, and it rings every time it lands.' },
   mochi: { n: 'Sakura Mochi', hp: 118, dmg: 17, r: 23, spd: 88, xp: 22, pearl: 2, d: 'It’s soft and very slow, and it splits in two when you beat it.' },
   harp:  { n: 'Golden Harp', hp: 84, dmg: 15, r: 22, spd: 45, xp: 27, pearl: 3, d: 'It stays where it is and plucks its strings, which shoot straight across the room.' },
-  bell:  { n: 'Sister Carillon, the Choir Bell', r: 56, spd: 85, xp: 420, pearl: 150, boss: 1, at: 23, hard: 1.35, bite: 1.1, deep: 5, d: 'She rings in every morning up here, and she’s very strict about visitors.' },
+  bell:  { n: 'Sister Carillon, the Choir Bell', r: 56, spd: 85, xp: 420, pearl: 150, boss: 1, at: 23, hard: 1.35, bite: 1.45, deep: 7.5, d: 'She rings in every morning up here, and she’s very strict about visitors.' },
   migo:  { n: 'Miko the Ark of Heavens', r: 66, spd: 95, xp: 600, pearl: 600, boss: 1, at: 27, hard: 16, bite: 3.6, d: 'She has looked after the shrine in the sky since long before the first stream, and nobody has ever beaten her.' }
 });
 CARDS.push(['Pressed Petal', 'It has stayed pink for longer than anyone can remember.'], ['Lost Halo', 'It fits on a tako almost perfectly.'], ['Cloud in a Jar', 'It rains a little whenever you open the lid.'], ['Harbor Ticket', 'It’s good for one trip, but it doesn’t say where to.'], ['Golden Bell', 'You can hear it from the plaza on a quiet day.'], ['Tiny Anchor', 'Nobody knows what it could possibly be holding down.']);
@@ -46,10 +46,11 @@ Object.assign(MOVES, {
   wings: { w: .5, go(f, o) { const u = f.n / (o.k || 22), n = o.m || 2; for (const s of [-1, 1]) for (let i = 0; i < n; i++) shoot(f, Math.PI / 2 + s * (.2 + u * 2.6) + i * .09 * s, (o.v || 250) - i * 40, 8, f.dmg * .7); if (f.n % 4 === 0) as('eshot').snd(560, .06, 'sine', .035, 300); return f.n >= (o.k || 22) ? -1 : o.g || .07 } }
 });
 Object.assign(SCORES, {
-  bell: { rest: .7, near: 200, poke: .8, phases: [
-    [1, [['toll', { k: 4 }], ['hop', { k: 3, r: 105, n: 10, w: .32 }], ['wings', { k: 22 }], ['stars', { n: 12, k: 2 }], ['charge', { k: 3, v: 860, end: 8 }]]],
-    [.66, [['toll', { k: 5, g: .52, v: 215 }], ['twin', { m: 3, k: 36 }], ['falls', { k: 4, v: 225 }], ['cage', { k: 2 }], ['hop', { k: 4, r: 105, n: 12, w: .28 }], ['call', { kinds: ['chime', 'halo'], n: 3 }]], 'Sister Carillon is ringing louder!', .8],
-    [.33, [['toll', { k: 7, g: .42, v: 230, n: 30 }], ['oars', { k: 8 }], ['twin', { m: 4, k: 44 }], ['stars', { n: 14, k: 3, g: .75 }], ['wings', { k: 26, m: 3 }], ['charge', { k: 5, v: 960, end: 10, w: .28 }]], 'She’s ringing every bell in the sky!', .66, ['ring', { n: 7, v: 125 }, 1.4]]] },
+  bell: { rest: .52, near: 200, poke: .62, phases: [
+    [1, [['toll', { k: 5, g: .54 }], ['hop', { k: 4, r: 108, n: 12, w: .3 }], ['wings', { k: 26, m: 3 }], ['stars', { n: 13, k: 3, g: .85 }], ['charge', { k: 4, v: 900, end: 10 }], ['twin', { m: 3, k: 36 }]]],
+    [.75, [['toll', { k: 6, g: .48, v: 222, n: 28 }], ['falls', { k: 5, v: 230, g: .92 }], ['cage', { k: 3, g: 1.45 }], ['oars', { k: 8 }], ['pulse', { k: 4, gaps: 3, g: .82 }], ['call', { kinds: ['chime', 'halo'], n: 3 }]], 'Kanata is singing louder!', .82, ['ring', { n: 6, v: 122 }, 1.6]],
+    [.5, [['hop', { k: 6, r: 112, n: 14, w: .25 }], ['jets', { n: 4, k: 5, c: '#ffe7a0' }], ['twin', { m: 4, k: 46 }], ['orbit', { n: 16, rings: 2, hold: 2.2, aim: 1 }], ['wings', { k: 30, m: 4, g: .06 }], ['limelight', { t: 7, v: 118 }]], 'The whole choir is singing with her!', .73, ['rain', { n: 1, v: 210 }, .38]],
+    [.25, [['toll', { k: 8, g: .4, v: 238, n: 32 }], ['hands', { m: 4, turn: .48, dur: 5, c: '#ffe7a0', with: 1 }], ['charge', { k: 6, v: 990, end: 12, w: .25 }], ['stars', { n: 15, k: 4, g: .7 }], ['oars', { k: 10, g: .22 }], ['flower', { n: 20, k: 7, g: .33, c: 1.1 }], ['wings', { k: 34, m: 4, g: .055 }]], 'She’s ringing every bell in the sky!', .61, ['ring', { n: 8, v: 135 }, 1.1]]] },
   migo: { rest: .62, near: 210, poke: .6, phases: [
     [1, [['charge', { k: 3, v: 900, w: .36, end: 12, trail: 1 }], ['wings', { k: 26, m: 3 }], ['twin', { m: 3, k: 38 }], ['toll', { k: 5, g: .55 }], ['oars', { k: 8 }], ['hop', { k: 3, r: 115, n: 14, w: .32 }]]],
     [.8002, [['curtain', { k: 5, v: 250, g: .88 }], ['stars', { n: 14, k: 3, g: .8 }], ['charge', { k: 4, v: 960, w: .3, end: 14, trail: 1 }], ['flower', { n: 18, k: 6, g: .36 }], ['oars', { k: 9, g: .24 }], ['homing', { n: 7, k: 2, v: 170 }]], 'Miko has raised her sails!', .82],
