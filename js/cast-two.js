@@ -163,7 +163,7 @@ function flaskFx(x, y, R, el) { const c = FLASKS[el], sh = Array.from({ length: 
 const batBite = () => { const h = pk('thirst') * .4 + nodeSum('batHeal'); if (h) heal(S.hp * h / 100) };
 function bats(n, k = 1, x = p.x, y = p.y) { const use = { seen: new Set() }, a0 = rnd(0, TAU); for (let i = 0; i < Math.min(n, 16); i++) dart(x, y - 6, a0 + i / n * TAU, 330, { m: S.boil * .52 * k * (1 + nodeSum('batD') / 100 + pk('xfangs') * .2), r: 10, t: 1.7, seek: 8, look: 'bat', dart: '#5a3a64', bat: 1, use, scald: 0, wet: S.b.nightf ? 1 : 0, thru: S.b.nightf ? 1 : 0 }); if (n) as('friend').snd(820, .1, 'square', .03, 1300) }
 const batCount = () => 3 + pk('colony') + nodeSum('batN');
-const closeShade = () => { const n = batCount() + Math.min(12, p.shadeN || 0); p.shade = 0; Q.shadeRest = T + 2; bats(n); if (p.shadeN) { p.rip = pk('riposte'); if (S.b.waltz) p.sureN = 3 } p.shadeN = 0 };
+const closeShade = () => { const n = batCount() + Math.min(12, p.shadeN || 0); p.shade = 0; Q.shadeRest = T + 2; bats(n, p.shadeK || 1); if (p.shadeN) { p.rip = pk('riposte'); if (S.b.waltz) p.sureN = 3 } p.shadeN = 0 };
 STYLE.vamp = {
   block(d, ang, by, how) {
     if (!(p.shade > 0)) { if (!NS.kShade || (Q.autoB || 0) > T || p.inv > 0 || p.dash > 0) return false; Q.autoB = T + 6; p.inv = Math.max(p.inv, .5); ring(p.x, p.y, 52, '#ffb8c4'); num(p.x, p.y - 26, 'Blocked', '#ffb8c4', 1); as('block').snd(760, .14, 'triangle', .1, 380); bats(6); return true }
@@ -179,7 +179,7 @@ STYLE.vamp = {
   draw(top) { if (!top) return; if (p.shade > 0) { const k = Math.min(1, (p.shadeA || 0) * 9), R = 47 * k; g.save(); g.globalAlpha = soft() * .28; ell(p.x, p.y + 6, 58, 50, '#ff8fa8'); g.globalAlpha = 1; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.ellipse(p.x, p.y + 6, 58, 50, 0, 0, TAU * clamp(p.shade / (1.2 + nodeSum('shadeT')), 0, 1)); g.stroke(); g.translate(p.x, p.y - 28); line(INK, 5, 0, 30, 0, -20); parasolOpen(R); g.restore() } else if (Q.openT > T) { const a = p.swA; g.save(); g.translate(p.x + Math.cos(a) * 46, p.y + Math.sin(a) * 40); g.rotate(a + Math.PI / 2); g.globalAlpha = .9; parasolOpen(40); g.restore(); g.globalAlpha = 1 } },
   chip: () => p.shade > 0 ? `Blocked ${p.shadeN || 0}` : (Q.shadeRest || 0) > T ? `Parasol ready in ${Math.ceil(Q.shadeRest - T)}s` : ''
 };
-SPECIAL.vamp = (free, scale) => { if (free) { bats(3, scale); return } if ((Q.shadeRest || 0) > T || p.shade > 0) { bats(batCount() + 2, scale); return } p.shade = 1.2 + nodeSum('shadeT'); p.shadeA = 0; p.shadeN = 0; as('whirl').snd(520, .2, 'triangle', .09, 760); ring(p.x, p.y, 60, '#ffd0da') };
+SPECIAL.vamp = (free, scale) => { if (free) { bats(3, scale); return } if ((Q.shadeRest || 0) > T || p.shade > 0) { bats(batCount() + 2, scale); return } p.shade = 1.2 + nodeSum('shadeT'); p.shadeA = 0; p.shadeN = 0; p.shadeK = scale; as('whirl').snd(520, .2, 'triangle', .09, 760); ring(p.x, p.y, 60, '#ffd0da') };
 
 /* ---------- perks and duets ---------- */
 PERKS.push(

@@ -77,7 +77,7 @@ const TREES = {
       ['Arms out', 'Phoenix Whirl reaches 7/14% further.', { size: 7 }], ['Sleight of wing', 'You get 50/100% of a slide back when you use Phoenix Whirl.', { spSlide: 50 }],
       ['Momentum', 'Every foe you beat while spinning makes Phoenix Whirl last 0.15/0.3 seconds longer.', { spinKill: .15 }], ['Blurry', 'You take 12/24% less damage while you spin.', { spinG: 12 }],
       ['KFP break', 'You heal 1/2 health for each foe that Phoenix Whirl touches.', { spHeal: 1 }], ['Dizzy with power', 'You hit 9/18% harder for 4 seconds after you use Phoenix Whirl.', { afterSp: 9 }]],
-      k: ['Can’t stop now', 'You can keep swinging while you spin. Each swing that lands makes Phoenix Whirl last a little longer, for up to 3 extra seconds.', { kSpin: 1 }] },
+      k: ['Can’t stop now', 'You can keep swinging while you spin. Each swing that lands makes Phoenix Whirl last a little longer, for up to 2 extra seconds.', { kSpin: 1 }] },
     { n: 'Loose blades', c: '#dfe8f2', s: [
       ['Slippery grip', 'Your swings have a 15/30% chance to throw a knife.', { knife: 15 }], ['Good balance', 'The knives you throw hit 12/24% harder.', { knifeD: 12 }],
       ['Knives everywhere', 'Phoenix Whirl throws 1/2 more knives at a time while you spin.', { spinBl: 1 }], ['Strong throw', 'The knives you throw fly 25/50% further.', { knifeT: 25 }],
@@ -99,7 +99,7 @@ const TREES = {
       ['Faster takos', 'Your takos fire 12/24% faster.', { spoutRate: 12 }], ['Heavy ink', 'The ink from your takos slows foes down for 0.5/1 seconds.', { spoutSlow: .5 }],
       ['Room for more', 'You can have 1/2 more takos at once.', { spoutMax: 1 }], ['Easy summons', 'Summon Tako costs 4/8 less energy.', { cost: 4 }],
       ['In the shade', 'You take 10/20% less damage while you’re near one of your takos.', { spoutG: 10 }], ['Big splash', 'Your takos burst when they run out, for 90/180% of your power.', { spoutPop: 90 }]],
-      k: ['In full flow', 'Whenever you shoot, each of your takos fires the same shot at the nearest foe for 50% of the damage. Those shots count as yours.', { kFlow: 1 }] },
+      k: ['In full flow', 'Whenever you shoot, each of your takos fires the same shot at the nearest foe for 35% of the damage. Those shots count as yours.', { kFlow: 1 }] },
     { n: 'Straight shot', c: '#b9e6a9', s: [
       ['Careful aim', 'Your critical chance goes up by 4/8%.', { crit: 4 }], ['Bigger brush', 'Your shots are 10/20% bigger and faster.', { shotV: 10 }],
       ['Keep your distance', 'You deal 10/20% more damage to foes who are far away from you.', { far: 10 }], ['Good exit', 'Your next shot after a slide hits 25/50% harder.', { slideHit: 25 }],
@@ -109,7 +109,7 @@ const TREES = {
     { n: 'Tako friends', c: '#ffb27a', s: [
       ['Small takos', '1/2 small takos follow you around and shoot ink at your foes.', { fish: 1 }], ['Good company', 'Everyone who follows you hits 10/20% harder.', { friendN: 10 }],
       ['Feeding time', 'Everyone who follows you attacks 12/24% faster.', { palRate: 12 }], ['Teamwork', 'You gain 0.6/1.2 energy each time one of your followers hits a foe.', { palSt: .6 }],
-      ['Strength in numbers', 'You deal 2/4% more damage for each follower you have, up to 25/50%.', { palD: 2 }], ['Hide in the crowd', 'You take 1.5/3% less damage for each follower you have, up to 25/35%.', { palG: 1.5 }],
+      ['Strength in numbers', 'You deal 1.5/3% more damage for each follower you have, up to 15/30%.', { palD: 1.5 }], ['Hide in the crowd', 'You take 1.5/3% less damage for each follower you have, up to 25/35%.', { palG: 1.5 }],
       ['More small takos', '1/2 more small takos follow you around.', { fish: 1 }], ['Sticky ink', 'Your followers slow down the foes they hit for 0.4/0.8 seconds.', { palSlow: .4 }]],
       k: ['Every tako at once', 'You have twice as many of everyone who follows you, and your third shot makes them all attack at once. That part can happen once every 2 seconds.', { kSchool: 1 }] }] }
 };
@@ -136,7 +136,7 @@ function bond(n) { n *= 1 + pan('fans') * .1; const id = p.tool, was = bondLv(id
 
 /* ---------- what the skills do ---------- */
 const crowd = () => S.bees + S.leaves + S.pals.length;
-const nodePower = () => (p.nSp > 0 ? 1 + nodeSum('afterSp') / 100 : 1) * (p.nTea > 0 ? 1 + nodeSum('teaDmg') / 100 : 1) * (NS.full && p.hp > S.hp * .8 ? 1 + NS.full / 100 : 1) * (NS.still && p.still > .3 ? 1 + NS.still / 100 : 1) * (NS.moving && p.walk ? 1 + NS.moving / 100 : 1) * (NS.padDmg && p.cream > 0 ? 1 + NS.padDmg / 100 : 1) * (NS.palD ? 1 + Math.min(.125 * NS.palD, crowd() * NS.palD / 100) : 1) * (NS.kPad ? 1 + Math.min(.7, p.cream / S.hp) : 1) * (p.holy > 0 ? 1.12 : 1) * (STYLE[p.tool]?.power?.() || 1) * perkPower();
+const nodePower = () => (p.nSp > 0 ? 1 + nodeSum('afterSp') / 100 : 1) * (p.nTea > 0 ? 1 + nodeSum('teaDmg') / 100 : 1) * (NS.full && p.hp > S.hp * .8 ? 1 + NS.full / 100 : 1) * (NS.still && p.still > .3 ? 1 + NS.still / 100 : 1) * (NS.moving && p.walk ? 1 + NS.moving / 100 : 1) * (NS.padDmg && p.cream > 0 ? 1 + NS.padDmg / 100 : 1) * (NS.palD ? 1 + Math.min(.1 * NS.palD, crowd() * NS.palD / 100) : 1) * (NS.kPad ? 1 + Math.min(.7, p.cream / S.hp) : 1) * (p.holy > 0 ? 1.12 : 1) * (STYLE[p.tool]?.power?.() || 1) * perkPower();
 const nodeHaste = () => (p.nCrit > 0 ? nodeSum('critHaste') : 0) + (p.nSlide > 0 ? nodeSum('slideHaste') : 0) + (p.frz || 0) * 2 + (p.strN || 0) * nodeSum('streakN') + (STYLE[p.tool]?.haste?.() || 0) + perkHaste();
 function nodeHurt(f, src, o) {
   let k = f.mk > T ? 1 + f.mkv / 100 : 1; const big = isBoss(f) || f.elite;

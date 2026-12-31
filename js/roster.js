@@ -8,7 +8,7 @@ function rosterInfo(id) {
   const H = hero(id); if (H.secret && !META.tools[id]) return '<div class="rtop"><div><h2>???</h2></div></div><p>Nobody in the plaza knows who this is.</p>'; const has = !!META.tools[id], me = META.tool === id, lv = bondOfSafe(id), left = has ? bondLv(id) - spent(id) : 0, b = META.hero[id], at = H.at?.(META);
   return `<div class="rtop"><canvas data-draw="hero:${id}" data-w="150" data-h="130"></canvas><div><h2>${H.who}</h2><p class="rplay">${PLAYS[id]}</p>${has ? `<small>Level ${lv} of ${TOP}${b?.wins ? ` · ${b.wins} win${b.wins === 1 ? '' : 's'}` : ''}</small>` : ''}</div></div>
   ${has ? `<div class="row">${me ? '<button id="rPlay" disabled>Playing now</button>' : `<button id="rPlay">Play as ${H.who}</button>`}<button id="rMore" class="quiet">Skills${left > 0 ? ` (${left} to spend)` : ''}</button></div>` : `<div class="rlock"><b>Locked</b><small>${H.how}</small>${at ? `<div class="meter"><i style="width:${Math.min(1, at[0] / at[1]) * 100}%"></i></div><small>${H.base ? `${hero(H.base).who} is at level ${Math.min(at[0], at[1])} of ${at[1]}.` : `${Math.min(at[0], at[1])} of ${at[1]}`}</small>` : ''}</div>`}
-  <h3>${H.tool}</h3><p>${H.d}</p><h3>${H.special}</h3><p>${H.sd}</p><h3>About her</h3><p>${H.bio}</p><p class="rstat">${H.hp} health, ${H.spd >= 0 ? '+' : '−'}${Math.abs(H.spd)}% speed${H.guard ? `, ${H.guard}% guard` : ''}</p>`
+  <h3>${H.tool}</h3><p>${H.d}</p><h3>${H.special}</h3><p>${H.sd}</p><p>It hits much harder if you haven’t used it for ${REST} seconds.</p><h3>About her</h3><p>${H.bio}</p><p class="rstat">${H.hp} health, ${H.spd >= 0 ? '+' : '−'}${Math.abs(H.spd)}% speed${H.guard ? `, ${H.guard}% guard` : ''}</p>`
 }
 const bondOfSafe = id => META.hero[id] ? bondLv(id) : 0;
 function rosterView(on) {
