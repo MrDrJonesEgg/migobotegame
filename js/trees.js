@@ -109,7 +109,7 @@ const TREES = {
     { n: 'Tako friends', c: '#ffb27a', s: [
       ['Small takos', '1/2 small takos follow you around and shoot ink at your foes.', { fish: 1 }], ['Good company', 'Everyone who follows you hits 10/20% harder.', { friendN: 10 }],
       ['Feeding time', 'Everyone who follows you attacks 12/24% faster.', { palRate: 12 }], ['Teamwork', 'You gain 0.6/1.2 energy each time one of your followers hits a foe.', { palSt: .6 }],
-      ['Strength in numbers', 'You deal 2/4% more damage for each follower you have, up to 25%.', { palD: 2 }], ['Hide in the crowd', 'You take 1.5/3% less damage for each follower you have, up to 25%.', { palG: 1.5 }],
+      ['Strength in numbers', 'You deal 2/4% more damage for each follower you have, up to 25/50%.', { palD: 2 }], ['Hide in the crowd', 'You take 1.5/3% less damage for each follower you have, up to 25/35%.', { palG: 1.5 }],
       ['More small takos', '1/2 more small takos follow you around.', { fish: 1 }], ['Sticky ink', 'Your followers slow down the foes they hit for 0.4/0.8 seconds.', { palSlow: .4 }]],
       k: ['Every tako at once', 'You have twice as many of everyone who follows you, and your third shot makes them all attack at once. That part can happen once every 2 seconds.', { kSchool: 1 }] }] }
 };
@@ -136,7 +136,7 @@ function bond(n) { n *= 1 + pan('fans') * .1; const id = p.tool, was = bondLv(id
 
 /* ---------- what the skills do ---------- */
 const crowd = () => S.bees + S.leaves + S.pals.length;
-const nodePower = () => (p.nSp > 0 ? 1 + nodeSum('afterSp') / 100 : 1) * (p.nTea > 0 ? 1 + nodeSum('teaDmg') / 100 : 1) * (NS.full && p.hp > S.hp * .8 ? 1 + NS.full / 100 : 1) * (NS.still && p.still > .3 ? 1 + NS.still / 100 : 1) * (NS.moving && p.walk ? 1 + NS.moving / 100 : 1) * (NS.padDmg && p.cream > 0 ? 1 + NS.padDmg / 100 : 1) * (NS.palD ? 1 + Math.min(.25, crowd() * NS.palD / 100) : 1) * (NS.kPad ? 1 + Math.min(.7, p.cream / S.hp) : 1) * (p.holy > 0 ? 1.12 : 1) * (STYLE[p.tool]?.power?.() || 1) * perkPower();
+const nodePower = () => (p.nSp > 0 ? 1 + nodeSum('afterSp') / 100 : 1) * (p.nTea > 0 ? 1 + nodeSum('teaDmg') / 100 : 1) * (NS.full && p.hp > S.hp * .8 ? 1 + NS.full / 100 : 1) * (NS.still && p.still > .3 ? 1 + NS.still / 100 : 1) * (NS.moving && p.walk ? 1 + NS.moving / 100 : 1) * (NS.padDmg && p.cream > 0 ? 1 + NS.padDmg / 100 : 1) * (NS.palD ? 1 + Math.min(.125 * NS.palD, crowd() * NS.palD / 100) : 1) * (NS.kPad ? 1 + Math.min(.7, p.cream / S.hp) : 1) * (p.holy > 0 ? 1.12 : 1) * (STYLE[p.tool]?.power?.() || 1) * perkPower();
 const nodeHaste = () => (p.nCrit > 0 ? nodeSum('critHaste') : 0) + (p.nSlide > 0 ? nodeSum('slideHaste') : 0) + (p.frz || 0) * 2 + (p.strN || 0) * nodeSum('streakN') + (STYLE[p.tool]?.haste?.() || 0) + perkHaste();
 function nodeHurt(f, src, o) {
   let k = f.mk > T ? 1 + f.mkv / 100 : 1; const big = isBoss(f) || f.elite;
@@ -161,7 +161,7 @@ function nodeKill(f, src) {
 function nodeSpecial(f) { if (NS.spScald) addScald(f, NS.spScald / 100); if (NS.mark) mark(f, NS.mark); if (NS.spSlow) f.slow = Math.max(f.slow, NS.spSlow); if (NS.spHeal && (p.nHeal = (p.nHeal || 0) + 1) <= 12) heal(NS.spHeal) }
 function nodeGuard(by) {
   let k = perkGuard(by); const big = by && by.kind && (isBoss(by) || by.elite); if (NS.lowG && p.hp < S.hp / 2) k *= 1 - NS.lowG / 100; if (NS.scWeak && by?.sc > 0) k *= 1 - NS.scWeak / 100; if (NS.needG && p.nNeed > 0) k *= 1 - NS.needG / 100; if (NS.bossG && big) k *= 1 - NS.bossG / 100; if (NS.padG && p.cream > 0) k *= 1 - NS.padG / 100;
-  if (NS.spinG && p.spin > 0) k *= 1 - NS.spinG / 100; if (NS.spoutG && sprouts.some(o => dist(o, p) < 150)) k *= 1 - NS.spoutG / 100; if (NS.palG) k *= 1 - Math.min(.25, crowd() * NS.palG / 100); return k * (STYLE[p.tool]?.guard?.(by) || 1);
+  if (NS.spinG && p.spin > 0) k *= 1 - NS.spinG / 100; if (NS.spoutG && sprouts.some(o => dist(o, p) < 150)) k *= 1 - NS.spoutG / 100; if (NS.palG) k *= 1 - Math.min(.15 + .1 * NS.palG / 1.5, crowd() * NS.palG / 100); return k * (STYLE[p.tool]?.guard?.(by) || 1);
 }
 function nodeHurtBy(by) {
   if (NS.thornN && by && !by.dead) hurt(by, NS.thornN / 100, { src: 'thorn', kb: 260 }); if (NS.kDuel) p.duelE = (p.duelE || 0) + 1; if (NS.kFrenzy) p.frz = (p.frz || 0) / 2 | 0;
