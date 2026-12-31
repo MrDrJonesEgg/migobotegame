@@ -17,7 +17,9 @@ const nightIcon = l => { const k = LEVELS[l].boss; g.save(); g.beginPath(); g.ar
 
 /* ---------- who they are ---------- */
 const NIGHT_OF = LEVELS.map((l, i) => canNight(i) ? l.boss : null).filter(Boolean);
-for (const k of NIGHT_OF) {
+EYES.vesper = [[.583, .517, .783, .522, .042]];
+/* Watame's hive can be reached from the Nightmare Glasshouse. She isn't in NIGHT_OF, because that list is about levels */
+for (const k of [...NIGHT_OF, 'vesper']) {
   const o = FOES[k], x = 'x' + k; FOES[x] = { ...o, n: 'Nightmare ' + o.n, of: k, secret: 1, night: 1, xp: o.xp * 2, pearl: o.pearl * 2, hard: (o.hard || 1) * 2.775, bite: (o.bite || 1) * 1.35, d: `This is what ${o.n.split(',')[0]} turns into when the nightmare gets hold of her. She’s much faster and far less friendly. The Nightmare Haze shoots at you too, and it protects her for a few seconds every time she gets angrier.` };
   const base = SPRITE[k]; SPRITE[x] = f => { const a = g.globalAlpha; for (let i = 0; i < 3; i++) { g.globalAlpha = a * (.2 - i * .05); ell(Math.sin(f.ph * 1.7 + i * 2) * 8, o.r * .2 + i * 4, o.r * (1.25 + i * .22), o.r * (1.15 + i * .2), '#5c0a22') } g.globalAlpha = a; inNight(.7, base)({ ...f, mad: false }) }
 }
@@ -32,6 +34,12 @@ SPRITE.scald2 = f => {
 /* ---------- what they do ----------
    Each one keeps the feel of the ordinary fight and adds things that only happen here. */
 Object.assign(SCORES, {
+  /* Watame: the whole hive is awake. This is meant to be about as hard as Suisei's second form */
+  xvesper: { rest: .45, poke: .55, near: 210, phases: [
+    [1, [['spiral', { m: 6, k: 48, turn: .14 }], ['snake', { n: 4, k: 16 }], ['charge', { k: 5, dur: .36, v: 1000, w: .28, end: 10 }], ['orbit', { n: 14, rings: 2, hold: 2.2, aim: 1 }], ['jets', { n: 3, k: 5, c: '#ffd257' }], ['homing', { n: 7, k: 3 }]], '', .9, ['ring', { n: 6, v: 120 }, 1.7]],
+    [.75, [['flower', { n: 18, k: 7, g: .34, c: 1.1 }], ['curtain', { k: 6, v: 255, g: .8 }], ['mines', { n: 12 }], ['hands', { m: 3, turn: .58, dur: 4.6, c: '#ffd257', with: 1 }], ['pulse', { k: 4, gaps: 3, g: .8, v: 178 }], ['call', { kinds: ['bean', 'gust'], n: 4 }]], 'The whole hive is waking up!', .8, ['rain', { n: 1, v: 205 }, .4]],
+    [.5, [['charge', { k: 7, dur: .34, v: 1040, w: .22, end: 12, trail: 1 }], ['cage', { k: 4, g: 1.2, v: 108 }], ['spiral', { m: 8, k: 60, turn: .11, v: 172 }], ['snake', { n: 5, k: 18 }], ['toll', { k: 7, g: .44, v: 230, n: 30 }], ['orbit', { n: 16, rings: 3, hold: 2.2, aim: 1 }]], 'Her crown is glowing red!', .7, ['walls', { n: 1, v: 205 }, .42]],
+    [.25, [['hands', { m: 4, turn: .5, dur: 5, c: '#ffd257', with: 1 }], ['flower', { n: 22, k: 8, g: .31, c: 1.1 }], ['curtain', { k: 7, v: 268, g: .74 }], ['charge', { k: 8, dur: .32, v: 1070, w: .19, end: 12, trail: 1 }], ['homing', { n: 9, k: 4 }], ['jets', { n: 4, k: 6, g: .6, c: '#ffd257' }]], 'Every bee in the hive is coming for you!', .6, ['rain', { n: 1, v: 225 }, .26]]] },
   /* Haachama: shockwaves with gaps, clones that flex with her, and poisoned cooking all over the floor */
   xduke: { rest: .62, near: 110, poke: .8, phases: [
     [1, [['hop', { k: 4, r: 108, n: 12, w: .3 }], ['pulse', { k: 3, gaps: 3 }], ['clones', { n: 2, t: 6, m: 3, every: 1.3 }], ['charge', { k: 3, v: 820, w: .34, end: 8 }], ['pools', { n: 5, k: 3, z: { pep: 1, hold: 1.2 } }]]],

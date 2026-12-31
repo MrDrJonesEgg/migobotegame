@@ -70,10 +70,12 @@ const SCORES = {
     [1, [['slashes', {}], ['slashes', {}], ['charge', { k: 2, dur: .24, v: 860, w: .28 }], ['nova', { r: 125 }], ['fan', { n: 5, k: 2, v: 300 }]]],
     [.55, [['slashes', { wave: 1, w: .24 }], ['slashes', { wave: 1, w: .24 }], ['charge', { k: 4, dur: .24, v: 920, w: .2 }], ['nova', { r: 125, k: 2 }], ['drink', {}], ['homing', { n: 4, k: 2 }]], 'It’s learning your moves!', .8],
     [.2, [['slashes', { wave: 1, w: .18 }], ['charge', { k: 6, dur: .22, v: 980, w: .16, end: 6 }], ['nova', { r: 135, k: 3 }], ['spiral', { m: 4, k: 28 }]], 'It’s starting to crack!', .6]] },
-  vesper: { rest: .65, poke: .6, near: 210, phases: [
-    [1, [['spiral', { m: 4, k: 40, turn: .17 }], ['charge', { k: 3, dur: .4, v: 900, w: .36 }], ['fan', { n: 9, k: 4, g: .4 }], ['homing', { n: 5, k: 2 }]]],
-    [.6, [['spiral', { m: 6, k: 46, turn: .13 }], ['curtain', { k: 4, v: 235, g: .95 }], ['charge', { k: 4, dur: .4, v: 960, w: .3, end: 8 }], ['pools', { n: 5, k: 3 }], ['ring', { n: 24, k: 4, g: .42 }]], 'The Queen is furious!', .8],
-    [.25, [['spiral', { m: 7, k: 60, turn: .11, v: 170 }], ['homing', { n: 9, k: 3 }], ['charge', { k: 6, dur: .36, v: 1020, w: .24, end: 8 }], ['curtain', { k: 5, v: 250, g: .8 }]], 'She’s going all out!', .65]] },
+  /* a secret boss in the middle of a run: far harder than the others on her level, somewhere between Suisei's two forms */
+  vesper: { rest: .48, poke: .55, near: 210, phases: [
+    [1, [['spiral', { m: 5, k: 44, turn: .15 }], ['charge', { k: 4, dur: .38, v: 940, w: .33, end: 8 }], ['fan', { n: 11, k: 5, g: .36 }], ['homing', { n: 6, k: 2 }], ['snake', { n: 3, k: 15 }], ['jets', { n: 3, k: 4, c: '#ffd257' }]], '', .95, ['ring', { n: 5, v: 115 }, 1.9]],
+    [.75, [['orbit', { n: 14, rings: 2, hold: 2.3, aim: 1 }], ['curtain', { k: 5, v: 245, g: .88 }], ['flower', { n: 16, k: 6, g: .36 }], ['mines', { n: 9 }], ['charge', { k: 5, dur: .36, v: 980, w: .28, end: 10 }], ['call', { kinds: ['bean', 'gust'], n: 3 }]], 'Watame is furious about her hives!', .82, ['ring', { n: 6, v: 120 }, 1.7]],
+    [.5, [['spiral', { m: 7, k: 54, turn: .12, v: 175 }], ['hands', { m: 3, turn: .6, dur: 4.6, c: '#ffd257', with: 1 }], ['snake', { n: 4, k: 17 }], ['cage', { k: 3, g: 1.4 }], ['pulse', { k: 4, gaps: 3, g: .84 }], ['pools', { n: 6, k: 3 }]], 'She’s calling every bee that she has!', .7, ['rain', { n: 1, v: 205 }, .32]],
+    [.25, [['charge', { k: 7, dur: .34, v: 1030, w: .22, end: 12 }], ['flower', { n: 20, k: 7, g: .33, c: 1.1 }], ['homing', { n: 9, k: 3 }], ['curtain', { k: 6, v: 258, g: .78 }], ['orbit', { n: 16, rings: 3, hold: 2.2, aim: 1 }], ['hands', { m: 4, turn: .52, dur: 5, c: '#ffd257', with: 1 }]], 'She’s going all out!', .63, ['ring', { n: 8, v: 130 }, 1.15]]] },
   first: { rest: .7, poke: .8, near: 180, phases: [
     [1, [['hop', { k: 3, r: 105, n: 10 }], ['curtain', { k: 4 }], ['nova', { r: 170, k: 3 }], ['homing', { n: 6, k: 2 }]]],
     [.75, [['spiral', { m: 5, k: 42 }], ['charge', { k: 4, v: 900, end: 10, w: .32 }], ['rows', { k: 9 }], ['pools', { n: 6, k: 3 }], ['ring', { n: 22, k: 4 }]], 'It’s starting to crack open!', .85],

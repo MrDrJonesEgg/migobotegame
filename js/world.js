@@ -78,7 +78,7 @@ function runFirst(back) {
   if (!cp) return false; const n = ownCoins(cp.p); mode = 'menu'; redraw = null; as('no').snd(190, .16, 'triangle', .1, 120);
   dialog(`<h2>You still have a run going</h2><p style="margin-top:10px">You can’t do that in the middle of a run. If you want to do it now, you’ll have to end the run that you left at ${runAt()}.</p><p>${n ? `You’ll keep its ${n} coin${n === 1 ? '' : 's'}, but you` : 'You'} won’t be able to go back to it.</p><div class="row"><button id="keepRun">Cancel</button><button id="endRun" class="quiet">End my run</button></div>`, { keepRun: back, endRun: () => { dropRun(); refreshHub(); back(); say(n ? `Your run is over, and you kept its ${n} coin${n === 1 ? '' : 's'}.` : 'Your run is over.', 3) } }); sudden(); setTimeout(() => $('keepRun')?.focus({ preventScroll: true }), 460); return true
 }
-const runAt = () => cp.p.side && SIDE[cp.p.side] ? SIDE[cp.p.side].n : `${levelAt(cp.p.route[cp.idx / STG | 0] ?? 0, cp.p.nite?.[cp.idx / STG | 0]).name}, room ${cp.idx % STG + 1}`;
+const runAt = () => cp.p.side && SIDE[cp.p.side] ? sideName(cp.p.side, cp.p.side === 'vesper' && cp.p.nite?.[cp.idx / STG | 0]) : `${levelAt(cp.p.route[cp.idx / STG | 0] ?? 0, cp.p.nite?.[cp.idx / STG | 0]).name}, room ${cp.idx % STG + 1}`;
 function setOut() {
   mode = 'menu'; const on = { out: shut, less: () => { META.steep = clamp(META.steep - 1, 0, META.steepMax); save(); setOut() }, more: () => { META.steep = clamp(META.steep + 1, 0, META.steepMax); save(); setOut() }, cont: resumeRun, dawn: () => { META.dawn = META.dawn ? 0 : 1; save(); setOut() }, go: () => { dropRun(); startRun() } };
   const where = cp && runAt();

@@ -2,7 +2,7 @@
    Every nightmare boss has the haze around it. It fires patterns of its own from openings that show up around the stage, so there is always
    something to look out for besides the boss. Every time a nightmare boss starts a new phase, the haze keeps it safe for GUARD seconds.
    NO_SKIP bosses aren't protected, but one very big hit can't take them through more than one phase at once. */
-const GUARD = 5, NO_SKIP = new Set(['tallow', 'dregs', 'bell']), hazy = f => !!FOES[f.kind]?.night;
+const GUARD = 5, NO_SKIP = new Set(['tallow', 'dregs', 'bell', 'vesper']), hazy = f => !!FOES[f.kind]?.night;
 let haze = null;
 /* a wall and a place along it, as a position just inside the stage */
 const hazeWall = (s, u) => s === 0 ? { x: 26, y: 70 + u * (mapH - 110) } : s === 1 ? { x: mapW - 26, y: 70 + u * (mapH - 110) } : s === 2 ? { x: 40 + u * (mapW - 80), y: 46 } : { x: 40 + u * (mapW - 80), y: mapH - 26 };

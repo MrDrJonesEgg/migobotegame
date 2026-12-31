@@ -199,7 +199,7 @@ function buildView(b, loan) {
 }
 const RUN_CAP = 10, pastRuns = () => { const l = store.get('runs'); return Array.isArray(l) ? l.filter(r => r && r.b && Array.isArray(r.b.cur) && Array.isArray(r.b.x) && Array.isArray(r.b.b) && r.b.gear && r.b.perks && TOOLS.some(t => t.id === r.b.tool)).slice(0, RUN_CAP) : [] };
 function keepRun(won, bank) {
-  const r = lastRun = { at: Date.now(), m: p.mode, won: won ? 1 : 0, where: p.mode === 'main' ? stage.side ? SIDE[stage.side].n : `${A.name}, room ${stage.st + 1}${p.loop ? ` of loop ${p.loop}` : ''}` : p.mode === 'rush' ? `${p.tour} of ${tourList().length} bosses` : clock(p.clock), lv: p.lv, time: Math.round(p.time), kills: p.kills, bank, steep: p.steep || 0, el: p.elite || 0, by: won ? '' : p.fell?.final ? p.fell.t : '', b: buildOf(), dl: { ...p.dealt } }; if (p.time < 15 && !won) return;
+  const r = lastRun = { at: Date.now(), m: p.mode, won: won ? 1 : 0, where: p.mode === 'main' ? stage.side ? sideName(stage.side, stage.nite) : `${A.name}, room ${stage.st + 1}${p.loop ? ` of loop ${p.loop}` : ''}` : p.mode === 'rush' ? `${p.tour} of ${tourList().length} bosses` : clock(p.clock), lv: p.lv, time: Math.round(p.time), kills: p.kills, bank, steep: p.steep || 0, el: p.elite || 0, by: won ? '' : p.fell?.final ? p.fell.t : '', b: buildOf(), dl: { ...p.dealt } }; if (p.time < 15 && !won) return;
   store.set('runs', [r, ...pastRuns()].slice(0, RUN_CAP));
 }
 const resultOf = r => r.m === 'endless' ? 'The Endurance Stream' : r.m === 'rush' ? r.won ? 'Won the Rematch' : 'The Rematch' : r.el === 2 ? 'Beat Miko in Elite Mode' : r.el ? 'Beat Miko' : r.won ? 'Saved the show' : r.by ? 'Lost' : 'Ended early';

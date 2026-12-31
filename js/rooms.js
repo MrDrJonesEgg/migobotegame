@@ -73,9 +73,10 @@ function mapHud() {
 }
 
 /* ---------- building a stage ---------- */
+const sideName = (k, night) => (night ? 'Nightmare ' + plainName(SIDE[k].n) : SIDE[k].n);
 const type0 = st => st === 0 || st === STG - 1;
 function loadStage(idx) {
-  p.idx = idx; const slot = idx / STG | 0, lv = p.route[slot] ?? 4, st = idx % STG, D = SIDE[p.side], nite = !D && !!p.nite?.[slot]; A = D ? LEVELS[D.lv] : levelAt(lv, nite); if (st === 0 && !D && p.mapAt !== idx + loopN() * 1000) { p.mapAt = idx + loopN() * 1000; p.map = makeMap(lv) } if (p.map?.cols[1]?.length !== LANES) p.map = makeMap(lv); if (type0(st)) p.map.lane = MID;
+  p.idx = idx; const slot = idx / STG | 0, lv = p.route[slot] ?? 4, st = idx % STG, D = SIDE[p.side], nite = (!D || p.side === 'vesper') && !!p.nite?.[slot]; A = levelAt(D ? D.lv : lv, nite); if (st === 0 && !D && p.mapAt !== idx + loopN() * 1000) { p.mapAt = idx + loopN() * 1000; p.map = makeMap(lv) } if (p.map?.cols[1]?.length !== LANES) p.map = makeMap(lv); if (type0(st)) p.map.lane = MID;
   const cell = p.map.cols[st][p.map.lane] || p.map.cols[st].find(Boolean), type = D ? 'boss' : cell.t, deepness = slot, Q = ROOM[type]; if (!D && st > 0 && st < STG - 1) { p.twist = cell.tw; p.reward = cell.k }
   [mapW, mapH] = type === 'boss' ? [1300, 950] : Q.size ? Q.size : Q.big ? [1550 + Math.min(5, deepness) * 36, 1060 + Math.min(5, deepness) * 18] : Q.mid ? [1300, 960] : Q.calm ? [1000, 780] : [1180, 900]; if (type !== 'boss' && !Q.size && !Q.calm && SETS[lv]?.size) { mapW = Math.round(mapW * SETS[lv].size[0]); mapH = Math.round(mapH * SETS[lv].size[1]) } wipe(); boss = null; if (type === 'boss') p.twist = null;
   stage = { t0: p.time, type, lv: deepness, level: lv, st, done: false, t: type === 'survive' ? 38 : 0, spawn: 2, side: p.side, nite, R: {} };
@@ -89,13 +90,13 @@ function loadStage(idx) {
   if (type !== 'boss' && !Q.calm) {
     if (Q.big || Q.mid) { if (Math.random() < .46) chest = { ...openSpot(40, 420), open: false }; if (idx > 0 && Math.random() < .46) poi = { k: pick(['fountain', 'statue']), ...openSpot(60, 300) } }
     if (!Q.bare && !['dance', 'whack', 'rain', 'dodge'].includes(type)) for (let i = 0; i < (type === 'eggs' ? 24 : Q.big || Q.mid ? 9 : 5); i++) pots.push({ ...openSpot(24, 130) }); const far = [...pots].sort((a, b) => Math.abs(b.y - mapH / 2) - Math.abs(a.y - mapH / 2));
-    if (want && far[0]) { far[0].card = true; far[0].cid = card } if (lv === 9 && !nite && p.steep >= SIDE_STEEP && far[1] && (p.hiveAt === hiveKey || (p.hiveN || 0) < 3)) { /* the run is saved after this, so a room that you come back to has to get its hive again without counting it twice */ if (p.hiveAt !== hiveKey) { p.hiveAt = hiveKey; p.hiveN = (p.hiveN || 0) + 1 } far[1].hive = true }
+    if (want && far[0]) { far[0].card = true; far[0].cid = card } if (lv === 9 && p.steep >= SIDE_STEEP && far[1] && (p.hiveAt === hiveKey || (p.hiveN || 0) < 3)) { /* the run is saved after this, so a room that you come back to has to get its hive again without counting it twice */ if (p.hiveAt !== hiveKey) { p.hiveAt = hiveKey; p.hiveN = (p.hiveN || 0) + 1 } far[1].hive = true }
   }
   RULES[type]?.init?.(stage.R); if (Q.fit) stage.fit = type === 'dance' ? { x: mapW / 2 - 330, y: mapH / 2 - 270, w: 660, h: 540 } : { x: 0, y: 0, w: mapW, h: mapH };
   if (type !== 'boss' && !Q.calm && !Q.bare && !['dance', 'whack', 'dodge', 'rain'].includes(type) || ['stream', 'swirl'].includes(A.patch) && type === 'boss' && !D) sow(); swarm(); if (st === 0 && !D && p.lvSeen !== idx + loopN() * 100) { p.lvSeen = idx + loopN() * 100; newLevel(); recalc() } onStageStart(); curioRow();
   cp = { idx, p: JSON.parse(JSON.stringify(p, (k, v) => k === 'focus' || k === 'bees' || k === 'pals' ? undefined : v)) }; META.deep = Math.max(META.deep, idx + 1); META.far = Math.max(META.far || 0, farOf(loopN(), idx)); save();
-  cam.x = p.x; cam.y = p.y; toasts = toasts.filter(t => t[1] > 4); if (idx) toastT = Math.min(toastT, .1); say(D ? `You’ve found ${D.n[0].toLowerCase() + D.n.slice(1)}. This is going to be a hard fight, so good luck!` : type === 'boss' ? `There’s a boss waiting for you in ${A.name.replace(/^The /, 'the ')}.` : `${st === 0 ? A.name + '. ' : ''}${ROOM[type].n}: ${GOALS[type]}.${p.twist ? ` ${TWISTS[p.twist].n}: ${TWISTS[p.twist].d}` : ''}`, p.twist ? 4.6 : 3.4);
-  if (type === 'boss') summonBoss(p.side || A.boss); mode = 'play'; if (Q.calm) { stage.done = true; gates = nextGates() }
+  cam.x = p.x; cam.y = p.y; toasts = toasts.filter(t => t[1] > 4); if (idx) toastT = Math.min(toastT, .1); say(D ? `You’ve found ${sideName(p.side, nite).replace(/^The /, 'the ')}. This is going to be a hard fight, so good luck!` : type === 'boss' ? `There’s a boss waiting for you in ${A.name.replace(/^The /, 'the ')}.` : `${st === 0 ? A.name + '. ' : ''}${ROOM[type].n}: ${GOALS[type]}.${p.twist ? ` ${TWISTS[p.twist].n}: ${TWISTS[p.twist].d}` : ''}`, p.twist ? 4.6 : 3.4);
+  if (type === 'boss') summonBoss(p.side ? (nite ? 'x' : '') + p.side : A.boss); mode = 'play'; if (Q.calm) { stage.done = true; gates = nextGates() }
 }
 
 /* alarm clocks: an arrow next to you always points at the one that goes off first, and that clock has a marker over it */
@@ -258,7 +259,7 @@ function nextGates() {
   else {
     const to = (l, night) => add({ k: 'gear', lv: l, night, s: levelAt(l, night).name, tw: null, warn: night ? 'Much harder, double boss rewards' : '' });
     if (slot === 6) { add({ k: 'home', s: 'Go home' }); if (!p.first) { add({ k: 'loop', loop: 1, s: 'Loop back to the start', more: 'Everything gets much harder, and there are far fewer coins' }); if (p.steep >= NIGHT_STEEP) add({ k: 'loop', loop: 1, night: 1, s: 'Loop back to a nightmare', more: 'Even harder, double boss rewards' }) } if (META.flags.cellar && p.steep >= SIDE_STEEP) { to(7); if (META.flags.sky && p.steep >= SKY_STEEP) add({ k: 'gear', lv: HEAVEN, s: LEVELS[HEAVEN].name, tw: null }) } } else if (L === HEAVEN) to(ARK); else if (slot >= 8) { add({ k: 'home', s: 'Go home' }); if (L === 8 && p.steep >= FIRST_STEEP && META.foes.mirror && META.foes.vesper && META.foes.dregs) add({ k: 'first', side: 'first', s: 'The sealed door' }) } else { const W0 = shuffle([...WAYS[slot]]), nt = dealNight(W0); W0.forEach((l, i) => to(l, nt[i])) }
-    if (L === 9 && p.steep >= SIDE_STEEP && p.hives >= 3 && p.side !== 'vesper') add({ k: 'vesper', side: 'vesper', s: 'Loud buzzing' });
+    if (L === 9 && p.steep >= SIDE_STEEP && p.hives >= 3 && p.side !== 'vesper') add({ k: 'vesper', side: 'vesper', s: 'Loud buzzing', warn: stage.nite ? 'Much harder, double boss rewards' : '' });
   }
   const n = out.length; out.forEach((q, i) => { q.x = x; q.y = mapH * (n === 1 ? .5 : n === 2 ? .36 + i * .34 : n === 3 ? .27 + i * .235 : n === 4 ? .2 + i * .215 : .15 + i * .185) }); return out;
 }

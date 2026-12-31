@@ -1,9 +1,9 @@
 /* Penlight Knights: boss practice. Pick any boss you've beaten, at any show you've beaten it at, and fight it with a ready-made build.
    Everything that happens in here is thrown away afterwards: your progress is put aside first and handed back at the end. */
-const PRACTICE_SKIP = ['seedl', 'stampc', 'coupon', 'receipt'], bossSlot = k => { const b = baseKind(k); if (SIDE[k]) return { mirror: 1, vesper: 4, first: 8 }[k]; const l = LEVELS.findIndex(q => q.boss === b); return l === 0 ? 0 : l === 8 || l === ARK ? 8 : l === 7 || l === HEAVEN ? 7 : WAYS.findIndex(w => w?.includes(l)) + 1 };
+const PRACTICE_SKIP = ['seedl', 'stampc', 'coupon', 'receipt'], bossSlot = k => { const b = baseKind(k); if (SIDE[b]) return { mirror: 1, vesper: 4, first: 8 }[b]; const l = LEVELS.findIndex(q => q.boss === b); return l === 0 ? 0 : l === 8 || l === ARK ? 8 : l === 7 || l === HEAVEN ? 7 : WAYS.findIndex(w => w?.includes(l)) + 1 };
 /* the highest show each boss has been beaten at, plus one, so that nothing means never */
 const beatenAt = k => k === 'migo2' ? (META.flags.elite ? ELITE_SHOW : -1) : Math.max(META.beat?.[k] || 0, META.foes[k] ? 1 : 0) - 1;
-const practiceBosses = () => [['Bosses', TOUR], ['Nightmare bosses', TOUR.filter(k => FOES['x' + k]).map(k => 'x' + k)], ['Secret bosses', ['mirror', 'vesper', 'bell', 'migo', ...(META.flags.elite ? ['migo2'] : []), 'first']]];
+const practiceBosses = () => [['Bosses', TOUR], ['Nightmare bosses', TOUR.filter(k => FOES['x' + k]).map(k => 'x' + k).concat('xvesper')], ['Secret bosses', ['mirror', 'vesper', 'bell', 'migo', ...(META.flags.elite ? ['migo2'] : []), 'first']]];
 let putAway = null, trial = null;
 const inPractice = () => !!p?.prac;
 
@@ -21,7 +21,7 @@ function practiceSet(k, s) {
 const PR_LV = [4, 7, 9, 12, 15, 17, 20, 22, 24], PR_RANKS = [6, 12, 18, 25, 32, 38, 44, 48, 52], PR_CUR = [1, 3, 5, 8, 10, 12, 14, 16, 17];
 function startPractice(k, s, same) {
   if (!putAway) { putAway = { meta: META, cp }; META = structuredClone(META) } wakeAudio(); ready = 0; toasts = []; newCups = []; newUnl = []; sprouts = []; stage = { type: '' };
-  p = newPlayer(); const slot = bossSlot(k), side = SIDE[k] ? k : null, lv = side ? SIDE[k].lv : LEVELS.findIndex(q => q.boss === baseKind(k)); Object.assign(p, { prac: { k, s }, picks: 0, steep: s, side, route: Array(slot + 1).fill(lv), nite: Array(slot + 1).fill(FOES[k].night ? 1 : 0), reward: 'gear' }); p.idx = slot * STG + STG - 1;
+  p = newPlayer(); const slot = bossSlot(k), side = SIDE[baseKind(k)] ? baseKind(k) : null, lv = side ? SIDE[side].lv : LEVELS.findIndex(q => q.boss === baseKind(k)); Object.assign(p, { prac: { k, s }, picks: 0, steep: s, side, route: Array(slot + 1).fill(lv), nite: Array(slot + 1).fill(FOES[k].night ? 1 : 0), reward: 'gear' }); p.idx = slot * STG + STG - 1;
   if (same) Object.assign(p, structuredClone(same)); else {
     p.lv = PR_LV[slot]; recalc(); for (let i = 0; i < PR_RANKS[slot]; i++) { rollOffer(); if (offer === ENDLESS) break; const o = pick(offer); p.perks[o.id] = pk(o.id) + 1 }
     for (const q in p.gear) if (slot || q === 'spoon') { const min = slot > 4 ? 1 : 0; let id, n = 0; do id = rollGear(min); while (GEAR_BY[id].slot !== q && n++ < 90); if (GEAR_BY[id].slot === q) p.gear[q] = id } recalc(); for (let i = 0, n = 0; i < PR_CUR[slot] && n < 90; n++) { const id = rollCurio(0); if (id && !PRACTICE_SKIP.includes(id) && !p.cur.includes(id)) { p.cur.push(id); i++ } } if (C.jaw) p.jaw = 6;
