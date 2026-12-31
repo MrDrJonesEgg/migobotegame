@@ -89,7 +89,7 @@ const isBoss = f => !!FOES[f.kind].boss, BIG = q => !['ant', 'puff', 'berry', 'b
 const clear = (x, y, r) => rocks.every(o => Math.hypot(o.x - x, o.y - y) > o.r + r);
 /* true when something tall would be drawn in front of this place */
 const tucked = (x, y) => rocks.some(o => Math.abs(o.x - x) < o.r + 40 && o.y > y - 6 && o.y - y < 150);
-function openSpot(r, from = 200) { for (let i = 0; i < 80; i++) { const x = rnd(90, mapW - 150), y = rnd(100, mapH - 80); if (Math.hypot(x - p.x, y - p.y) > from && clear(x, y, r) && (i > 55 || !tucked(x, y)) && (!chest || Math.hypot(chest.x - x, chest.y - y) > 110) && (!poi || Math.hypot(poi.x - x, poi.y - y) > 130)) return { x, y } } return { x: mapW / 2, y: 120 } }
+function openSpot(r, from = 200) { for (let i = 0; i < 80; i++) { const x = rnd(90, mapW - 150), y = rnd(100, mapH - 80); if (Math.hypot(x - p.x, y - p.y) > from && clear(x, y, r) && (i > 55 || !tucked(x, y)) && (i > 70 || freeOf(x, y, r)) && (!chest || Math.hypot(chest.x - x, chest.y - y) > 110) && (!poi || Math.hypot(poi.x - x, poi.y - y) > 130)) return { x, y } } return { x: mapW / 2, y: 120 } }
 function wipe() { foes = []; shots = []; fx = []; nums = []; drops = []; zones = []; clouds = []; rocks = []; patches = []; pots = []; gates = []; later = []; sprigs = []; sprouts = []; beams = []; wind = null; flood = null; bolts = []; toasts2 = []; traps = []; poi = chest = boss = null; stop = 0 }
 function hedge(n, ok) { for (let k = 0, t = 0; k < n && t < 900; t++) { const x = rnd(60, mapW - 60), y = rnd(75, mapH - 50), r = rnd(24, 42); if (Math.hypot(x - p.x, y - p.y) < 180 || !ok(x, y) || !clear(x, y, r + 52)) continue; rocks.push({ x, y, r, k: Math.random() < (A.dark ? .5 : .3) ? 'lamp' : 'bush', s: rnd(0, 9) }); k++ } }
 function sow() { if (!A.patch) return; const few = { toad: 9, stream: 6, swirl: 5 }[A.patch] || 7; for (let i = 0; i < few; i++) { const s = openSpot(50, 190); patches.push({ k: A.patch, ...s, r: A.patch === 'toad' ? 27 : rnd(46, 70), t: rnd(0, 4), a: rnd(0, TAU) }) } }
@@ -110,7 +110,7 @@ function arenaTick(dt) {
   if (p.mode === 'rush') { if (!boss && (stage.wait -= dt) <= 0 && !p.picks) { const l = tourList(); if (p.tour >= l.length) { endRun(true); return } if (stage.fights++) turnPage(tourLevel()); stage.wait = 1e9; stage.t0 = p.time; summonBoss(l[p.tour], 1) } return }
   if ((stage.spawn -= dt) <= 0) { const cap = Math.min(24, 7 + depth() * 1.1) * roomK() * (boss ? .5 : 1); stage.spawn = Math.max(.9, 2.7 - depth() * .07) / comeK(); if (foes.length < cap) for (let i = 0; i < 2 + Math.min(3, depth() / 5 | 0); i++) callFoe(pick(A.kinds), edge(), Math.random() < .03 + depth() * .003) }
   if (p.clock > stage.turn && !boss) { stage.turn += 60; turnPage(tourNext()) }
-  if (p.clock > stage.chestAt) { stage.chestAt += 45; chest = null; chest = { ...openSpot(40, 0), open: false, cur: Math.random() < .5 }; say('A chest has appeared.', 1.4) }
+  if (p.clock > stage.chestAt) { stage.chestAt += 45; chest = null; chest = { ...roomySpot(62, 104, 0), open: false, cur: Math.random() < .5 }; say('A chest has appeared.', 1.4) }
   if (p.clock > stage.bossAt && !boss) { stage.bossAt = p.clock + 80; summonBoss(TOUR[stage.fights++ % TOUR.length], .6) }
   if (p.clock > META.surv) META.surv = Math.floor(p.clock); if ((stage.tick = (stage.tick || 0) - dt) <= 0) { stage.tick = 5; deed('surv', p.clock); checkCups() }
 }
@@ -121,13 +121,14 @@ function finishStage() {
   for (const d of drops) d.pull = true;
   if (!p.touched) { META.flags.flawless = true; deed('flawless') } deed('stage'); bond(7); if (p.tool !== 'spoon') deed('friendstage'); if (p.twist) { deed('twist'); if (kp('ticket')) spill(p.x, p.y, 25) } checkCups();
   const B = stage.type === 'boss'; as('clear').tune(523, 659, 784, 1047); heal(S.hp * ((B ? .35 : .12) + pan('bandage') * .03)); B ? fillTea() : moreTea();
-  const R = B ? 'boss' : p.reward, x = clamp(p.x + 40, 80, mapW - 200), y = p.y - 20;
-  if (R === 'perk') { p.picks++; say('You cleared the room! Now you can choose a perk.', 1.6) }
-  else if (R === 'gear') { offerGear(x, y, 3, 0); say('You cleared the room! You can take or sell one of these items.', 1.8) }
-  else if (R === 'curio') { offerCurio(x, y, 2, 0); say('You cleared the room! You can take one of these items.', 1.8) }
-  else if (R === 'coins') { spill(x, y, 20 + stage.lv * 4); say('You cleared the room and found some coins!', 1.6) }
-  else { const N = stage.nite ? 2 : 1; p.picks += ((p.side ? 2 : 1) + (uniq('candle') ? 1 : 0)) * N; for (let i = 0; i < N; i++) offerCurio(x, y, 3 + pan('display'), p.side ? 2 : 1); if (p.side) offerGear(x, y, 3, 1); if (stage.nite) offerGear(x, y, 2, 1); if (pan('open') && !p.side && [2, 5].includes(stage.lv)) p.picks++; if (LEVELS[stage.level].road && !p.side) p.picks += N }
-  if (p.loop && ![1, 3].includes(stage.st)) p.picks++; if (p.twist === 'crowd') drop(x, y, 1); if (uniq('picnic')) heal(S.hp * .12, 1); if (pk('save')) { const n = Math.round(Math.min(12 * pk('save'), p.coins * .1 | 0) * loopPay()); if (n) { p.coins += n; p.earned += n; num(p.x, p.y - 20, `+${coinText(n)}`, '#ffc4d6', 1) } }
+  const R = B ? 'boss' : p.reward; say('You cleared the room!', 1.4);
+  if (R === 'perk') p.picks++;
+  else if (R === 'gear') offerGear(byPortal(0), 0, 3, 0);
+  else if (R === 'curio') offerCurio(byPortal(0), 0, 2, 0);
+  else if (R === 'coins') spill(p.x, p.y, 20 + stage.lv * 4);
+  else { const N = stage.nite ? 2 : 1; p.picks += ((p.side ? 2 : 1) + (uniq('candle') ? 1 : 0)) * N; for (let i = 0; i < N; i++) offerCurio(byPortal(-i), 0, 3 + pan('display'), p.side ? 2 : 1); if (p.side) offerGear(byPortal(1), 0, 3, 1); if (stage.nite) offerGear(byPortal(p.side ? 2 : 1), 0, 2, 1); if (pan('open') && !p.side && [2, 5].includes(stage.lv)) p.picks++; if (LEVELS[stage.level].road && !p.side) p.picks += N }
+  if (p.loop && ![1, 3].includes(stage.st)) p.picks++; if (p.twist === 'crowd') drop(byPortal(1), 0, 1); if (uniq('picnic')) heal(S.hp * .12, 1); if (pk('save')) { const n = Math.round(Math.min(12 * pk('save'), p.coins * .1 | 0) * loopPay()); if (n) { p.coins += n; p.earned += n } }
+  /* everything that this room paid goes straight to you, a few coins at a time so that you can hear them */ let c = 0; for (const d of drops) if (d.coin && d.t < .06) d.on = Math.min(.6, c++ * .04);
   roomPay(R); if (B && !p.side && stage.level === 4 && !p.won) crowned();
   gates = nextGates();
 }
@@ -139,7 +140,7 @@ let nearGate = null;
 function useThing() { if (mode !== 'play') return; if (nearItem) { nearItem.cur ? takeCurio(nearItem) : takeGear(nearItem) } else if (nearGate) throughGate(nearGate) }
 /* gear can be sold on the spot. Better gear sells for more, but even the best is worth less than what a coin room gives you, and less than it costs at the stall */
 const gearPrice = id => Math.max(1, Math.round(([5, 10, 16][GEAR_BY[id].r] + Math.min(8, stage.lv || 0) * 2) * loopPay()));
-function sellGear() { const d = nearItem; if (mode !== 'play' || !d?.item || d.got) return; const n = gearPrice(d.item); d.got = true; if (d.set) for (const q of drops) if (q.set === d.set) q.got = true; p.coins += n; p.earned += n; deed('coin', n); as('coin').tune(784, 988, 1319); puff(d.x, d.y, '#ffdc7e', 16); num(d.x, d.y - 10, `+${coinText(n)}`, '#ffdc7e', 1); nearItem = null; drops = drops.filter(q => !q.got) }
+function sellGear() { const d = nearItem; if (mode !== 'play' || !d?.item || d.got) return; const n = gearPrice(d.item); d.got = true; if (d.set) for (const q of drops) if (q.set === d.set) q.got = true; p.coins += n; p.earned += n; deed('coin', n); as('coin').tune(784, 988, 1319); puff(d.x, d.y, '#ffdc7e', 16); nearItem = null; drops = drops.filter(q => !q.got) }
 
 /* ---------- effects ---------- */
 const bump = n => { shake = Math.max(shake, n * SET.shake) };
@@ -198,12 +199,12 @@ function kill(f, src) {
   refill(1);
   onKill(f); nodeKill(f, src); if (f.rival && !isBoss(f)) beatRival(f); puff(f.x, f.y, B ? '#ffdc7e' : f.kind === 'berry' ? '#c43d6d' : '#fff1d0', B ? 70 : 14, B ? 380 : 190, 8); as((TAKOS.includes(f.kind) ? 'takokill' : 'kill')).snd(200, .2, 'triangle', .13, 70);
   const more1 = (uniq('moth') ? 1 : 0) + (f.elite && kp('crown') ? 1 : 0) + (f.elite && C.agent ? 1 : 0) + (B || f.elite ? .5 * pk('tax') : 0); let v = D.coin * (f.elite ? 6.25 : 1) * (1 + more1 / Math.max(.2, S.coin)); /* S.coin comes in when you pick the coins up, so this adds to it */ if (f.called && !B) v *= .4 * crowdPay(f); if (p.mode === 'main') v *= p.loop ? .2 : .5; /* spill() takes more off in loops */ v = (v | 0) + (Math.random() < v % 1 ? 1 : 0); if (v) spill(f.x, f.y, v);
-  if (f.camp === 'duel') { if (!foes.some(q => !q.dead && q.camp === 'duel')) offerGear(f.x, f.y, 2, 2) } else if (Math.random() < ((uniq('cookie') ? .16 : .07) + (C.kit ? .07 : 0)) * (f.called ? (comeK() * stageK()) ** -.6 : 1) + (f.elite ? .4 : 0)) drops.push({ x: f.x, y: f.y, heal: 1, t: 0 });
+  if (f.camp === 'duel') { if (!foes.some(q => !q.dead && q.camp === 'duel')) offerGear(poi ? under(poi) : f.x, f.y, 2, 2) } else if (Math.random() < ((uniq('cookie') ? .16 : .07) + (C.kit ? .07 : 0)) * (f.called ? (comeK() * stageK()) ** -.6 : 1) + (f.elite ? .4 : 0)) drops.push({ x: f.x, y: f.y, heal: 1, t: 0 });
   if (f.mod === 'fizzy') for (let i = 0; i < 10; i++) shoot(f, i / 10 * TAU, 170, 8, f.dmg * .7);
   gain(f.xp * (f.called ? .4 * crowdPay(f) : 1));
   if (B) {
     boss = null; bump(20); shots = shots.filter(q => q.mine); zones = []; if (p.hp < S.hp * .25) META.flags.brink = true; if (f.kind === 'scald' && p.steep >= 2) META.flags.steep2 = true; if (f.kind === 'dregs' && p.mode === 'main' && p.steep >= SKY_STEEP && !META.flags.sky) { META.flags.sky = true; p.sky = true; say('A staircase has appeared in the clouds. You can take it after you beat Suisei at Holo Fes or bigger.', 4.5) } as('bossdown').tune(392, 494, 587, 784, 988); checkCups();
-    if (p.mode === 'main') finishStage(); else { p.picks += p.mode === 'rush' ? 3 : 1; offerCurio(f.x, f.y, 3, 1); heal(S.hp * .35, 1); fillTea(); for (const d of drops) if (d.coin) d.pull = true; if (p.mode === 'rush') { p.tour++; META.rush = Math.max(META.rush, p.tour); stage.wait = 3.5; for (const e of foes) e.dead = true } else poi = { k: 'stall', x: clamp(f.x, 120, mapW - 120), y: clamp(f.y, 120, mapH - 120), stock: null, near: true } }
+    if (p.mode === 'main') finishStage(); else { p.picks += p.mode === 'rush' ? 3 : 1; offerCurio(inArena, 0, 3, 1); heal(S.hp * .35, 1); fillTea(); for (const d of drops) if (d.coin) d.pull = true; if (p.mode === 'rush') { p.tour++; META.rush = Math.max(META.rush, p.tour); stage.wait = 3.5; for (const e of foes) e.dead = true } else poi = { k: 'stall', x: mapW / 2, y: mapH / 2 - 10, stock: null, near: true } }
     return;
   }
   if (stage.done) return;
@@ -379,14 +380,14 @@ const isBossAny = e => e !== p && isBoss(e);
 function pickups(dt) {
   nearItem = null; let best = 64;
   for (const d of drops) {
-    d.t += dt; if (d.vx) { d.x = clamp(d.x + d.vx * dt, 30, mapW - 30); d.y = clamp(d.y + d.vy * dt, 40, mapH - 30); d.vx *= .9; d.vy *= .9 } const q = dist(d, p);
+    d.t += dt; if (d.on !== undefined) { d.on -= dt; d.x = p.x; d.y = p.y; d.vx = d.vy = 0; if (d.on > 0) continue; d.t = 1 } if (d.vx) { d.x = clamp(d.x + d.vx * dt, 30, mapW - 30); d.y = clamp(d.y + d.vy * dt, 40, mapH - 30); d.vx *= .9; d.vy *= .9 } const q = dist(d, p);
     if (d.coin && d.t > .35 && (d.pull || q < S.magnet)) { const v = Math.min(q, 520 * dt); d.x += (p.x - d.x) / (q || 1) * v; d.y += (p.y - d.y) / (q || 1) * v }
     if (d.sweet && q < 40 && d.t > .3) { d.got = true; p.steam = Math.min(100, p.steam + 15); num(p.x, p.y, '+15', '#ffa2c0'); continue }
     if (d.cur) { if (d.t > .3 && q < best) { best = q; nearItem = d } continue }
     if (d.item) { if (d.t > .3 && q < best) { best = q; nearItem = d } continue }
     if (d.t > .35 && q < (d.coin ? 26 : 44)) { d.got = true; if (d.coin) { p.frac += d.coin * S.coin; const n = p.frac | 0; p.frac -= n; p.coins += n; p.earned += n; if (n) deed('coin', n); if (pk('shine')) { p.hp = Math.min(S.hp, p.hp + pk('shine')); p.steam = Math.min(100, p.steam + 2 * pk('shine')) } as('coin').snd(1200 + rnd(0, 300), .05, 'sine', .04, 1700) } else if (d.heal) { p.ate = (p.ate || 0) + 1; const h = S.hp * (uniq('cookie') ? .3 : .1), over = p.hp + h - S.hp; countUp('burgers'); heal(h, 1); if (C.kit && over > 0) cushion(over); as('eat').snd(700, .1, 'sine', .1, 900) } else if (d.card !== undefined) foundCard(d.card) }
   } drops = drops.filter(d => !d.got);
-  if (chest && !chest.open && dist(chest, p) < 50) { chest.open = true; deed('chest'); if (chest.cur || (p.mode === 'main' && Math.random() < .12)) dropCurio(chest.x, chest.y + 48, 0); else drop(chest.x, chest.y + 48, 0); spill(chest.x, chest.y, 5 + stage.lv); puff(chest.x, chest.y, '#ffdc7e', 20); as('chest').tune(440, 554, 659) }
+  if (chest && !chest.open && dist(chest, p) < 50) { chest.open = true; deed('chest'); if (chest.cur || (p.mode === 'main' && Math.random() < .12)) dropCurio(under(chest), 0, 0); else drop(under(chest), 0, 0); spill(chest.x, chest.y, 5 + stage.lv); puff(chest.x, chest.y, '#ffdc7e', 20); as('chest').tune(440, 554, 659) }
 }
 
 /* ---------- foe behaviour ---------- */

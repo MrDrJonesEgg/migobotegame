@@ -50,12 +50,12 @@ function toysView(on) {
   const top = greet('aqua') + `<div class="tabs" role="tablist">${[['roll', 'Capsule machine'], ['list', 'My toys'], ['sets', 'Sets']].map(([k, n]) => `<button id="tt-${k}" role="tab" aria-selected="${toyTab === k}">${n}</button>`).join('')}</div>`;
   if (toyTab === 'list') return top + toyList(on, go, have, all); if (toyTab === 'sets') return top + toySetsView();
   go('toy1', () => buyToys(1)); go('toy10', () => buyToys(10)); const L = lastToys;
-  return top + `<p class="toynote"><b>This is meant for late in the game.</b> The toys only give very small bonuses, so early on it’s a waste of coins. Buy everything that you want from Korone first.</p>
+  return top + `<p class="toynote">The bonuses from toys are very small, so buy your upgrades from Korone first.</p>
   <div class="row"><button id="toy1" ${META.coins < TOY_COST ? 'disabled' : ''}>1 capsule for ${TOY_COST} coins</button><button id="toy10" ${META.coins < TOY_TEN ? 'disabled' : ''}>10 capsules for ${TOY_TEN} coins</button></div>
   <div class="toygot${L?.got.length === 1 ? ' one' : ''}" aria-live="polite">${L ? L.got.map(([i, fresh], k) => { const [n, , r] = TOYS[i]; return `<div class="toycard t${r}" style="--c:${TOY_TIERS[r].c};animation-delay:${k * 70}ms">${fresh ? '<u>New</u>' : ''}<span>${toyPic(i, L.got.length === 1 ? 1.5 : 1)}</span><b>${n}</b>${toyStars(r)}<small>${fresh ? (L.got.length === 1 ? toyText(i) : TOY_TIERS[r].n) : `You have ${toyN(i)}`}</small></div>` }).join('') : ''}</div>
   ${L ? L.done.map(s => `<p class="toydone">You finished the set “${s[0]}”! You have ${buffText(s)} while you own all of it.</p>`).join('') : ''}
   <h3>What’s in the machine</h3><div class="toyodds">${TOY_TIERS.map((t, r) => r ? `<div style="--c:${t.c}">${toyStars(r)}<b>${t.n}</b><small>${+(t.p * 100).toFixed(1)}% chance</small><small>${toysOf[r].filter(toyN).length} of ${toysOf[r].length} found</small><small>Sells for ${t.sell}</small></div>` : '').join('')}</div>
-  <p class="cardmore">Every capsule has the same odds, and you can get the same toy more than once. You’ve opened ${META.n.toys || 0} so far.</p>`
+  <p class="cardmore">You’ve opened ${META.n.toys || 0} capsule${META.n.toys === 1 ? '' : 's'} so far.</p>`
 }
 function toyList(on, go, have, all) {
   for (let r = 0; r < 7; r++) go('tr-' + r, () => { toyShow = r; toyAt = null }); const ids = TOYS.map((_, i) => i).filter(i => toyShow === 6 ? toyN(i) > 1 : toyShow ? TOYS[i][2] === toyShow : toyN(i)), extra = extraToys(), i = toyAt !== null && toyN(toyAt) ? toyAt : null;
@@ -76,6 +76,6 @@ function showToy(tap) {
 function toySetsView() {
   const l = TOY_SETS.map((s, i) => [s, i, setHas(s)]), rank = ([s, , n]) => s[1] === 'p' ? 0 : setFull(s) ? 2 : n ? 1 : 3; l.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? b[2] / b[0][2].length - a[2] / a[0][2].length : 0) || a[1] - b[1]);
   const gives = 'hdckms'.split('').map(k => [toyGive(k), TOY_BUFFS[k][1]]).filter(q => q[0]).map(q => q[1](q[0])), full = l.filter(q => setFull(q[0])).length;
-  return `<p style="margin-top:14px">You’ve finished ${full} of the ${TOY_SETS.length} sets. A set’s bonus lasts for as long as you own at least one of everything in it, and it only counts once.${gives.length ? ` Right now, your sets give you ${gives.length > 1 ? gives.slice(0, -1).join(', ') + (gives.length > 2 ? ',' : '') + ' and ' + gives[gives.length - 1] : gives[0]}.` : ''}${padoruPrize() ? ' You also get one more free item at every stall.' : ''}</p>
+  return `<p style="margin-top:14px">You’ve finished ${full} of the ${TOY_SETS.length} sets. You keep a set’s bonus for as long as you own all of it.${gives.length ? ` Right now, your sets give you ${gives.length > 1 ? gives.slice(0, -1).join(', ') + (gives.length > 2 ? ',' : '') + ' and ' + gives[gives.length - 1] : gives[0]}.` : ''}${padoruPrize() ? ' You also get one more free item at every stall.' : ''}</p>
   <div class="toysets">${l.map(([s, , n]) => `<div class="card${setFull(s) ? ' on' : ''}${s[1] === 'p' ? ' parade' : ''}"><b>${n ? s[0] : '???'}</b><small>${n} of ${s[2].length} · ${buffText(s)[0].toUpperCase() + buffText(s).slice(1)}</small><div class="toyrow">${s[2].map(i => toyN(i) ? `<span title="${TOYS[i][0]}" style="--c:${TOY_TIERS[TOYS[i][2]].c}">${toyPic(i, .55)}</span>` : `<span class="none" style="--c:${TOY_TIERS[TOYS[i][2]].c}">?</span>`).join('')}</div></div>`).join('')}</div>`
 }

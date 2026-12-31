@@ -5,7 +5,7 @@ Object.assign(ROOM, { sunroom: { n: 'The middle of the sun', calm: 1, size: [124
 const onSun = () => p?.mode === 'main' && !p.prac && p.route?.[p.idx / STG | 0] === SUN, SUN_END = STG - 1, sunStep = st => st === SUN_END ? 3 : st + 1;
 const makeMapSun = makeMap; makeMap = function (lv, ...a) { if (lv !== SUN) return makeMapSun(lv, ...a); const cols = Array.from({ length: STG }, () => ALL_LANES.map(() => null)), put = (c, t) => { cols[c][MID] = { t, k: t, tw: null } }; put(0, 'rest'); put(1, 'shop'); put(SUN_END, 'sunroom'); return { cols, lane: MID, sun: 1 } };
 const gatesSun = nextGates; nextGates = function () {
-  if (!onSun()) return gatesSun(); const st = p.idx % STG, q = st === 0 ? { k: 'shop', lane: MID, to: p.idx + 1, s: 'Shop next' } : st === 1 ? { k: 'gear', lane: MID, to: p.idx - 1 + SUN_END, s: 'The middle of the sun', more: 'It’s nice and warm in there' } : { k: 'home', s: 'Go home' }; return [{ ...q, x: mapW - 60, y: mapH / 2 }]
+  if (!onSun()) return gatesSun(); const st = p.idx % STG, q = st === 0 ? { k: 'shop', lane: MID, to: p.idx + 1, s: 'Shop' } : st === 1 ? { k: 'gear', lane: MID, to: p.idx - 1 + SUN_END, s: 'The middle of the sun' } : { k: 'home', s: 'Go home' }; return [{ ...q, x: mapW - 60, y: mapH / 2 }]
 };
 const throughSun = throughGate; throughGate = function (q) { if (q.to === undefined) return throughSun(q); sellLeft(); nearGate = null; p.side = null; p.map.lane = MID; loadStage(q.to) };
 const loadSun = loadStage; loadStage = function (i) {

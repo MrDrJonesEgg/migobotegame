@@ -76,3 +76,13 @@ $('chatOld').onclick = () => chatHistory();
 const pauseNoLog = pause; pause = function () {
   pauseNoLog(); if (mode !== 'pause' || !SET.chat || !chatLog.length) return; const b = document.createElement('button'); b.id = 'oldChat'; b.className = 'quiet'; b.textContent = 'Chat history'; b.onclick = () => { if (!waiting()) chatHistory(() => { mode = 'play'; pause() }) }; $('sets')?.after(b)
 };
+
+/* ---------- coins you just picked up: a count over your head that goes away five seconds after the last one ---------- */
+const TALLY_T = 5; let tally = null;
+const updNoTally = update; update = function (dt) {
+  updNoTally(dt); if (!p || mode === 'hub' || mode === 'title') { tally = null; return } if (tally?.p !== p) tally = { p, was: p.earned || 0, n: 0, t: 0, pop: 0 };
+  const got = (p.earned || 0) - tally.was; tally.was = p.earned || 0; if (got > 0) { tally.n = (tally.t > 0 ? tally.n : 0) + got; tally.t = TALLY_T; tally.pop = 1 } else if (mode === 'play') tally.t -= dt; tally.pop = Math.max(0, tally.pop - dt * 5)
+};
+const readyNoTally = drawReady; drawReady = function () {
+  readyNoTally(); if (!tally || tally.t <= 0 || p.hp <= 0 || mode === 'hub' || mode === 'title') return; const k = (1 + Math.min(.5, tally.n / 300)) * (1 + (calm ? 0 : tally.pop * .22)); g.save(); g.globalAlpha = Math.min(1, tally.t / .8); g.translate(p.x, p.y - (p.z || 0) - 30 - 44 * bodySize()); g.scale(k, k); g.font = '900 21px Grandstander,sans-serif'; const s = `+${tally.n}`, w = g.measureText(s).width; pic('coin', 20, 6, { x: -w / 2 - 3 }); g.textAlign = 'left'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#12303a'; g.strokeText(s, -w / 2 + 10, 3); g.fillStyle = '#ffdc7e'; g.fillText(s, -w / 2 + 10, 3); g.restore()
+};

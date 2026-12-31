@@ -62,9 +62,9 @@ const GEAR_BY = Object.fromEntries(GEAR.map(o => [o.id, o])), SLOT_NAME = { spoo
 const worn = slot => GEAR_BY[p.gear[slot]], uniq = id => p.gear.spoon === id || p.gear.saucer === id || p.gear.charm === id;
 
 /* rollGear() picks an item, and it's in gear-two.js */
-const drop = (x, y, min = 0) => drops.push({ ...laySpot(1, x, y), item: rollGear(min), t: 0 });
+const drop = (x, y, min = 0) => drops.push({ ...tellSpot(x, y, 1), item: rollGear(min), t: 0 });
 /* a choice: taking one clears the others away */
-function offerGear(x, y, n, min = 0) { if (C.wish) n++; const set = {}, got = []; ({ x, y } = laySpot(n, x, y)); for (let i = 0; i < n; i++) { const id = rollGear(min, got); got.push(id); drops.push({ x: x + (i - (n - 1) / 2) * 116, y, item: id, set, min, t: 0 }) } }
+function offerGear(x, y, n, min = 0) { if (C.wish) n++; const set = {}, got = []; ({ x, y } = tellSpot(x, y, n)); for (let i = 0; i < n; i++) { const id = rollGear(min, got); got.push(id); drops.push({ x: x + (i - (n - 1) / 2) * 116, y, item: id, set, min, t: 0 }) } }
 let nearItem = null;
 function takeGear(d) {
   if (!d || d.got) return; const o = GEAR_BY[d.item], old = p.gear[o.slot]; d.got = true; p.gear[o.slot] = o.id; META.gear[o.id] = 1; if (d.set) for (const q of drops) if (q.set === d.set) q.got = true; const cushion = o.id === 'stand'; recalc(); if (cushion) p.cream = Math.max(p.cream, S.hp * .15); if (o.id === 'butter') p.lid = true; while (p.bees.length < S.bees) p.bees.push({ x: p.x, y: p.y, cd: .5 }); p.bees.length = Math.min(p.bees.length, S.bees);
@@ -75,7 +75,7 @@ function sellLeft() { let n = 0; for (const d of drops) if (!d.set && !d.left) n
 function gearArt(id, s = 1) { g.save(); g.scale(s, s); if (GEAR_BY[id].slot === 'spoon') g.rotate(-.5); GEAR_BY[id].a(); g.restore() }
 const gearCard = (id, extra = '', cls = '') => { const o = GEAR_BY[id]; return `<div class="card ${cls}"><canvas data-draw="gear:${id}"></canvas><b style="color:${RARE[o.r][1]}">${o.n}</b><small>${RARE[o.r][0]} ${SLOT_NAME[o.slot].toLowerCase()}</small><small>${o.d}</small>${extra}</div>` };
 function peek() {
-  const d = mode === 'play' && nearItem, el = $('peek'); el.hidden = !d; if (!d) { el.dataset.k = ''; return } if (d.cur) { const o = CUR_BY[d.cur]; const ck = 'c' + d.cur + p.cur.length + Object.values(p.gear); if (el.dataset.k === ck) return; el.dataset.k = ck; el.innerHTML = `<div style="grid-column:1/-1"><b style="color:${RARE[o.r][1]}">${o.n}</b><small>${RARE[o.r][0]} curio. You’re holding ${p.cur.length} of ${CUR_CAP}.</small><span>${o.d}</span>${hintTag('cur', d.cur)}</div>`; return } const o = GEAR_BY[d.item], w = worn(o.slot), k = d.item + (w?.id || '') + p.cur.length; if (el.dataset.k === k) return; el.dataset.k = k;
+  const d = mode === 'play' && nearItem, el = $('peek'); el.hidden = !d; if (!d) { el.dataset.k = ''; return } if (d.cur) { const o = CUR_BY[d.cur]; const ck = 'c' + d.cur + p.cur.length + Object.values(p.gear); if (el.dataset.k === ck) return; el.dataset.k = ck; el.innerHTML = `<div style="grid-column:1/-1"><b style="color:${RARE[o.r][1]}">${o.n}</b><small>${RARE[o.r][0]} curio · ${p.cur.length} of ${CUR_CAP} held</small><span>${o.d}</span>${hintTag('cur', d.cur)}</div>`; return } const o = GEAR_BY[d.item], w = worn(o.slot), k = d.item + (w?.id || '') + p.cur.length; if (el.dataset.k === k) return; el.dataset.k = k;
   el.innerHTML = `<div><b style="color:${RARE[o.r][1]}">${o.n}</b><small>${RARE[o.r][0]} ${SLOT_NAME[o.slot].toLowerCase()}</small><span>${o.d}</span>${hintTag('gear', d.item)}</div><div class="now">${w ? `<small>You have</small><b>${w.n}</b><span>${w.d}</span>` : `<small>You have no ${SLOT_NAME[o.slot].toLowerCase()} yet</small>`}</div>`;
 }
 

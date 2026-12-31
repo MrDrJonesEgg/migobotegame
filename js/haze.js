@@ -35,7 +35,7 @@ function breakpoints(f, dt) {
   if (f.guard > 0) { f.guard -= dt; f.safe = 1; if (f.guard > 0) return; f.guard = 0; f.safe = 0; ring(f.x, f.y, f.r + 90, '#ffdc7e'); as('unlock').tune(523, 784) }
   const next = ph[f.stop + 1]; if (next && f.hp < f.max * next[0]) {
     f.stop++; f.shield = 0; f.safe = 0; dropSign(); f.sigT = Math.max(f.sigT || 0, 5); f.stun = f.tof = 0; f.lull = 0;
-    if (hazy(f)) { f.guard = GUARD; f.safe = 1; f.sigT = GUARD + 2.5; if (haze) haze.t = .7; if (!p.hazeG) { p.hazeG = 1; say(`The haze is protecting her. You can’t hurt her for ${GUARD} seconds.`, 3) } }
+    if (hazy(f)) { f.guard = GUARD; f.safe = 1; f.sigT = GUARD + 2.5; if (haze) haze.t = .7; if (!p.hazeG) { p.hazeG = 1; say('The haze is protecting her!', 3) } }
   }
   const then = ph[f.stop + 1]; f.floor = then ? Math.floor(f.max * then[0] * .995) : 0; if (f.kind === 'dregs' && f.stop !== (f.dived || 0)) { f.dived = f.stop; startDive(f) }
 }
@@ -44,7 +44,7 @@ const hazeForce = f => Math.min(3.2, 1 + showN() * .09 + Math.min(8, stage.slot 
 function hazeTick(dt) {
   const f = boss; if (!f || f.dead) { if (f?.dive) { f.dive = 0; dropDive() } haze = null; return }
   if (hazy(f) || NO_SKIP.has(f.kind)) breakpoints(f, dt); if (!hazy(f)) { haze = null; return }
-  if (haze?.f !== f) { haze = { f, t: 3.4, n: 0, holes: [], last: '', u: 0 }; if (!p.hazeT) { p.hazeT = 1; say('The Nightmare Haze is rolling in! It will shoot at you too.', 3) } }
+  if (haze?.f !== f) { haze = { f, t: 3.4, n: 0, holes: [], last: '', u: 0 }; if (!p.hazeT) { p.hazeT = 1; say('The Nightmare Haze is rolling in!', 3) } }
   haze.u = Math.min(1, haze.u + dt * .5);
   for (const o of haze.holes) { if (o.w > 0) { if ((o.w -= dt) <= 0) { o.go?.(o); puff(o.x, o.y, '#ff3b7a', 8, 120); as('eshot').snd(150, .22, 'sawtooth', .04, 70) } } else o.t -= dt } haze.holes = haze.holes.filter(o => o.w > 0 || o.t > 0);
   if ((haze.t -= dt) > 0) return; const s = hazeForce(f), L = f.stop || showN() > 3 ? HAZE_ALL : HAZE_FIRST; let k; do k = pick(L); while (k === haze.last); haze.last = k; haze.n++; HAZE[k](s); /* from the second phase on, two things often happen at once */ if (f.stop && haze.n % 2 === 0) { const j = pick(L.filter(q => q !== k && q !== 'rows')); hazeAfter(.6, () => HAZE[j](s * .75)) }

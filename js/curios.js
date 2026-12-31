@@ -193,17 +193,42 @@ function rollCurio(min = 0, not = []) {
   let pool = CURIOS.filter(o => o.r === r && ok(o) && !p.seenC.includes(o.id)); if (!pool.length) pool = CURIOS.filter(o => ok(o) && !p.seenC.includes(o.id)); if (!pool.length) pool = CURIOS.filter(ok); if (!pool.length) return null;
   const ws = pool.map(o => (finishes(o) ? 1.2 : 1) * (o.pal || o.id === 'beejar' ? .7 : 1)); let k = Math.random() * ws.reduce((a, b) => a + b, 0), i = 0; while ((k -= ws[i]) > 0 && i < pool.length - 1) i++; const o = pool[i]; p.seenC.push(o.id); return o.id;
 }
+/* ---------- fixed places for rewards ----------
+   What a room gives you always appears in the same rows right in front of the portals: row 0 is level with the middle of the room, row 1 is below it and row -1 above it.
+   What comes out of a chest, a statue or the fountain always appears right below it. The room keeps those places free when it's built (see freeOf and roomySpot).
+   offerCurio, offerGear, dropCurio and drop take one of these functions instead of a position. Anything else looks for an open spot near where it was dropped. */
+const ROW_GAP = 116, ROW_H = 140, tellSpot = (x, y, n) => typeof x === 'function' ? x(n) : laySpot(n, x, y);
+/* moves everything out of the way of a row of items that's about to appear */
+const clearRow = (x, y, n) => { const half = (n - 1) * ROW_GAP / 2 + 34, inRow = (o, r) => Math.abs(o.x - x) < half + r && o.y - y > -44 - r && o.y - y < 40 + r; const was = rocks.length; rocks = rocks.filter(o => { if (!inRow(o, o.r * .8)) return true; puff(o.x, o.y, '#fff6e4', 6, 120); return false }); if (rocks.length < was) tidyRocks(); for (const o of pots) if (!o.gone && !o.ball && inRow(o, 16)) { o.gone = true; puff(o.x, o.y, '#fff6e4', 5, 100) } return { x, y } };
+const byPortal = row => n => clearRow(mapW - 230 - (n - 1) * ROW_GAP / 2, mapH / 2 + row * ROW_H, n);
+const under = o => n => clearRow(o.x, o.y + (o === chest ? 66 : 112), n);
+/* the round arena has no portals, so its rewards appear around the middle */
+const inArena = n => { const rows = [130, -120, 250, -240], y = rows.find(v => !drops.some(d => (d.cur || d.item) && !d.got && Math.abs(d.y - mapH / 2 - v) < 90 && Math.abs(d.x - mapW / 2) < 420)); if (y === undefined) return laySpot(n, mapW / 2, mapH / 2); return clearRow(mapW / 2, mapH / 2 + y, n) };
+/* true when something with this radius would be in a place that's kept free */
+function freeOf(x, y, r = 0) {
+  if (p.mode === 'main' && !p.side || stage.type === 'boss') { const up = stage.type === 'boss' ? 1 : 0, wide = stage.type === 'boss' ? 400 : 290; if (x > mapW - 230 - wide - r && y > mapH / 2 - 60 - up * ROW_H - r && y < mapH / 2 + 56 + ROW_H + r) return false }
+  return [[chest, 64, 118], [poi, 176, 164]].every(([o, w, h]) => !o || Math.abs(o.x - x) > w + r || y < o.y - 46 - r || y > o.y + h + r)
+}
+/* a place for a chest, a statue or a fountain, with enough room below it for what it gives you */
+function roomySpot(w, h, from) {
+  let best = null; for (let i = 0; i < 240; i++) {
+    const x = rnd(w + 40, mapW - w - 130), y = rnd(120, mapH - h - 60); best ??= { x, y }; if (Math.hypot(x - p.x, y - p.y) < from) continue; let ok = true; for (let dx = -w; dx <= w && ok; dx += w / 2) for (let dy = -30; dy <= h && ok; dy += 40) ok = freeOf(x + dx, y + dy, 8); if (!ok) continue; best = { x, y };
+    if (rocks.every(o => Math.abs(o.x - x) > w + o.r * .8 || o.y < y - 40 - o.r || o.y > y + h + o.r) && (i > 150 || !tucked(x, y + h - 30))) return best
+  }
+  /* there's no gap that's big enough, so some of the furniture goes */
+  rocks = rocks.filter(o => Math.abs(o.x - best.x) > w + o.r * .8 || o.y < best.y - 40 - o.r || o.y > best.y + h + o.r); tidyRocks(); return best
+}
 /* finds room for a row of items: clear of other items, the chest, the stall, bushes and gates */
 function laySpot(n, x, y) {
-  const half = (n - 1) * 58, taken = [...drops.filter(d => (d.cur || d.item) && !d.got), ...[chest, poi].filter(Boolean)], ok = (X0, Y0) => X0 - half > 60 && X0 + half < mapW - 60 && Y0 > 100 && Y0 < mapH - 90 && !taken.some(d => Math.abs(d.y - Y0) < 112 && Math.abs(d.x - X0) < half + 112) && !gates.some(q => Math.abs(q.y - Y0) < 100 && Math.abs(q.x - X0) < half + 110) && !rocks.some(k => Math.abs(k.y - Y0) < k.r + 26 && Math.abs(k.x - X0) < half + k.r + 26);
+  const half = (n - 1) * 58, taken = [...drops.filter(d => (d.cur || d.item) && !d.got), ...[chest, poi].filter(Boolean)], ok = (X0, Y0) => X0 - half > 60 && X0 + half < mapW - 60 && Y0 > 100 && Y0 < mapH - 90 && [X0 - half, X0, X0 + half].every(v => freeOf(v, Y0, 30)) && !taken.some(d => Math.abs(d.y - Y0) < 112 && Math.abs(d.x - X0) < half + 112) && !gates.some(q => Math.abs(q.y - Y0) < 100 && Math.abs(q.x - X0) < half + 110) && !rocks.some(k => Math.abs(k.y - Y0) < k.r + 26 && Math.abs(k.x - X0) < half + k.r + 26);
   x = clamp(x, 70 + half, mapW - (stage.type === 'boss' || stage.done ? 190 : 70) - half); y = clamp(y, 110, mapH - 100);
   for (const strict of [1, 0]) for (let R = 0; R < 900; R += 45) for (let i = 0; i < (R ? 14 : 1); i++) { const a = i / 14 * TAU + R, X0 = x + Math.cos(a) * R, Y0 = y + Math.sin(a) * R * .8; if (ok(X0, Y0) && (!strict || X0 + half < mapW - 180)) return { x: X0, y: Y0 } }
   return { x, y };
 }
 /* 35 curios is the most anyone can carry; after that they turn into coins */
-const full35 = () => p.cur.length >= CUR_CAP, cashCurio = (x, y, r = 0) => { spill(x, y, 6 + r * 4); if (!p.capSaid) { p.capSaid = 1; say(`You’re holding ${CUR_CAP} curios, which is the most you can carry. From now on you’ll find a few coins instead.`, 3.5) } };
-const dropCurio = (x, y, min = 0) => { if (full35()) return cashCurio(x, y, min); const id = rollCurio(min); if (id) drops.push({ ...laySpot(1, x, y), cur: id, t: 0 }) };
-function offerCurio(x, y, n, min = 0) { if (full35()) return cashCurio(x, y, min + 1); if (C.wish) n++; const set = {}, got = []; ({ x, y } = laySpot(n, x, y)); for (let i = 0; i < n; i++) { const id = rollCurio(min, got); if (!id) continue; got.push(id); drops.push({ x: x + (i - (n - 1) / 2) * 116, y, cur: id, set, min, t: 0 }) } }
+const full35 = () => p.cur.length >= CUR_CAP, cashCurio = (x, y, r = 0) => { if (typeof x === 'function') ({ x, y } = p); spill(x, y, 6 + r * 4); if (!p.capSaid) { p.capSaid = 1; say('You can’t carry any more curios, so you’ll find coins instead.', 2.6) } };
+const dropCurio = (x, y, min = 0) => { if (full35()) return cashCurio(x, y, min); const id = rollCurio(min); if (id) drops.push({ ...tellSpot(x, y, 1), cur: id, t: 0 }) };
+function offerCurio(x, y, n, min = 0) { if (full35()) return cashCurio(x, y, min + 1); if (C.wish) n++; const set = {}, got = []; ({ x, y } = tellSpot(x, y, n)); for (let i = 0; i < n; i++) { const id = rollCurio(min, got); if (!id) continue; got.push(id); drops.push({ x: x + (i - (n - 1) / 2) * 116, y, cur: id, set, min, t: 0 }) } }
 function gainCurio(id) { if (!id || p.cur.includes(id)) return; if (full35()) return cashCurio(p.x, p.y, CUR_BY[id].r); p.cur.push(id); META.cur[id] = 1; if (id === 'jaw') p.jaw = 0; if (id === 'seedl') p.grow = 0; if (id === 'die') rollDie(); recalc(); curioRow() }
 function takeCurio(d) { if (!d || d.got) return; d.got = true; if (d.set) for (const q of drops) if (q.set === d.set) q.got = true; const o = CUR_BY[d.cur]; num(p.x, p.y, o.n, RARE[o.r][1], 1); as('curio').tune(587, 740, 880); puff(d.x, d.y, RARE[o.r][1], 14); gainCurio(d.cur); nearItem = null; drops = drops.filter(q => !q.got) }
 const rollDie = () => { const o = ['dmg', 'haste', 'spd', 'crit', 'guard'].filter(k => k !== p.die); p.die = pick(o); say({ dmg: 'You deal 40% more damage in this room.', haste: 'You swing 40% faster in this room.', spd: 'You move 40% faster in this room.', crit: 'Your critical chance is 30% higher in this room.', guard: 'You have 30% more guard in this room.' }[p.die], 1.8) };
