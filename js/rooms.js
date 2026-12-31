@@ -227,9 +227,21 @@ const smash0 = smash; smash = function (o) {
   if (o.gold) { R.got++; puff(o.x, o.y, '#ffdc7e', 24, 220); ring(o.x, o.y, 60, '#ffdc7e'); as('chest').tune(659, 880, 1109); spill(o.x, o.y, 3); return }
   if (o.mole === 1) { R.got++; puff(o.x, o.y, '#cdbcf5', 12); num(o.x, o.y - 40, '+1', '#ffdc7e'); as('takokill').snd(420, .12, 'square', .06, 220) } else { const lost = Math.min(5, R.got); R.got -= lost; num(o.x, o.y - 40, lost ? `-${lost} points` : 'Not that one!', '#ff9d84', 1); as('no').snd(140, .4, 'sawtooth', .07, 90); const f = { x: o.x, y: o.y, r: 12, kind: 'speaker', dmg: roomDmg(), dead: true }; puff(o.x, o.y, '#ff3b5c', 16); as('eboom').snd(120, .3, 'sawtooth', .09, 40); for (let i = 0; i < 12; i++) shoot(f, i / 12 * TAU, 185, 9) }
 };
-function roomTick(dt) { acting = null; if (!stage.done && !p.side) RULES[stage.type]?.tick?.(stage.R, dt) }
+function roomTick(dt) { acting = null; if (stage.done) return tidyRoom(); if (!p.side) RULES[stage.type]?.tick?.(stage.R, dt) }
 function roomFloor() { if (!stage.done && stage.R) RULES[stage.type]?.floor?.(stage.R) }
-let roomBodies = () => stage.R && !p.side ? RULES[stage.type]?.draw?.(stage.R) || [] : [];
+let roomBodies = () => !stage.R || p.side ? [] : stage.done ? leftovers() : RULES[stage.type]?.draw?.(stage.R) || [];
+/* once a room is over, nothing in it moves anymore, so everything that belonged to it fades out in FADE seconds. That goes for every room, so a room never has to clean up after itself.
+   Shots and warnings that were still on their way when it ended go too */
+const FADE = .4; let fadeBuf = null;
+function tidyRoom() { if (foes.some(f => !f.dead)) return; if (shots.some(s => !s.mine)) shots = shots.filter(s => s.mine); if (zones.length) zones = []; for (const o of pots) if (o.mole || o.look) o.gone = true }
+function leftovers() {
+  /* this goes by real time, so that it also fades while you're choosing a perk */ stage.over ??= performance.now(); const k = 1 - (performance.now() - stage.over) / 1000 / FADE, Q = RULES[stage.type]; if (k <= 0 || !Q?.draw && !Q?.floor) return [];
+  return [[-1e9, () => {
+    const was = g, c = fadeBuf ??= document.createElement('canvas'); if (c.width !== was.canvas.width || c.height !== was.canvas.height) { c.width = was.canvas.width; c.height = was.canvas.height }
+    g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); g.setTransform(was.getTransform()); try { g.save(); Q.floor?.(stage.R); g.restore(); for (const [, f] of (Q.draw?.(stage.R) || []).sort((a, b) => a[0] - b[0])) { g.save(); f(); g.restore() } } catch { } finally { g = was }
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = k; g.drawImage(c, 0, 0); g.restore()
+  }]]
+}
 
 /* ---------- where to go next ---------- */
 const WAYS = [[1, 5, 14], [2, 15], [3, 6, 16], [9, 17], [11, 10, 18], [4], null, [8], null];
