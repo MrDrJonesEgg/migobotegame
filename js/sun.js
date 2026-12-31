@@ -53,7 +53,11 @@ const endSun = endScreen; endScreen = function (won, bank, rec) {
   else if (p.mioDone || p.side === 'mio') { h.textContent = 'You survived the whole song!'; q.textContent = 'Mio says that she isn’t upset with you, but she’s still sniffling.' }
   else if (stage.type === 'sunroom') q.textContent = 'You had a lovely time in the sun. Mio waved until you were out of sight, and then she kept waving for a while.'
 };
-const songNowSun = songNow; songNow = function () { return onSun() && !p.side && !boss && (mode !== 'dying') && stage?.type !== 'hub' && mode !== 'title' ? null : songNowSun() };
+/* the Sun has a tune of its own (sun-tune.js), and nothing else plays there. It goes on while you talk, and it stops when the fight starts */
+const calmSun = () => onSun() && !p.side && !['title', 'hub', 'dying'].includes(mode) && stage?.type !== 'hub' && !(mode === 'menu' && !cp);
+const songNowSun = songNow; songNow = function () { return calmSun() ? 'quiet' : songNowSun() };
+const musicSun = music; music = function (dt) { sunTune(calmSun() && SET.music > 0 && !document.hidden, stage?.mio?.mood === 'cry'); musicSun(dt) };
+document.addEventListener('visibilitychange', () => { if (document.hidden) sunTune(false) });
 
 T1('sun', 'It’s so warm up here!', 'Mio! Hi, Mio!', 'I didn’t know that you could stand on the sun.', 'Nobody’s fighting. This is nice.', 'I’d like to take a nap on one of those clouds.', 'She’s waving! Wave back!', 'Those sunflowers are huge.', 'Can we just stay here for a while?', 'Miosha!', 'The whole sun is her face. I love it.');
 SKITS.push({ at: 'sun', l: [['Crackerjack', 'There’s a grand stretch in the evening up here.'], [1, 'It’s the sun. There isn’t an evening.'], ['Crackerjack', 'That’s what I’m saying.']] }, { at: 'sun', l: [['Kusa', 'It’s freezing.'], [1, 'We’re on the sun.'], ['Kusa', 'I brought a coat.']] }, { at: 'sun', l: [['Altearia', 'The sun is a lamp. Mio pays the electric bill.'], [1, 'That’s very kind of her.'], ['Altearia', 'And why does nobody talk about that?']] });
