@@ -123,7 +123,7 @@ let nearGate = null;
 /* the action button: items first, then gates */
 function useThing() { if (mode !== 'play') return; if (nearItem) { nearItem.cur ? takeCurio(nearItem) : takeGear(nearItem) } else if (nearGate) throughGate(nearGate) }
 /* gear can be sold on the spot. Better gear sells for more, but even the best is worth less than what a coin room gives you, and less than it costs at the stall */
-const gearPrice = id => Math.max(1, Math.round(([5, 10, 16][GEAR_BY[id].r] + (stage.lv || 0) * 2) * loopPay()));
+const gearPrice = id => Math.max(1, Math.round(([5, 10, 16][GEAR_BY[id].r] + Math.min(8, stage.lv || 0) * 2) * loopPay()));
 function sellGear() { const d = nearItem; if (mode !== 'play' || !d?.item || d.got) return; const n = gearPrice(d.item); d.got = true; if (d.set) for (const q of drops) if (q.set === d.set) q.got = true; p.pearls += n; p.earned += n; deed('pearl', n); as('coin').tune(784, 988, 1319); puff(d.x, d.y, '#ffdc7e', 16); num(d.x, d.y - 10, `+${n} coins`, '#ffdc7e', 1); nearItem = null; drops = drops.filter(q => !q.got) }
 /* Pinch's moving box: swap a set of items for different ones, once per level */
 function reroll() { const d = nearItem; if (mode !== 'play' || !d?.set || !(p.redo > 0)) return; p.redo--; const old = drops.filter(q => q.set === d.set), got = []; for (const q of old) { const id = q.cur ? rollCurio(q.min || 0, got) : rollGear(q.min || 0, got); if (id) { got.push(id); if (q.cur) q.cur = id; else q.item = id } puff(q.x, q.y, '#d9b08a', 10) } as('gear').tune(392, 494, 587); nearItem = null }

@@ -30,7 +30,7 @@ const hurry = f => { const v = hurryShow(f); if (!f.elite || isBoss(f) || NO_HUR
 const STRIDE = { berry: 1.1, bubble: 1.5, shade: 1.2 }, lateK = () => 1 + [0, .04, .16, .26][Math.min(3, LATE())] + Math.min(.3, loopN() * .05);
 const walkFor = (kind, v) => { const n = showN(); if (!n || !v || FOES[kind].boss) return v; const top = 205 * Math.min(1, 1 + (S.spd || 0) / 100) * .92 / lateK() / (STRIDE[kind] || 1); return Math.max(v, Math.min(v * (1 + .03 * n), top)) };
 const shotV = (f, v) => { const n = showN(); if (!n || OWN_PACE.has(f.kind)) return v; return FOES[f.kind]?.boss ? v < 300 ? v * (1 + .015 * n) : v : v < 400 ? Math.min(400, v * (1 + .035 * n)) : v };
-/* how much faster new foes arrive, how many more can be there at once, and how many can be there at once */
+/* how much faster new foes arrive, and how many more of them can be there at once */
 const comeK = () => ofShow(SHOW_COME) * (1 + .08 * loopN()), roomK = () => ofShow(SHOW_ROOM) * (1 + .04 * loopN());
 /* where number j of n stands in a group: small groups make a ring, and big ones fill it in */
 const inGroup = (j, n) => { if (n < 10) { const a = j / n * TAU; return [Math.cos(a) * 72, Math.sin(a) * 56] } const a = j * 2.4, d = 30 * Math.sqrt(j + .5); return [Math.cos(a) * d, Math.sin(a) * d * .8] };

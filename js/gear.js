@@ -61,11 +61,7 @@ const GEAR = [
 const GEAR_BY = Object.fromEntries(GEAR.map(o => [o.id, o])), SLOT_NAME = { spoon: 'Weapon', saucer: 'Outfit', charm: 'Charm' }, RARE = [['Common', '#dfeae6'], ['Fine', '#8fd6ee'], ['Rare', '#ffdc7e']];
 const worn = slot => GEAR_BY[p.gear[slot]], uniq = id => p.gear.spoon === id || p.gear.saucer === id || p.gear.charm === id;
 
-/* picks an item you have not been shown yet this run */
-function rollGear(min = 0, not = []) {
-  const d = Math.min(depth(), 24), x = Math.random() - S.luck * .04, r = Math.max(min, x < .05 + d * .013 ? 2 : x < .4 + d * .02 ? 1 : 0), fits = o => o.r === r && !o.no?.includes(p.tool) && !not.includes(o.id) && !uniq(o.id);
-  let pool = GEAR.filter(o => fits(o) && !p.seen.includes(o.id)); if (!pool.length) pool = GEAR.filter(fits); const o = pick(pool); p.seen.push(o.id); return o.id;
-}
+/* rollGear() picks an item, and it's in gear-two.js */
 const drop = (x, y, min = 0) => drops.push({ ...laySpot(1, x, y), item: rollGear(min), t: 0 });
 /* a choice: taking one clears the others away */
 function offerGear(x, y, n, min = 0) { if (C.wish) n++; const set = {}, got = []; ({ x, y } = laySpot(n, x, y)); for (let i = 0; i < n; i++) { const id = rollGear(min, got); got.push(id); drops.push({ x: x + (i - (n - 1) / 2) * 116, y, item: id, set, min, t: 0 }) } }
