@@ -8,6 +8,6 @@ https://github.com/MrDrJonesEgg/migobotegame/raw/refs/heads/main/penlight-knight
 https://github.com/MrDrJonesEgg/migobotegame/raw/refs/heads/main/penlight-knights-music-2-of-2.zip
 https://github.com/MrDrJonesEgg/migobotegame/raw/refs/heads/main/penlight-knights-music-3.zip
 
-The title screen shows how many songs are loaded. If you have played before and it says 24 of 27, you only need to download and load the third zip.
+The title screen shows how many songs are loaded. The full zip files can be loaded in, or the individual songs.
 
 ## The game is found here https://mrdrjonesegg.github.io/migobotegame/
